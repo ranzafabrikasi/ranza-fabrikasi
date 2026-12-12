@@ -57,12 +57,12 @@
       teslimatNotu: "İstanbul içi kendi araçlarımızla ücretsiz teslimat ve kurulum; teslimat ağımızdaki diğer illere güvenli sevkiyat yapılmaktadır.",
       bolgeKurallari: {
         istanbulFark: 0,
-        istanbulAciklama: "Ücretsiz Teslimat ve Yerinde Ücretsiz Kurulum Dahil",
+        istanbulAciklama: "İstanbul İçi Ücretsiz Teslimat ve Yerinde Ücretsiz Kurulum Dahil",
         yakinIller: ["Kocaeli", "Sakarya", "Tekirdağ", "Yalova", "Bursa"],
         yakinIlFark: 1500,
-        yakinIlAciklama: "Özel Araç Teslimat & Kurulum Dahil Fiyat",
+        yakinIlAciklama: "Yakın İl Özel Araç Teslimat & Kurulum Dahil Fiyat",
         digerIlFark: 2500,
-        digerIlAciklama: "Güvenli Sevkiyat Dahil Bölge Fiyatı"
+        digerIlAciklama: "Şehirlerarası Güvenli Sevkiyat Dahil Fiyat"
       }
     };
 
@@ -147,7 +147,7 @@
     ];
   </script>
 
-  <!-- İLK AÇILIŞ İL / İLÇE SEÇİM PENCERESİ (Fiyat farkı bilgisi gösterilmez) -->
+  <!-- İLK AÇILIŞ İL / İLÇE SEÇİM PENCERESİ -->
   <div id="location-gate-modal" class="fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
     <div class="bg-white border border-line rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl space-y-5 relative">
       <div class="flex items-center gap-3">
@@ -159,7 +159,7 @@
         </div>
         <div>
           <h2 class="text-xl font-extrabold text-ink leading-tight">Teslimat Bölgenizi Seçin</h2>
-          <p class="text-xs text-muted mt-0.5">Bulunduğunuz il ve ilçeye göre güncel ürün kataloğumuz açılacaktır.</p>
+          <p class="text-xs text-muted mt-0.5">Teslimat ağımızdaki il ve ilçenize göre güncel fiyat listesi açılacaktır.</p>
         </div>
       </div>
 
@@ -176,14 +176,19 @@
         </div>
 
         <div id="gate-info-box" class="bg-cream/80 border border-line rounded-2xl p-3.5 text-xs text-ink space-y-1">
-          <div class="font-bold text-terracotta" id="gate-info-title">İstanbul / Ümraniye Bölge Kataloğu</div>
-          <div class="text-muted" id="gate-info-desc">Seçili bölgeniz için teslimat ve kurulum seçenekleri aktif edilecektir.</div>
+          <div class="font-bold text-terracotta" id="gate-info-title">İstanbul / Ümraniye Bölge Listesi</div>
+          <div class="text-muted" id="gate-info-desc">Ücretsiz teslimat, yerinde ücretsiz kurulum ve kapıda ödeme geçerlidir.</div>
         </div>
       </div>
 
-      <button type="button" onclick="confirmLocationSelection()" class="w-full bg-terracotta hover:bg-terracottaDark text-white font-bold py-3.5 rounded-xl transition shadow-sm text-sm cursor-pointer">
-        Fiyat Listesini Göster
-      </button>
+      <div class="space-y-2">
+        <button type="button" onclick="confirmLocationSelection()" class="w-full bg-terracotta hover:bg-terracottaDark text-white font-bold py-3.5 rounded-xl transition shadow-sm text-sm cursor-pointer">
+          Fiyat Listesini Göster
+        </button>
+        <button type="button" onclick="confirmLocationSelection(); openAdminPanel();" class="w-full text-[11px] text-muted hover:text-ink underline py-1 cursor-pointer">
+          Site Yöneticisi Misiniz? Atölye Paneline Geç
+        </button>
+      </div>
     </div>
   </div>
 
@@ -213,6 +218,9 @@
       </button>
 
       <div class="flex items-center gap-2 shrink-0">
+        <button type="button" onclick="openAdminPanel()" class="hidden md:inline-flex items-center gap-1.5 bg-white hover:bg-cream border border-line text-ink font-bold text-xs px-3.5 py-2.5 rounded-xl transition cursor-pointer">
+          Atölye Paneli
+        </button>
         <button type="button" onclick="openCart()" class="relative inline-flex items-center gap-2 bg-cream hover:bg-line/70 text-ink font-semibold text-sm px-3.5 sm:px-4 py-2.5 rounded-xl transition cursor-pointer">
           <svg class="w-5 h-5 text-terracotta" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
@@ -288,7 +296,7 @@
           <button type="button" onclick="openLocationGate()" class="underline text-ink hover:text-terracotta cursor-pointer">(Bölgeyi Değiştir)</button>
         </div>
         <h2 class="text-2xl sm:text-3xl font-extrabold text-ink tracking-tight">Ranza Modellerimiz</h2>
-        <p id="catalog-region-note" class="text-sm text-muted mt-1">Seçili bölgeniz için geçerli teslimat dahil fabrika satış fiyatlarıdır.</p>
+        <p id="catalog-region-note" class="text-sm text-muted mt-1">İstanbul içi ücretsiz nakliye ve profesyonel kurulum dahil fiyatlardır.</p>
       </div>
       <div id="category-filters" class="flex flex-wrap gap-2"></div>
     </div>
@@ -326,7 +334,7 @@
     </div>
   </section>
 
-  <!-- FOOTER (Yönetim linki tamamen gizlendi) -->
+  <!-- FOOTER -->
   <footer class="mt-auto bg-ink text-linen/80 py-10 px-4 sm:px-6 text-sm">
     <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
       <div>
@@ -334,7 +342,8 @@
         <p class="text-xs text-linen/60 mt-1">Üreticiden Doğrudan Satış • Çelik Destekli Ranza Sistemleri</p>
       </div>
       <div class="flex items-center gap-6 text-xs">
-        <button type="button" onclick="openDirectWhatsApp()" class="hover:text-white transition cursor-pointer font-semibold">WhatsApp Sipariş Hattı</button>
+        <button type="button" onclick="openDirectWhatsApp()" class="hover:text-white transition cursor-pointer">WhatsApp Sipariş Hattı</button>
+        <button type="button" onclick="openAdminPanel()" class="text-linen/70 hover:text-white transition underline cursor-pointer font-semibold">Atölye Girişi (Fiyat & Ürün Yönetimi)</button>
       </div>
     </div>
   </footer>
@@ -389,12 +398,12 @@
     </div>
   </div>
 
-  <!-- GİZLİ ATÖLYE / YÖNETİM PANELİ (Sadece ?yonetim ile açılır) -->
+  <!-- ATÖLYE / YÖNETİM PANELİ -->
   <div id="admin-modal" class="fixed inset-0 z-50 hidden modal-backdrop flex items-center justify-center p-4">
     <div class="bg-linen border border-line rounded-3xl max-w-4xl w-full max-h-[92vh] overflow-y-auto p-6 sm:p-8 shadow-2xl">
       <div class="flex flex-wrap items-center justify-between gap-4 pb-5 border-b border-line">
         <div>
-          <h2 class="text-xl sm:text-2xl font-extrabold text-ink">Ranza Fabrikası • Gizli Yönetim Paneli</h2>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-ink">Ranza Fabrikası • Atölye & GitHub Yayın Paneli</h2>
           <p class="text-xs sm:text-sm text-muted mt-0.5">Bölgesel fiyat farklarını, ürün fotoğraflarını ve fiyatlarını düzenleyip GitHub için index.html indirin.</p>
         </div>
         <button type="button" onclick="closeAdminPanel()" class="w-9 h-9 rounded-full bg-white border border-line font-bold cursor-pointer">✕</button>
@@ -410,7 +419,7 @@
       </div>
 
       <div class="bg-white border border-line rounded-2xl p-5 mb-6 space-y-4">
-        <h3 class="font-bold text-base text-ink border-b border-line pb-2">1. Mağaza & İl/İlçe Fiyat Farkı Ayarları (Müşterilere Gizli)</h3>
+        <h3 class="font-bold text-base text-ink border-b border-line pb-2">1. Mağaza & İl/İlçe Fiyat Farkı Ayarları</h3>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
           <div>
             <label class="block text-xs font-bold text-muted mb-1">Marka Adı</label>
@@ -572,8 +581,6 @@
       const distSel = document.getElementById('gate-district-select');
       distSel.innerHTML = ISTANBUL_ILCELERI.map(ilce => `<option value="${ilce}">${ilce}</option>`).join('');
 
-      const isAdminUrl = window.location.search.includes('yonetim');
-
       if (userLocation) {
         citySel.value = userLocation.il;
         onGateCityChange();
@@ -589,15 +596,7 @@
         citySel.value = "İstanbul";
         distSel.value = "Ümraniye";
         onGateCityChange();
-        if (isAdminUrl) {
-          document.getElementById('location-gate-modal').classList.add('hidden');
-        } else {
-          document.getElementById('location-gate-modal').classList.remove('hidden');
-        }
-      }
-
-      if (isAdminUrl) {
-        openAdminPanel();
+        document.getElementById('location-gate-modal').classList.remove('hidden');
       }
     }
 
@@ -617,7 +616,6 @@
       updateGatePreview();
     }
 
-    // Fiyat farkı tutarı müşteriye kesinlikle gösterilmez
     function updateGatePreview() {
       const city = document.getElementById('gate-city').value;
       const district = city === "İstanbul"
@@ -626,7 +624,9 @@
 
       const info = getRegionPricingInfo(city, district);
       document.getElementById('gate-info-title').textContent = info.title;
-      document.getElementById('gate-info-desc').textContent = `${info.note}.`;
+      document.getElementById('gate-info-desc').textContent = info.diff === 0
+        ? `${info.note} • Ek nakliye ücreti yok.`
+        : `${info.note} • Ürün fiyatlarına +${formatPrice(info.diff)} nakliye/gönderim farkı yansıtılır.`;
     }
 
     function confirmLocationSelection() {
