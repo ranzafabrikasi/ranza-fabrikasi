@@ -53,9 +53,9 @@
 </head>
 <body class="min-h-screen flex flex-col">
 
-  <!-- AYARLAR, KATEGORİLER, 4 BÖLGE + İL BAZLI FİYAT KURALLARI VE ÜRÜNLER -->
+  <!-- AYARLAR, KATEGORİLER, 4 BÖLGE + İL BAZLI FİYAT VE BÖLGE/ÜRÜN İNDİRİM KURALLARI -->
   <script id="magaza-ayarlari-script">
-    const SURUM_KODU = "v8_foto_sikistirma_ve_silme_duzeltmesi";
+    const SURUM_KODU = "v9_bolge_ve_urun_bazli_indirim_kurallari";
 
     const VARSAYILAN_AYARLAR = {
       surum: SURUM_KODU,
@@ -91,7 +91,11 @@
         kademe1: 900,
         kademe2: 1400,
         kademe3: 1800,
-        kademe4: 2000
+        kademe4: 2000,
+        disKademe1: 500,
+        disKademe2: 800,
+        disKademe3: 1100,
+        disKademe4: 1400
       }
     };
 
@@ -127,7 +131,8 @@
         kategori: "Dolaplı & Yavrulu Ranzalar",
         etiket: "En Çok Tercih Edilen",
         fiyat: 18500,
-        indirimTutari: 0,
+        indirimTipi: "standart",
+        ozelIndirimTutari: 0,
         gorsel: "",
         renkGorselleri: [
           { renk: "Saf Beyaz", gorsel: "" },
@@ -155,7 +160,8 @@
         kategori: "Yavrulu Ranzalar",
         etiket: "Yeni Seri",
         fiyat: 16900,
-        indirimTutari: 0,
+        indirimTipi: "standart",
+        ozelIndirimTutari: 0,
         gorsel: "",
         renkGorselleri: [
           { renk: "Saf Beyaz", gorsel: "" },
@@ -181,7 +187,8 @@
         kategori: "Klasik Çelik Destekli Ranzalar",
         etiket: "Ekonomik & Sağlam",
         fiyat: 13400,
-        indirimTutari: 0,
+        indirimTipi: "ozel",
+        ozelIndirimTutari: 400,
         gorsel: "",
         renkGorselleri: [
           { renk: "Saf Beyaz", gorsel: "" },
@@ -208,8 +215,9 @@
         ad: "Ortopedik Bambu Yaylı Ranza Yatağı",
         kategori: "Yataklar",
         etiket: "Ranza Uyumlu",
-        fiyat: 3800,
-        indirimTutari: 400,
+        fiyat: 3400,
+        indirimTipi: "standart",
+        ozelIndirimTutari: 0,
         gorsel: "",
         renkGorselleri: [{ renk: "Standart Beyaz", gorsel: "" }],
         aciklama: "Ranza üst ve alt kat güvenlik korkuluğu yüksekliğine tam uyumlu 18 cm kalınlığında, nefes alan bambu kumaşlı ortopedik yatak.",
@@ -223,8 +231,9 @@
         ad: "Full Ortopedik Visco Pedli Yatak",
         kategori: "Yataklar",
         etiket: "Konfor Serisi",
-        fiyat: 4900,
-        indirimTutari: 500,
+        fiyat: 4400,
+        indirimTipi: "standart",
+        ozelIndirimTutari: 0,
         gorsel: "",
         renkGorselleri: [{ renk: "Standart Beyaz", gorsel: "" }],
         aciklama: "Omurga destekli orta-sert yapı, terletmeyen pamuklu yüzey ve uzun ömürlü kenar destek süngerleri.",
@@ -330,7 +339,7 @@
 
           <div class="bg-white border border-terracotta/30 rounded-2xl p-3.5 flex flex-wrap items-center gap-2 text-xs text-ink">
             <span class="bg-terracotta text-white font-extrabold px-2.5 py-1 rounded-lg">Sepet Avantajı</span>
-            <span class="font-medium">Ranza modelinin içinden ortopedik yatak eklediğinizde sepet tutarınıza göre <strong>2.000 TL'ye varan anında ek indirim</strong> uygulanır!</span>
+            <span class="font-medium">Seçili ürünlerde <strong>anında sepet indirimi</strong> sepetinizde otomatik hesaplanır ve net tutar doğrudan gösterilir!</span>
           </div>
 
           <div class="flex flex-wrap items-center gap-3 pt-1">
@@ -476,7 +485,7 @@
         <div class="flex items-center justify-between pb-4 border-b border-line">
           <div>
             <h3 class="font-extrabold text-xl text-ink">Sipariş Sepetiniz</h3>
-            <p class="text-[11px] text-muted">Ranza + yatak ekleyerek sepet indiriminden yararlanın</p>
+            <p class="text-[11px] text-muted">Bölgenize ve seçtiğiniz ürüne özel indirim otomatik uygulanır</p>
           </div>
           <button type="button" onclick="closeCart()" class="w-8 h-8 rounded-full bg-cream flex items-center justify-center font-bold cursor-pointer">✕</button>
         </div>
@@ -506,7 +515,7 @@
         </div>
 
         <div class="flex items-center justify-between text-base font-extrabold text-ink pt-1">
-          <span>Toplam Tutar:</span>
+          <span>İndirimli Net Toplam:</span>
           <span id="cart-total">0 TL</span>
         </div>
 
@@ -523,7 +532,7 @@
       <div class="flex flex-wrap items-center justify-between gap-4 pb-5 border-b border-line">
         <div>
           <h2 class="text-xl sm:text-2xl font-extrabold text-ink">Ranza Fabrikası • Gizli Yönetim Paneli</h2>
-          <p class="text-xs sm:text-sm text-muted mt-0.5">Kategorileri, ranza renk fotoğraflarını, yatak fiyatlarını ve her il için özel fiyat farklarını yönetin.</p>
+          <p class="text-xs sm:text-sm text-muted mt-0.5">Kategorileri, ürün bazlı indirim kurallarını, bölge indirim kademelerini ve il fiyat farklarını yönetin.</p>
         </div>
         <div class="flex items-center gap-2">
           <button type="button" onclick="resetAllToDefaults()" class="text-xs font-bold text-red-600 bg-red-50 hover:bg-red-100 border border-red-200 px-3 py-2 rounded-xl cursor-pointer">
@@ -584,12 +593,12 @@
         <div id="admin-category-list" class="divide-y divide-line"></div>
       </div>
 
-      <!-- 2. BÖLÜM: RANZA & YATAK MODELLERİ -->
+      <!-- 2. BÖLÜM: RANZA & YATAK MODELLERİ + ÜRÜN BAZLI İNDİRİM KURALI -->
       <div class="bg-white border border-line rounded-2xl p-5 mb-6 space-y-4">
         <div class="flex items-center justify-between border-b border-line pb-2">
           <div>
             <h3 class="font-bold text-base text-ink">2. Ranza Modelleri & Ranza İçi Yatak Seçenekleri</h3>
-            <p class="text-xs text-muted">Fotoğraflar otomatik sıkıştırılarak kaydedilir. Düzenle ve Sil butonları anında güncellenir.</p>
+            <p class="text-xs text-muted">Ürünlere indirimsiz baz fiyatını yazın; müşteri sepetinde seçtiği bölgeye ve ürün kuralına göre net indirimli fiyatını görür.</p>
           </div>
           <button type="button" onclick="resetProductForm()" class="text-xs font-bold text-terracotta hover:underline cursor-pointer">+ Yeni Ürün Formu</button>
         </div>
@@ -605,19 +614,27 @@
           </div>
           <div>
             <label class="block text-xs font-bold text-muted mb-1">Model Adı *</label>
-            <input id="prod-name" required type="text" placeholder="Örn: Nova 4 Basamaklı Dolaplı Ranza" class="w-full border border-line rounded-xl px-3 py-2 bg-white">
+            <input id="prod-name" required type="text" placeholder="Örn: Mona Ranza" class="w-full border border-line rounded-xl px-3 py-2 bg-white">
           </div>
           <div id="prod-cat-wrapper">
             <label class="block text-xs font-bold text-muted mb-1">Bağlı Olduğu Kategori *</label>
             <select id="prod-cat" class="w-full border border-line rounded-xl px-3 py-2 bg-white font-semibold"></select>
           </div>
           <div>
-            <label class="block text-xs font-bold text-muted mb-1">Normal Satış Fiyatı (TL) *</label>
-            <input id="prod-price" required type="number" placeholder="18500" class="w-full border border-line rounded-xl px-3 py-2 bg-white">
+            <label class="block text-xs font-bold text-muted mb-1">İndirimsiz Baz Fiyat (TL) *</label>
+            <input id="prod-price" required type="number" placeholder="13900" class="w-full border border-line rounded-xl px-3 py-2 bg-white">
           </div>
           <div>
-            <label class="block text-xs font-bold text-terracotta mb-1">Ürün İndirim Tutarı (TL) (Opsiyonel)</label>
-            <input id="prod-discount" type="number" placeholder="0" class="w-full border border-line rounded-xl px-3 py-2 bg-white">
+            <label class="block text-xs font-bold text-terracotta mb-1">Sepet İndirim Kuralı *</label>
+            <select id="prod-discount-type" onchange="onProdDiscountTypeChange()" class="w-full border border-line rounded-xl px-3 py-2 bg-white font-semibold text-xs">
+              <option value="standart">Standart Bölge İndirimi Geçerli</option>
+              <option value="yok">İndirim Yok (Kampanya Dışı Ürün)</option>
+              <option value="ozel">Bu Ürüne Özel Sabit İndirim (TL)</option>
+            </select>
+          </div>
+          <div id="prod-custom-discount-wrap" class="hidden">
+            <label class="block text-xs font-bold text-terracotta mb-1">Bu Ürüne Özel İndirim (TL)</label>
+            <input id="prod-custom-discount" type="number" placeholder="Örn: 400" class="w-full border border-line rounded-xl px-3 py-2 bg-white">
           </div>
           <div>
             <label class="block text-xs font-bold text-muted mb-1">Vitrin Etiketi (Opsiyonel)</label>
@@ -653,9 +670,9 @@
         <div id="admin-product-list" class="divide-y divide-line"></div>
       </div>
 
-      <!-- 3. BÖLÜM: MAĞAZA, SEPET İNDİRİMLERİ VE İL BAZLI FİYAT YÖNETİMİ -->
+      <!-- 3. BÖLÜM: MAĞAZA, BÖLGEYE GÖRE SEPET İNDİRİMLERİ VE İL BAZLI FİYAT YÖNETİMİ -->
       <div class="bg-white border border-line rounded-2xl p-5 space-y-5">
-        <h3 class="font-bold text-base text-ink border-b border-line pb-2">3. Mağaza, Sepet İndirimleri & İl Bazlı Fiyat Farkları</h3>
+        <h3 class="font-bold text-base text-ink border-b border-line pb-2">3. Mağaza, Bölgeye Göre Sepet İndirimleri & İl Bazlı Fiyat Farkları</h3>
         
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
           <div>
@@ -672,25 +689,56 @@
           </div>
         </div>
 
-        <div class="border-t border-line pt-4">
-          <h4 class="font-bold text-sm text-ink mb-2">Sepet Toplamına Göre Otomatik İndirim Tutarları (TL)</h4>
-          <p class="text-xs text-muted mb-3">50.000 TL üzeri sepetlerde sistem indirim tutarını otomatik gizler ve toplam fiyatı gösterir.</p>
-          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-            <div class="bg-linen border border-line rounded-xl p-3">
-              <label class="block text-[11px] font-bold text-muted mb-1">10.000 - 20.000 TL Arası</label>
-              <input id="cfg-disc-1" type="number" class="w-full border border-line rounded-lg px-2.5 py-1.5 text-sm font-bold bg-white">
+        <!-- BÖLGEYE GÖRE İKİ AYRI SEPET İNDİRİMİ TABLOSU -->
+        <div class="border-t border-line pt-4 space-y-4">
+          <div>
+            <h4 class="font-bold text-sm text-ink">Bölgeye Göre Sepet İndirim Kademeleri (TL)</h4>
+            <p class="text-xs text-muted mt-0.5">50.000 TL üzeri sepetlerde sistem indirim tutarını otomatik gizler. "İndirim Yok" işaretli ürünler bu tutara dahil edilmez.</p>
+          </div>
+
+          <!-- 1. SATIR: ANA & YAKIN BÖLGE -->
+          <div class="bg-cream/60 border border-line rounded-2xl p-4">
+            <div class="text-xs font-extrabold text-ink mb-2">A) Ana Bölge & Yakın Bölge Sepet İndirimleri (İstanbul, Kocaeli, Sakarya, Tekirdağ, Bursa vb.)</div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              <div class="bg-white border border-line rounded-xl p-2.5">
+                <label class="block text-[11px] font-bold text-muted mb-1">10.000 - 20.000 TL</label>
+                <input id="cfg-disc-1" type="number" class="w-full border border-line rounded-lg px-2.5 py-1.5 text-sm font-bold">
+              </div>
+              <div class="bg-white border border-line rounded-xl p-2.5">
+                <label class="block text-[11px] font-bold text-muted mb-1">20.000 - 30.000 TL</label>
+                <input id="cfg-disc-2" type="number" class="w-full border border-line rounded-lg px-2.5 py-1.5 text-sm font-bold">
+              </div>
+              <div class="bg-white border border-line rounded-xl p-2.5">
+                <label class="block text-[11px] font-bold text-muted mb-1">30.000 - 40.000 TL</label>
+                <input id="cfg-disc-3" type="number" class="w-full border border-line rounded-lg px-2.5 py-1.5 text-sm font-bold">
+              </div>
+              <div class="bg-white border border-line rounded-xl p-2.5">
+                <label class="block text-[11px] font-bold text-muted mb-1">40.000 - 50.000 TL</label>
+                <input id="cfg-disc-4" type="number" class="w-full border border-line rounded-lg px-2.5 py-1.5 text-sm font-bold">
+              </div>
             </div>
-            <div class="bg-linen border border-line rounded-xl p-3">
-              <label class="block text-[11px] font-bold text-muted mb-1">20.000 - 30.000 TL Arası</label>
-              <input id="cfg-disc-2" type="number" class="w-full border border-line rounded-lg px-2.5 py-1.5 text-sm font-bold bg-white">
-            </div>
-            <div class="bg-linen border border-line rounded-xl p-3">
-              <label class="block text-[11px] font-bold text-muted mb-1">30.000 - 40.000 TL Arası</label>
-              <input id="cfg-disc-3" type="number" class="w-full border border-line rounded-lg px-2.5 py-1.5 text-sm font-bold bg-white">
-            </div>
-            <div class="bg-linen border border-line rounded-xl p-3">
-              <label class="block text-[11px] font-bold text-muted mb-1">40.000 - 50.000 TL Arası</label>
-              <input id="cfg-disc-4" type="number" class="w-full border border-line rounded-lg px-2.5 py-1.5 text-sm font-bold bg-white">
+          </div>
+
+          <!-- 2. SATIR: ŞEHİR DIŞI & UZAK BÖLGE -->
+          <div class="bg-terracotta/5 border border-terracotta/30 rounded-2xl p-4">
+            <div class="text-xs font-extrabold text-terracotta mb-2">B) Şehir Dışı & Uzak Bölge Sepet İndirimleri (Ankara, İzmir, Antalya vb. Diğer Tüm İller)</div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              <div class="bg-white border border-line rounded-xl p-2.5">
+                <label class="block text-[11px] font-bold text-muted mb-1">10.000 - 20.000 TL</label>
+                <input id="cfg-dis-disc-1" type="number" class="w-full border border-line rounded-lg px-2.5 py-1.5 text-sm font-bold">
+              </div>
+              <div class="bg-white border border-line rounded-xl p-2.5">
+                <label class="block text-[11px] font-bold text-muted mb-1">20.000 - 30.000 TL</label>
+                <input id="cfg-dis-disc-2" type="number" class="w-full border border-line rounded-lg px-2.5 py-1.5 text-sm font-bold">
+              </div>
+              <div class="bg-white border border-line rounded-xl p-2.5">
+                <label class="block text-[11px] font-bold text-muted mb-1">30.000 - 40.000 TL</label>
+                <input id="cfg-dis-disc-3" type="number" class="w-full border border-line rounded-lg px-2.5 py-1.5 text-sm font-bold">
+              </div>
+              <div class="bg-white border border-line rounded-xl p-2.5">
+                <label class="block text-[11px] font-bold text-muted mb-1">40.000 - 50.000 TL</label>
+                <input id="cfg-dis-disc-4" type="number" class="w-full border border-line rounded-lg px-2.5 py-1.5 text-sm font-bold">
+              </div>
             </div>
           </div>
         </div>
@@ -753,7 +801,7 @@
           <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
             <div>
               <h4 class="font-bold text-sm text-ink">Her İl İçin Bölge & İle Özel Ranza / Yatak Fiyatı (29 İl)</h4>
-              <p class="text-[11px] text-muted">Sağdaki kutulara o ile özel bir tutar yazarsanız bölge fiyatını ezer ve doğrudan o ilin fiyatı geçerli olur; boş bırakırsanız bölge fiyatı uygulanır.</p>
+              <p class="text-[11px] text-muted">Sağdaki kutulara o ile özel bir tutar yazarsanız bölge fiyatını ezer; boş bırakırsanız bölge fiyatı uygulanır.</p>
             </div>
           </div>
           <div class="overflow-x-auto max-h-80 border border-line rounded-xl bg-white">
@@ -806,7 +854,7 @@
         localStorage.setItem(key, JSON.stringify(valueObj));
         return true;
       } catch (err) {
-        alert("Tarayıcı hafıza limiti doldu! Lütfen yüksek boyutlu fotoğraflar yerine daha küçük boyutlu fotoğraflar kullanın veya GitHub İçin index.html İndir butonuna basıp dosyayı GitHub'a yükleyin.");
+        alert("Tarayıcı hafıza limiti doldu! Lütfen daha küçük boyutlu fotoğraflar kullanın veya GitHub İçin index.html İndir butonuna basıp dosyayı GitHub'a yükleyin.");
         return false;
       }
     }
@@ -870,6 +918,8 @@
       }
       return saved.map(p => {
         p.id = String(p.id);
+        if (!p.indirimTipi) p.indirimTipi = 'standart';
+        if (p.ozelIndirimTutari === undefined) p.ozelIndirimTutari = 0;
         if (!p.renkGorselleri || !Array.isArray(p.renkGorselleri) || p.renkGorselleri.length === 0) {
           const cols = (p.renkler && p.renkler.length) ? p.renkler : ["Saf Beyaz"];
           p.renkGorselleri = cols.map((c, i) => ({ renk: c, gorsel: i === 0 ? (p.gorsel || "") : "" }));
@@ -891,7 +941,7 @@
     }
 
     function resetAllToDefaults() {
-      if (!confirm('Tarayıcı önbelleğindeki eski veriler temizlenip varsayılan kategoriler, ürünler ve il bazlı fiyat ayarlarına dönülecek. Onaylıyor musunuz?')) return;
+      if (!confirm('Tarayıcı önbelleğindeki eski veriler temizlenip varsayılan kategoriler, ürünler ve indirim ayarlarına dönülecek. Onaylıyor musunuz?')) return;
       localStorage.removeItem('rf_settings');
       localStorage.removeItem('rf_categories');
       localStorage.removeItem('rf_products');
@@ -952,6 +1002,7 @@
       if (c === "İstanbul" && (rules.yakinBolgeIlceler || ["Silivri", "Çatalca"]).includes(d)) {
         baseInfo = {
           zoneName: "Yakın Bölge",
+          isOuterZone: false,
           diff: Number(rules.yakinBolgeFark || 0),
           yatakDiff: Number(rules.yakinBolgeYatakFark || 0),
           title: `İstanbul / ${d} Bölge Listesi`,
@@ -961,6 +1012,7 @@
       } else if (ANA_BOLGE_SABIT_ILLER.includes(c)) {
         baseInfo = {
           zoneName: "Ana Bölge",
+          isOuterZone: false,
           diff: Number(rules.anaBolgeFark || 0),
           yatakDiff: Number(rules.anaBolgeYatakFark || 0),
           title: `${c} / ${d} Bölge Listesi`,
@@ -970,6 +1022,7 @@
       } else if ((rules.yakinBolgeIller || []).includes(c)) {
         baseInfo = {
           zoneName: "Yakın Bölge",
+          isOuterZone: false,
           diff: Number(rules.yakinBolgeFark || 0),
           yatakDiff: Number(rules.yakinBolgeYatakFark || 0),
           title: `${c} / ${d} Bölge Listesi`,
@@ -979,6 +1032,7 @@
       } else if ((rules.uzakBolgeIller || []).includes(c)) {
         baseInfo = {
           zoneName: "Uzak Bölge",
+          isOuterZone: true,
           diff: Number(rules.uzakBolgeFark || 0),
           yatakDiff: Number(rules.uzakBolgeYatakFark || 0),
           title: `${c} / ${d} Bölge Listesi`,
@@ -988,6 +1042,7 @@
       } else {
         baseInfo = {
           zoneName: "Şehir Dışı",
+          isOuterZone: true,
           diff: Number(rules.sehirDisiFark || 0),
           yatakDiff: Number(rules.sehirDisiYatakFark || 0),
           title: `${c} / ${d} Bölge Listesi`,
@@ -1010,52 +1065,89 @@
       const info = getRegionPricingInfo();
       const regionDiff = product.tip === 'yatak' ? info.yatakDiff : info.diff;
       const normalPrice = Number(product.fiyat) + regionDiff + Number(extraOptionDiff || 0);
-      const itemDiscount = Number(product.indirimTutari || 0);
-      const finalPrice = Math.max(0, normalPrice - itemDiscount);
-      return { normalPrice, itemDiscount, finalPrice };
+      return { normalPrice, finalPrice: normalPrice };
     }
 
-    function calculateCartDiscount(subtotal) {
-      const d = settings.sepetIndirimleri || { kademe1: 900, kademe2: 1400, kademe3: 1800, kademe4: 2000 };
-      if (subtotal > 50000) {
+    // BÖLGE + ÜRÜN MODELİNE GÖRE SEPET İNDİRİMİ HESAPLAMA MOTORU
+    function calculateCartDiscount(cartItems, regionInfo) {
+      const d = settings.sepetIndirimleri || {
+        kademe1: 900, kademe2: 1400, kademe3: 1800, kademe4: 2000,
+        disKademe1: 500, disKademe2: 800, disKademe3: 1100, disKademe4: 1400
+      };
+
+      const isOuter = regionInfo.isOuterZone;
+      const t1 = Number(isOuter ? (d.disKademe1 ?? 500) : (d.kademe1 ?? 900));
+      const t2 = Number(isOuter ? (d.disKademe2 ?? 800) : (d.kademe2 ?? 1400));
+      const t3 = Number(isOuter ? (d.disKademe3 ?? 1100) : (d.kademe3 ?? 1800));
+      const t4 = Number(isOuter ? (d.disKademe4 ?? 1400) : (d.kademe4 ?? 2000));
+
+      let fullSubtotal = 0;
+      let eligibleSubtotal = 0;
+      let customProductDiscountTotal = 0;
+
+      cartItems.forEach(item => {
+        const regDiff = item.tip === 'yatak' ? regionInfo.yatakDiff : regionInfo.diff;
+        const unitPrice = Math.max(0, Number(item.bazFiyat || 0) + regDiff);
+        const lineTotal = unitPrice * item.adet;
+        fullSubtotal += lineTotal;
+
+        // Güncel ürün kuralını bul
+        const liveProd = products.find(p => String(p.id) === String(item.prodId));
+        const discType = liveProd ? (liveProd.indirimTipi || 'standart') : (item.indirimTipi || 'standart');
+        const customAmt = liveProd ? Number(liveProd.ozelIndirimTutari || 0) : Number(item.ozelIndirimTutari || 0);
+
+        if (discType === 'yok') {
+          // Bu ürüne hiç indirim yapılmıyor
+        } else if (discType === 'ozel') {
+          // Bu ürüne özel sabit indirim tutarı uygulanıyor
+          customProductDiscountTotal += customAmt * item.adet;
+        } else {
+          // Standart bölge sepet indirimi kademesine dahil
+          eligibleSubtotal += lineTotal;
+        }
+      });
+
+      if (fullSubtotal > 50000) {
         return {
+          fullSubtotal,
           isOver50k: true,
           discountAmount: 0,
           nextTierMsg: "50.000 TL üzeri alımlarda size özel ek indirim tutarı sipariş onayı sırasında uygulanmaktadır."
         };
-      } else if (subtotal >= 40000) {
-        return {
-          isOver50k: false,
-          discountAmount: Number(d.kademe4 || 2000),
-          nextTierMsg: `En yüksek kademe sepet indirimi (${formatPrice(d.kademe4 || 2000)}) uygulandı!`
-        };
-      } else if (subtotal >= 30000) {
-        return {
-          isOver50k: false,
-          discountAmount: Number(d.kademe3 || 1800),
-          nextTierMsg: `Sepetinize ${formatPrice(40000 - subtotal)} daha ürün eklerseniz indiriminiz ${formatPrice(d.kademe4 || 2000)} olur.`
-        };
-      } else if (subtotal >= 20000) {
-        return {
-          isOver50k: false,
-          discountAmount: Number(d.kademe2 || 1400),
-          nextTierMsg: `Sepetinize ${formatPrice(30000 - subtotal)} daha ürün eklerseniz indiriminiz ${formatPrice(d.kademe3 || 1800)} olur.`
-        };
-      } else if (subtotal >= 10000) {
-        return {
-          isOver50k: false,
-          discountAmount: Number(d.kademe1 || 900),
-          nextTierMsg: `Sepetinize ${formatPrice(20000 - subtotal)} daha ürün eklerseniz indiriminiz ${formatPrice(d.kademe2 || 1400)} olur.`
-        };
-      } else {
-        return {
-          isOver50k: false,
-          discountAmount: 0,
-          nextTierMsg: subtotal > 0
-            ? `Sepetinize ${formatPrice(10000 - subtotal)} daha ürün eklerseniz ${formatPrice(d.kademe1 || 900)} anında indirim kazanırsınız.`
-            : ""
-        };
       }
+
+      let tierDiscount = 0;
+      let nextTierMsg = "";
+
+      if (eligibleSubtotal >= 40000) {
+        tierDiscount = t4;
+        nextTierMsg = `Bölgeniz için en yüksek kademe sepet indirimi (${formatPrice(t4)}) uygulandı!`;
+      } else if (eligibleSubtotal >= 30000) {
+        tierDiscount = t3;
+        nextTierMsg = `Sepetinize ${formatPrice(40000 - eligibleSubtotal)} daha kampanyalı ürün eklerseniz indiriminiz ${formatPrice(t4)} olur.`;
+      } else if (eligibleSubtotal >= 20000) {
+        tierDiscount = t2;
+        nextTierMsg = `Sepetinize ${formatPrice(30000 - eligibleSubtotal)} daha kampanyalı ürün eklerseniz indiriminiz ${formatPrice(t3)} olur.`;
+      } else if (eligibleSubtotal >= 10000) {
+        tierDiscount = t1;
+        nextTierMsg = `Sepetinize ${formatPrice(20000 - eligibleSubtotal)} daha kampanyalı ürün eklerseniz indiriminiz ${formatPrice(t2)} olur.`;
+      } else if (eligibleSubtotal > 0) {
+        tierDiscount = 0;
+        nextTierMsg = `Sepetinize ${formatPrice(10000 - eligibleSubtotal)} daha kampanyalı ürün eklerseniz ${formatPrice(t1)} anında indirim kazanırsınız.`;
+      } else if (customProductDiscountTotal > 0) {
+        nextTierMsg = "Seçtiğiniz ürüne özel indirim tutarı sepetinize uygulandı.";
+      } else if (fullSubtotal > 0) {
+        nextTierMsg = "Sepetinizdeki ürünler sabit fiyatlı (indirimsiz) kampanya kapsamındadır.";
+      }
+
+      const totalDiscount = tierDiscount + customProductDiscountTotal;
+
+      return {
+        fullSubtotal,
+        isOver50k: false,
+        discountAmount: totalDiscount,
+        nextTierMsg
+      };
     }
 
     function initLocationGate() {
@@ -1294,15 +1386,15 @@
 
       grid.innerHTML = filtered.map(p => {
         const priceInfo = getProductPriceDetails(p, 0);
-        const hasDiscount = priceInfo.itemDiscount > 0;
         const colorSlides = p.renkGorselleri || [];
+        const discType = p.indirimTipi || 'standart';
 
         return `
           <div onclick="openProductModal('${String(p.id)}')" class="group bg-white border border-line hover:border-terracotta rounded-3xl overflow-hidden flex flex-col justify-between soft-shadow transition cursor-pointer">
             <div>
               <div class="aspect-[4/3] bg-cream relative overflow-hidden">
                 ${p.etiket ? `<span class="absolute top-3.5 left-3.5 z-10 bg-ink text-white text-[11px] font-bold px-3 py-1 rounded-full">${p.etiket}</span>` : ''}
-                ${hasDiscount ? `<span class="absolute top-3.5 right-3.5 z-10 bg-terracotta text-white text-[11px] font-bold px-2.5 py-1 rounded-full">-${formatPrice(priceInfo.itemDiscount)} İndirim</span>` : ''}
+                ${discType !== 'yok' ? `<span class="absolute top-3.5 right-3.5 z-10 bg-terracotta text-white text-[11px] font-bold px-2.5 py-1 rounded-full">Sepette İndirimli</span>` : ''}
                 <div class="w-full h-full group-hover:scale-105 transition duration-300">
                   ${getProductCoverVisual(p)}
                 </div>
@@ -1331,7 +1423,6 @@
 
             <div class="px-6 pb-6 pt-3 border-t border-line/60 flex items-center justify-between gap-3">
               <div>
-                ${hasDiscount ? `<span class="text-xs text-muted line-through block">${formatPrice(priceInfo.normalPrice)}</span>` : ''}
                 <span class="text-lg sm:text-xl font-extrabold text-ink">${formatPrice(priceInfo.finalPrice)}</span>
                 <span class="text-[10px] text-muted block">${userLocation ? userLocation.il + ' teslimat dahil' : 'Bölge fiyatı'}</span>
               </div>
@@ -1453,6 +1544,7 @@
       }
 
       const grandTotal = priceInfo.finalPrice + addedMattressTotal;
+      const discType = p.indirimTipi || 'standart';
 
       document.getElementById('modal-content').innerHTML = `
         <div class="space-y-5">
@@ -1527,7 +1619,7 @@
                   <span class="text-xs font-extrabold text-ink block">Ranzaya Uyumlu Ortopedik Yatak Ekle</span>
                   <span class="text-[11px] text-muted">Seçtiğiniz ölçüye (${sizeObj.ad}) tam uyumlu gönderilir.</span>
                 </div>
-                <span class="text-[11px] font-bold text-terracotta shrink-0">Sepette Ek İndirim Kazandırır</span>
+                <span class="text-[11px] font-bold text-terracotta shrink-0">Sepette İndirim Kazandırır</span>
               </div>
 
               <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
@@ -1556,8 +1648,8 @@
           <div class="pt-4 border-t border-line flex items-center justify-between gap-4">
             <div>
               <span class="text-xs text-muted block">${regionInfo.note}</span>
-              ${priceInfo.itemDiscount > 0 ? `<span class="text-xs text-muted line-through mr-2">${formatPrice(priceInfo.normalPrice)}</span>` : ''}
               <span class="text-2xl font-extrabold text-ink">${formatPrice(grandTotal)}</span>
+              ${discType !== 'yok' ? `<span class="text-[11px] font-bold text-terracotta block">Sepete eklendiğinde bölgenize özel indirim otomatik uygulanır</span>` : ''}
             </div>
             <button type="button" onclick="addToCartFromModal('${String(p.id)}', ${Number(p.fiyat) + extraDiff}, '${sizeObj.ad}', '${activeSlide.renk}')" class="bg-terracotta hover:bg-terracottaDark text-white font-bold px-6 py-3.5 rounded-xl transition cursor-pointer">
               Sepete Ekle
@@ -1584,7 +1676,8 @@
         renk: selectedColorName || 'Saf Beyaz',
         olcu: sizeName,
         bazFiyat: baseConfiguredPrice,
-        urunIndirimi: Number(p.indirimTutari || 0),
+        indirimTipi: p.indirimTipi || 'standart',
+        ozelIndirimTutari: Number(p.ozelIndirimTutari || 0),
         adet: 1
       });
 
@@ -1599,7 +1692,8 @@
             renk: 'Ortopedik',
             olcu: sizeName,
             bazFiyat: Number(mProd.fiyat),
-            urunIndirimi: Number(mProd.indirimTutari || 0),
+            indirimTipi: mProd.indirimTipi || 'standart',
+            ozelIndirimTutari: Number(mProd.ozelIndirimTutari || 0),
             adet: Number(modalState.mattressQty || 1)
           });
         }
@@ -1624,18 +1718,16 @@
 
       if (cart.length === 0) {
         itemsContainer.innerHTML = `<div class="text-center py-10 text-sm text-muted">Sepetiniz şu an boş. Ranza kategorilerinden seçim yapabilirsiniz.</div>`;
-        discountBox.innerHTML = `<div class="text-muted text-center">10.000 TL üzeri sepetlerde otomatik sepet indirimi uygulanır.</div>`;
+        discountBox.innerHTML = `<div class="text-muted text-center">Seçtiğiniz bölgeye ve ürüne göre sepet indirimi otomatik hesaplanır.</div>`;
         document.getElementById('cart-total').textContent = '0 TL';
         return;
       }
 
       const regionInfo = getRegionPricingInfo();
-      let subtotal = 0;
 
       itemsContainer.innerHTML = cart.map((item, idx) => {
         const regDiff = item.tip === 'yatak' ? regionInfo.yatakDiff : regionInfo.diff;
-        const unitPrice = Math.max(0, Number(item.bazFiyat || 0) + regDiff - Number(item.urunIndirimi || 0));
-        subtotal += unitPrice * item.adet;
+        const unitPrice = Math.max(0, Number(item.bazFiyat || 0) + regDiff);
         return `
           <div class="border border-line rounded-2xl p-3.5 space-y-1.5">
             <div class="flex justify-between items-start gap-2">
@@ -1655,8 +1747,8 @@
         `;
       }).join('');
 
-      const discInfo = calculateCartDiscount(subtotal);
-      const finalTotal = Math.max(0, subtotal - discInfo.discountAmount);
+      const discInfo = calculateCartDiscount(cart, regionInfo);
+      const finalTotal = Math.max(0, discInfo.fullSubtotal - discInfo.discountAmount);
 
       if (discInfo.isOver50k) {
         discountBox.innerHTML = `
@@ -1665,12 +1757,12 @@
       } else {
         discountBox.innerHTML = `
           <div class="flex justify-between text-muted">
-            <span>Sepet Ara Toplamı:</span>
-            <span class="font-bold text-ink">${formatPrice(subtotal)}</span>
+            <span>İndirimsiz Sepet Tutarı:</span>
+            <span class="font-bold text-ink">${formatPrice(discInfo.fullSubtotal)}</span>
           </div>
           ${discInfo.discountAmount > 0 ? `
             <div class="flex justify-between text-terracotta font-extrabold">
-              <span>Kazandığınız Sepet İndirimi:</span>
+              <span>${regionInfo.zoneName} & Ürün İndirimi:</span>
               <span>-${formatPrice(discInfo.discountAmount)}</span>
             </div>
           ` : ''}
@@ -1706,29 +1798,27 @@
       const district = userLocation ? `${userLocation.il} / ${userLocation.ilce}` : 'Belirtilmedi';
       const payment = document.getElementById('order-payment').value;
       const regionInfo = getRegionPricingInfo();
-      let subtotal = 0;
       let lines = [`Merhaba *${settings.markaAdi}*, web siteniz üzerinden sipariş vermek istiyorum:\n`];
 
       cart.forEach((item, i) => {
         const regDiff = item.tip === 'yatak' ? regionInfo.yatakDiff : regionInfo.diff;
-        const unitPrice = Math.max(0, Number(item.bazFiyat || 0) + regDiff - Number(item.urunIndirimi || 0));
-        subtotal += unitPrice * item.adet;
+        const unitPrice = Math.max(0, Number(item.bazFiyat || 0) + regDiff);
         lines.push(`${i + 1}. *${item.ad}* (${item.adet} Adet)`);
         lines.push(`   - Renk/Özellik: ${item.renk} | Ölçü: ${item.olcu}`);
-        lines.push(`   - Tutar: ${formatPrice(unitPrice * item.adet)}`);
+        lines.push(`   - Liste Tutarı: ${formatPrice(unitPrice * item.adet)}`);
       });
 
-      const discInfo = calculateCartDiscount(subtotal);
-      const finalTotal = Math.max(0, subtotal - discInfo.discountAmount);
+      const discInfo = calculateCartDiscount(cart, regionInfo);
+      const finalTotal = Math.max(0, discInfo.fullSubtotal - discInfo.discountAmount);
 
       lines.push(`\n*Teslimat Bölgesi:* ${district} (${regionInfo.zoneName})`);
       lines.push(`*Ödeme Tercihi:* ${payment}`);
 
       if (!discInfo.isOver50k && discInfo.discountAmount > 0) {
-        lines.push(`*Ara Toplam:* ${formatPrice(subtotal)}`);
-        lines.push(`*Sepet İndirimi:* -${formatPrice(discInfo.discountAmount)}`);
+        lines.push(`*Liste Toplamı:* ${formatPrice(discInfo.fullSubtotal)}`);
+        lines.push(`*Uygulanan İndirim:* -${formatPrice(discInfo.discountAmount)}`);
       }
-      lines.push(`*Toplam Tutar:* ${formatPrice(finalTotal)}`);
+      lines.push(`*İndirimli Net Tutar:* ${formatPrice(finalTotal)}`);
 
       const url = `https://wa.me/${settings.whatsappNumara}?text=${encodeURIComponent(lines.join('\n'))}`;
       window.open(url, '_blank');
@@ -1847,6 +1937,16 @@
       }
     }
 
+    function onProdDiscountTypeChange() {
+      const val = document.getElementById('prod-discount-type').value;
+      const wrap = document.getElementById('prod-custom-discount-wrap');
+      if (val === 'ozel') {
+        wrap.classList.remove('hidden');
+      } else {
+        wrap.classList.add('hidden');
+      }
+    }
+
     function addColorPhotoRow(renk = '', gorsel = '') {
       const container = document.getElementById('color-photo-rows');
       const rowId = 'cprow-' + Date.now() + '-' + Math.floor(Math.random() * 10000);
@@ -1883,6 +1983,8 @@
     function resetProductForm() {
       document.getElementById('admin-product-form').reset();
       document.getElementById('prod-id').value = '';
+      document.getElementById('prod-discount-type').value = 'standart';
+      onProdDiscountTypeChange();
       onAdminProdTypeChange();
       const container = document.getElementById('color-photo-rows');
       container.innerHTML = '';
@@ -1895,6 +1997,7 @@
       const id = document.getElementById('prod-id').value || 'rf-' + Date.now();
       const prodType = document.getElementById('prod-type').value;
       const specsRaw = document.getElementById('prod-specs').value.trim();
+      const discType = document.getElementById('prod-discount-type').value;
 
       const colorRows = document.querySelectorAll('#color-photo-rows > div');
       const renkGorselleri = [];
@@ -1920,7 +2023,8 @@
         ad: document.getElementById('prod-name').value.trim(),
         kategori: prodType === 'yatak' ? 'Yataklar' : selectedCategory,
         fiyat: Number(document.getElementById('prod-price').value),
-        indirimTutari: Number(document.getElementById('prod-discount').value) || 0,
+        indirimTipi: discType,
+        ozelIndirimTutari: discType === 'ozel' ? (Number(document.getElementById('prod-custom-discount').value) || 0) : 0,
         etiket: document.getElementById('prod-tag').value.trim(),
         gorsel: renkGorselleri[0].gorsel || '',
         renkGorselleri: renkGorselleri,
@@ -1949,7 +2053,8 @@
         renderHomeCategories();
         if (currentCategoryName) renderCategoryProducts(currentCategoryName);
         applySettings();
-        alert('Ürün başarıyla kaydedildi!');
+        updateCartUI();
+        alert('Ürün ve sepet indirim kuralı başarıyla kaydedildi!');
       }
     }
 
@@ -1963,7 +2068,9 @@
       populateProductCategoryDropdown();
       if (p.tip !== 'yatak') document.getElementById('prod-cat').value = p.kategori;
       document.getElementById('prod-price').value = p.fiyat;
-      document.getElementById('prod-discount').value = p.indirimTutari || 0;
+      document.getElementById('prod-discount-type').value = p.indirimTipi || 'standart';
+      document.getElementById('prod-custom-discount').value = p.ozelIndirimTutari || 0;
+      onProdDiscountTypeChange();
       document.getElementById('prod-tag').value = p.etiket || '';
       document.getElementById('prod-desc').value = p.aciklama;
       document.getElementById('prod-specs').value = (p.ozellikler || []).join('\n');
@@ -1989,23 +2096,29 @@
 
     function renderAdminProductList() {
       const list = document.getElementById('admin-product-list');
-      list.innerHTML = products.map(p => `
-        <div class="py-3 flex items-center justify-between gap-4">
-          <div>
-            <div class="font-bold text-sm text-ink">
-              <span class="text-[10px] uppercase px-2 py-0.5 rounded ${p.tip === 'yatak' ? 'bg-ink text-white' : 'bg-cream text-terracotta'} mr-1.5">${p.tip === 'yatak' ? 'Yatak (Ranza İçi)' : 'Ranza'}</span>
-              ${p.ad}
+      list.innerHTML = products.map(p => {
+        let discLabel = 'Standart Bölge İndirimi';
+        if (p.indirimTipi === 'yok') discLabel = 'İndirim Yok';
+        else if (p.indirimTipi === 'ozel') discLabel = `Özel Sabit İndirim: ${formatPrice(p.ozelIndirimTutari || 0)}`;
+
+        return `
+          <div class="py-3 flex items-center justify-between gap-4">
+            <div>
+              <div class="font-bold text-sm text-ink">
+                <span class="text-[10px] uppercase px-2 py-0.5 rounded ${p.tip === 'yatak' ? 'bg-ink text-white' : 'bg-cream text-terracotta'} mr-1.5">${p.tip === 'yatak' ? 'Yatak (Ranza İçi)' : 'Ranza'}</span>
+                ${p.ad}
+              </div>
+              <div class="text-xs text-muted mt-0.5">
+                ${p.tip === 'yatak' ? 'Sadece ranza içinde gösterilir' : `Kategori: <strong>${p.kategori}</strong>`} • Baz Fiyat: ${formatPrice(p.fiyat)} • <span class="text-terracotta font-semibold">${discLabel}</span>
+              </div>
             </div>
-            <div class="text-xs text-muted mt-0.5">
-              ${p.tip === 'yatak' ? 'Sadece ranza içinde gösterilir' : `Kategori: <strong>${p.kategori}</strong>`} • Fiyat: ${formatPrice(p.fiyat)}
+            <div class="flex items-center gap-2 shrink-0">
+              <button type="button" onclick="editAdminProduct('${String(p.id)}')" class="text-xs font-bold bg-cream px-3 py-1.5 rounded-lg cursor-pointer">Düzenle</button>
+              <button type="button" onclick="deleteAdminProduct('${String(p.id)}')" class="text-xs font-bold text-red-600 bg-red-50 px-3 py-1.5 rounded-lg cursor-pointer">Sil</button>
             </div>
           </div>
-          <div class="flex items-center gap-2 shrink-0">
-            <button type="button" onclick="editAdminProduct('${String(p.id)}')" class="text-xs font-bold bg-cream px-3 py-1.5 rounded-lg cursor-pointer">Düzenle</button>
-            <button type="button" onclick="deleteAdminProduct('${String(p.id)}')" class="text-xs font-bold text-red-600 bg-red-50 px-3 py-1.5 rounded-lg cursor-pointer">Sil</button>
-          </div>
-        </div>
-      `).join('');
+        `;
+      }).join('');
     }
 
     function renderCityZoneMatrix() {
@@ -2058,10 +2171,15 @@
       document.getElementById('cfg-wa').value = settings.whatsappNumara;
       document.getElementById('cfg-title').value = settings.heroBaslik;
 
-      document.getElementById('cfg-disc-1').value = d.kademe1;
-      document.getElementById('cfg-disc-2').value = d.kademe2;
-      document.getElementById('cfg-disc-3').value = d.kademe3;
-      document.getElementById('cfg-disc-4').value = d.kademe4;
+      document.getElementById('cfg-disc-1').value = d.kademe1 ?? 900;
+      document.getElementById('cfg-disc-2').value = d.kademe2 ?? 1400;
+      document.getElementById('cfg-disc-3').value = d.kademe3 ?? 1800;
+      document.getElementById('cfg-disc-4').value = d.kademe4 ?? 2000;
+
+      document.getElementById('cfg-dis-disc-1').value = d.disKademe1 ?? 500;
+      document.getElementById('cfg-dis-disc-2').value = d.disKademe2 ?? 800;
+      document.getElementById('cfg-dis-disc-3').value = d.disKademe3 ?? 1100;
+      document.getElementById('cfg-dis-disc-4').value = d.disKademe4 ?? 1400;
 
       document.getElementById('cfg-ana-diff').value = r.anaBolgeFark;
       document.getElementById('cfg-ana-yatak-diff').value = r.anaBolgeYatakFark || 0;
@@ -2093,7 +2211,11 @@
         kademe1: Number(document.getElementById('cfg-disc-1').value || 0),
         kademe2: Number(document.getElementById('cfg-disc-2').value || 0),
         kademe3: Number(document.getElementById('cfg-disc-3').value || 0),
-        kademe4: Number(document.getElementById('cfg-disc-4').value || 0)
+        kademe4: Number(document.getElementById('cfg-disc-4').value || 0),
+        disKademe1: Number(document.getElementById('cfg-dis-disc-1').value || 0),
+        disKademe2: Number(document.getElementById('cfg-dis-disc-2').value || 0),
+        disKademe3: Number(document.getElementById('cfg-dis-disc-3').value || 0),
+        disKademe4: Number(document.getElementById('cfg-dis-disc-4').value || 0)
       };
 
       settings.bolgeKurallari.anaBolgeFark = Number(document.getElementById('cfg-ana-diff').value || 0);
@@ -2142,7 +2264,7 @@
         if (currentCategoryName) renderCategoryProducts(currentCategoryName);
         else renderHomeCategories();
         updateCartUI();
-        alert('Tüm il bazlı fiyat farkları, bölge seçimleri ve indirim ayarlarınız kaydedildi!');
+        alert('Tüm bölge bazlı sepet indirimleri ve il fiyat farkları kaydedildi!');
       }
     }
 
