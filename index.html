@@ -55,7 +55,7 @@
 
   <!-- AYARLAR, KATEGORİLER, 4 BÖLGE + İL BAZLI FİYAT KURALLARI VE ÜRÜNLER -->
   <script id="magaza-ayarlari-script">
-    const SURUM_KODU = "v7_yatak_sadece_urun_ici_ve_il_bazli_fiyat";
+    const SURUM_KODU = "v8_foto_sikistirma_ve_silme_duzeltmesi";
 
     const VARSAYILAN_AYARLAR = {
       surum: SURUM_KODU,
@@ -373,7 +373,7 @@
       </div>
     </section>
 
-    <!-- ANA SAYFA KATEGORİ VİTRİNİ (Yatak kategorisi kesinlikle görünmez) -->
+    <!-- ANA SAYFA KATEGORİ VİTRİNİ -->
     <section id="kategoriler" class="py-12 sm:py-16 px-4 sm:px-6 max-w-6xl mx-auto w-full">
       <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
         <div>
@@ -589,7 +589,7 @@
         <div class="flex items-center justify-between border-b border-line pb-2">
           <div>
             <h3 class="font-bold text-base text-ink">2. Ranza Modelleri & Ranza İçi Yatak Seçenekleri</h3>
-            <p class="text-xs text-muted">Yatak olarak eklediğiniz ürünler kategori vitrininde görünmez; sadece ranza içine girildiğinde ekleme butonuyla çıkar.</p>
+            <p class="text-xs text-muted">Fotoğraflar otomatik sıkıştırılarak kaydedilir. Düzenle ve Sil butonları anında güncellenir.</p>
           </div>
           <button type="button" onclick="resetProductForm()" class="text-xs font-bold text-terracotta hover:underline cursor-pointer">+ Yeni Ürün Formu</button>
         </div>
@@ -628,7 +628,7 @@
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <h4 class="font-bold text-xs sm:text-sm text-ink">Renk Seçenekleri & Kaydırmalı Galeri Fotoğrafları</h4>
-                <p class="text-[11px] text-muted">Müşteri ürüne tıkladığında burada eklediğiniz renk fotoğraflarını sağa-sola kaydırarak görür.</p>
+                <p class="text-[11px] text-muted">Seçilen fotoğraflar otomatik küçültülüp optimize edilir (kota dolmaz).</p>
               </div>
               <button type="button" onclick="addColorPhotoRow()" class="bg-cream hover:bg-line text-ink font-bold text-xs px-3 py-1.5 rounded-xl cursor-pointer">
                 + Yeni Renk & Fotoğraf Ekle
@@ -695,7 +695,6 @@
           </div>
         </div>
 
-        <!-- 4 Genel Bölge Varsayılan Farkları -->
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-2 border-t border-line">
           <div class="bg-cream/60 border border-line rounded-xl p-3 space-y-2">
             <div class="text-xs font-extrabold text-ink">1. Ana Bölge (+0 TL)</div>
@@ -750,7 +749,6 @@
           </div>
         </div>
 
-        <!-- HER İL İÇİN BÖLGE VE İLE ÖZEL RANZA / YATAK FİYAT FARKI MATRİSİ -->
         <div class="border border-line rounded-2xl p-4 bg-linen/50">
           <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
             <div>
@@ -803,6 +801,44 @@
       "Tuzla", "Ümraniye", "Üsküdar", "Zeytinburnu"
     ];
 
+    function safeStorageSet(key, valueObj) {
+      try {
+        localStorage.setItem(key, JSON.stringify(valueObj));
+        return true;
+      } catch (err) {
+        alert("Tarayıcı hafıza limiti doldu! Lütfen yüksek boyutlu fotoğraflar yerine daha küçük boyutlu fotoğraflar kullanın veya GitHub İçin index.html İndir butonuna basıp dosyayı GitHub'a yükleyin.");
+        return false;
+      }
+    }
+
+    function compressImageFile(file, callback) {
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const img = new Image();
+        img.onload = function() {
+          const maxWidth = 900;
+          let width = img.width;
+          let height = img.height;
+          if (width > maxWidth) {
+            height = Math.round((height * maxWidth) / width);
+            width = maxWidth;
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, width, height);
+          const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.78);
+          callback(compressedDataUrl);
+        };
+        img.onerror = function() {
+          callback(e.target.result);
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
     function loadSettingsSafe() {
       let saved = null;
       try { saved = JSON.parse(localStorage.getItem('rf_settings')); } catch (e) { saved = null; }
@@ -823,7 +859,6 @@
       if (!saved || !Array.isArray(saved) || saved.length === 0) {
         return JSON.parse(JSON.stringify(VARSAYILAN_KATEGORILER));
       }
-      // Yatak kategorisini ana sayfa kategorilerinden filtrele
       return saved.filter(c => !c.ad.toLowerCase().includes('yatak'));
     }
 
@@ -834,6 +869,7 @@
         return JSON.parse(JSON.stringify(VARSAYILAN_URUNLER));
       }
       return saved.map(p => {
+        p.id = String(p.id);
         if (!p.renkGorselleri || !Array.isArray(p.renkGorselleri) || p.renkGorselleri.length === 0) {
           const cols = (p.renkler && p.renkler.length) ? p.renkler : ["Saf Beyaz"];
           p.renkGorselleri = cols.map((c, i) => ({ renk: c, gorsel: i === 0 ? (p.gorsel || "") : "" }));
@@ -870,7 +906,6 @@
       alert('Sistem varsayılan ayarlara sıfırlandı.');
     }
 
-    // SAYFA GEÇİŞLERİ: ANA SAYFA <-> KATEGORİ SAYFASI
     function showHomePage() {
       currentCategoryName = null;
       document.getElementById('home-view').classList.remove('hidden');
@@ -906,7 +941,6 @@
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    // 4 BÖLGE + İLE ÖZEL FİYAT HESAPLAMA MOTORU
     function getRegionPricingInfo(city = null, district = null) {
       const c = city || (userLocation && userLocation.il) || "İstanbul";
       const d = district || (userLocation && userLocation.ilce) || "Ümraniye";
@@ -962,7 +996,6 @@
         };
       }
 
-      // Eğer bu il için yönetici panelinden özel ranza veya yatak farkı girilmişse onu uygula
       if (cityCustom.ranza !== undefined && cityCustom.ranza !== '' && cityCustom.ranza !== null) {
         baseInfo.diff = Number(cityCustom.ranza);
       }
@@ -1100,7 +1133,7 @@
       }
 
       userLocation = { il: city, ilce: district };
-      localStorage.setItem('rf_user_location', JSON.stringify(userLocation));
+      safeStorageSet('rf_user_location', userLocation);
       document.getElementById('location-gate-modal').classList.add('hidden');
       applyLocationToUI();
       if (currentCategoryName) {
@@ -1213,7 +1246,6 @@
       }
     }
 
-    // ANA SAYFA KATEGORİ VİTRİNİ (Yalnızca Ranza Kategorileri)
     function renderHomeCategories() {
       const grid = document.getElementById('categories-grid');
       if (!grid) return;
@@ -1246,7 +1278,6 @@
       }).join('');
     }
 
-    // KATEGORİ ALTINDAKİ ÜRÜNLERİ LİSTELEME (Yalnızca Ranza Modelleri)
     function renderCategoryProducts(categoryName) {
       const filtered = products.filter(p => p.tip !== 'yatak' && p.kategori === categoryName);
       const grid = document.getElementById('products-grid');
@@ -1267,7 +1298,7 @@
         const colorSlides = p.renkGorselleri || [];
 
         return `
-          <div onclick="openProductModal('${p.id}')" class="group bg-white border border-line hover:border-terracotta rounded-3xl overflow-hidden flex flex-col justify-between soft-shadow transition cursor-pointer">
+          <div onclick="openProductModal('${String(p.id)}')" class="group bg-white border border-line hover:border-terracotta rounded-3xl overflow-hidden flex flex-col justify-between soft-shadow transition cursor-pointer">
             <div>
               <div class="aspect-[4/3] bg-cream relative overflow-hidden">
                 ${p.etiket ? `<span class="absolute top-3.5 left-3.5 z-10 bg-ink text-white text-[11px] font-bold px-3 py-1 rounded-full">${p.etiket}</span>` : ''}
@@ -1313,7 +1344,6 @@
       }).join('');
     }
 
-    // ÜRÜN ÖZELLEŞTİRME, KAYDIRMALI RENK GALERİSİ & YATAK EKLEME BUTONU MODALI
     let modalState = {
       product: null,
       slideIdx: 0,
@@ -1324,14 +1354,14 @@
     };
 
     function openProductModal(productId) {
-      const p = products.find(item => item.id === productId);
+      const p = products.find(item => String(item.id) === String(productId));
       if (!p) return;
       const mattresses = products.filter(item => item.tip === 'yatak');
       modalState = {
         product: p,
         slideIdx: 0,
         sizeIdx: 0,
-        selectedMattressId: mattresses.length > 0 ? mattresses[0].id : '',
+        selectedMattressId: mattresses.length > 0 ? String(mattresses[0].id) : '',
         mattressAdded: false,
         mattressQty: 2
       };
@@ -1414,7 +1444,7 @@
       const priceInfo = getProductPriceDetails(p, extraDiff);
 
       const mattresses = products.filter(item => item.tip === 'yatak');
-      const activeMattress = mattresses.find(m => m.id === modalState.selectedMattressId) || mattresses[0];
+      const activeMattress = mattresses.find(m => String(m.id) === String(modalState.selectedMattressId)) || mattresses[0];
       const activeMattressPrice = activeMattress ? getProductPriceDetails(activeMattress, 0) : null;
 
       let addedMattressTotal = 0;
@@ -1426,7 +1456,6 @@
 
       document.getElementById('modal-content').innerHTML = `
         <div class="space-y-5">
-          <!-- KAYDIRMALI RENK FOTOĞRAF GALERİSİ -->
           <div class="relative rounded-2xl overflow-hidden bg-cream border border-line">
             <div id="color-carousel-track" onscroll="onCarouselScroll()" class="flex overflow-x-auto snap-x snap-mandatory scroll-smooth no-scrollbar aspect-[16/10]">
               ${slides.map((s) => `
@@ -1491,7 +1520,6 @@
             </div>
           ` : ''}
 
-          <!-- SADECE RANZA MODELİNİN İÇİNDE YATAK EKLEME BUTONU -->
           ${mattresses.length > 0 ? `
             <div class="bg-cream/70 border border-terracotta/30 rounded-2xl p-4 space-y-3">
               <div class="flex items-center justify-between gap-2">
@@ -1506,7 +1534,7 @@
                 <select onchange="updateModalOption('selectedMattressId', this.value)" class="flex-1 border border-line rounded-xl px-3 py-2.5 text-xs font-semibold bg-white">
                   ${mattresses.map(m => {
                     const md = getProductPriceDetails(m, 0);
-                    return `<option value="${m.id}" ${modalState.selectedMattressId === m.id ? 'selected' : ''}>${m.ad} — ${formatPrice(md.finalPrice)} / Adet</option>`;
+                    return `<option value="${String(m.id)}" ${String(modalState.selectedMattressId) === String(m.id) ? 'selected' : ''}>${m.ad} — ${formatPrice(md.finalPrice)} / Adet</option>`;
                   }).join('')}
                 </select>
 
@@ -1531,7 +1559,7 @@
               ${priceInfo.itemDiscount > 0 ? `<span class="text-xs text-muted line-through mr-2">${formatPrice(priceInfo.normalPrice)}</span>` : ''}
               <span class="text-2xl font-extrabold text-ink">${formatPrice(grandTotal)}</span>
             </div>
-            <button type="button" onclick="addToCartFromModal('${p.id}', ${Number(p.fiyat) + extraDiff}, '${sizeObj.ad}', '${activeSlide.renk}')" class="bg-terracotta hover:bg-terracottaDark text-white font-bold px-6 py-3.5 rounded-xl transition cursor-pointer">
+            <button type="button" onclick="addToCartFromModal('${String(p.id)}', ${Number(p.fiyat) + extraDiff}, '${sizeObj.ad}', '${activeSlide.renk}')" class="bg-terracotta hover:bg-terracottaDark text-white font-bold px-6 py-3.5 rounded-xl transition cursor-pointer">
               Sepete Ekle
             </button>
           </div>
@@ -1550,7 +1578,7 @@
       const p = modalState.product;
       cart.push({
         uid: Date.now(),
-        prodId: prodId,
+        prodId: String(prodId),
         tip: 'ranza',
         ad: p.ad,
         renk: selectedColorName || 'Saf Beyaz',
@@ -1561,11 +1589,11 @@
       });
 
       if (modalState.mattressAdded && modalState.selectedMattressId) {
-        const mProd = products.find(m => m.id === modalState.selectedMattressId);
+        const mProd = products.find(m => String(m.id) === String(modalState.selectedMattressId));
         if (mProd) {
           cart.push({
             uid: Date.now() + 1,
-            prodId: mProd.id,
+            prodId: String(mProd.id),
             tip: 'yatak',
             ad: mProd.ad,
             renk: 'Ortopedik',
@@ -1583,7 +1611,7 @@
     }
 
     function saveCart() {
-      localStorage.setItem('rf_cart', JSON.stringify(cart));
+      safeStorageSet('rf_cart', cart);
       updateCartUI();
     }
 
@@ -1716,11 +1744,9 @@
     function handleCategoryImageUpload(event) {
       const file = event.target.files[0];
       if (!file) return;
-      const reader = new FileReader();
-      reader.onload = function(e) {
-        document.getElementById('cat-img-url').value = e.target.result;
-      };
-      reader.readAsDataURL(file);
+      compressImageFile(file, function(compressedUrl) {
+        document.getElementById('cat-img-url').value = compressedUrl;
+      });
     }
 
     function resetCategoryForm() {
@@ -1731,38 +1757,39 @@
     function saveCategoryFromAdmin(e) {
       e.preventDefault();
       const id = document.getElementById('cat-id').value || 'kat-' + Date.now();
-      const oldCat = categories.find(c => c.id === id);
+      const oldCat = categories.find(c => String(c.id) === String(id));
       const newName = document.getElementById('cat-name').value.trim();
 
       const catData = {
-        id: id,
+        id: String(id),
         ad: newName,
         etiket: document.getElementById('cat-tag').value.trim(),
         gorsel: document.getElementById('cat-img-url').value.trim(),
         aciklama: document.getElementById('cat-desc').value.trim()
       };
 
-      const idx = categories.findIndex(c => c.id === id);
+      const idx = categories.findIndex(c => String(c.id) === String(id));
       if (idx > -1) {
         if (oldCat && oldCat.ad !== newName) {
           products.forEach(p => { if (p.kategori === oldCat.ad) p.kategori = newName; });
-          localStorage.setItem('rf_products', JSON.stringify(products));
+          safeStorageSet('rf_products', products);
         }
         categories[idx] = catData;
       } else {
         categories.push(catData);
       }
 
-      localStorage.setItem('rf_categories', JSON.stringify(categories));
-      resetCategoryForm();
-      renderAdminCategoryList();
-      populateProductCategoryDropdown();
-      renderHomeCategories();
-      alert('Kategori kaydedildi!');
+      if (safeStorageSet('rf_categories', categories)) {
+        resetCategoryForm();
+        renderAdminCategoryList();
+        populateProductCategoryDropdown();
+        renderHomeCategories();
+        alert('Kategori başarıyla kaydedildi!');
+      }
     }
 
     function editAdminCategory(id) {
-      const c = categories.find(item => item.id === id);
+      const c = categories.find(item => String(item.id) === String(id));
       if (!c) return;
       document.getElementById('cat-id').value = c.id;
       document.getElementById('cat-name').value = c.ad;
@@ -1773,8 +1800,8 @@
 
     function deleteAdminCategory(id) {
       if (!confirm('Bu kategoriyi silmek istediğinize emin misiniz?')) return;
-      categories = categories.filter(c => c.id !== id);
-      localStorage.setItem('rf_categories', JSON.stringify(categories));
+      categories = categories.filter(c => String(c.id) !== String(id));
+      safeStorageSet('rf_categories', categories);
       renderAdminCategoryList();
       populateProductCategoryDropdown();
       renderHomeCategories();
@@ -1794,8 +1821,8 @@
             </div>
           </div>
           <div class="flex items-center gap-2 shrink-0">
-            <button type="button" onclick="editAdminCategory('${c.id}')" class="text-xs font-bold bg-cream px-3 py-1.5 rounded-lg cursor-pointer">Düzenle</button>
-            <button type="button" onclick="deleteAdminCategory('${c.id}')" class="text-xs font-bold text-red-600 bg-red-50 px-3 py-1.5 rounded-lg cursor-pointer">Sil</button>
+            <button type="button" onclick="editAdminCategory('${String(c.id)}')" class="text-xs font-bold bg-cream px-3 py-1.5 rounded-lg cursor-pointer">Düzenle</button>
+            <button type="button" onclick="deleteAdminCategory('${String(c.id)}')" class="text-xs font-bold text-red-600 bg-red-50 px-3 py-1.5 rounded-lg cursor-pointer">Sil</button>
           </div>
         </div>
       `).join('');
@@ -1820,10 +1847,9 @@
       }
     }
 
-    // YÖNETİM PANELİ: RENK BAZLI FOTOĞRAF SATIRLARI
     function addColorPhotoRow(renk = '', gorsel = '') {
       const container = document.getElementById('color-photo-rows');
-      const rowId = 'cprow-' + Date.now() + '-' + Math.floor(Math.random() * 1000);
+      const rowId = 'cprow-' + Date.now() + '-' + Math.floor(Math.random() * 10000);
       const row = document.createElement('div');
       row.id = rowId;
       row.className = 'grid grid-cols-1 sm:grid-cols-12 gap-2 items-center bg-linen/70 p-2.5 rounded-xl border border-line';
@@ -1848,12 +1874,10 @@
     function handleRowImageUpload(event, rowId) {
       const file = event.target.files[0];
       if (!file) return;
-      const reader = new FileReader();
-      reader.onload = function(e) {
+      compressImageFile(file, function(compressedUrl) {
         const row = document.getElementById(rowId);
-        if (row) row.querySelector('.cp-color-img').value = e.target.result;
-      };
-      reader.readAsDataURL(file);
+        if (row) row.querySelector('.cp-color-img').value = compressedUrl;
+      });
     }
 
     function resetProductForm() {
@@ -1888,11 +1912,13 @@
         renkGorselleri.push({ renk: prodType === 'yatak' ? 'Standart Beyaz' : 'Saf Beyaz', gorsel: '' });
       }
 
+      const selectedCategory = document.getElementById('prod-cat').value || (categories[0] && categories[0].ad) || 'Dolaplı & Yavrulu Ranzalar';
+
       const newProd = {
-        id: id,
+        id: String(id),
         tip: prodType,
         ad: document.getElementById('prod-name').value.trim(),
-        kategori: prodType === 'yatak' ? 'Yataklar' : document.getElementById('prod-cat').value,
+        kategori: prodType === 'yatak' ? 'Yataklar' : selectedCategory,
         fiyat: Number(document.getElementById('prod-price').value),
         indirimTutari: Number(document.getElementById('prod-discount').value) || 0,
         etiket: document.getElementById('prod-tag').value.trim(),
@@ -1910,26 +1936,27 @@
             ]
       };
 
-      const existingIdx = products.findIndex(p => p.id === id);
+      const existingIdx = products.findIndex(p => String(p.id) === String(id));
       if (existingIdx > -1) {
         products[existingIdx] = { ...products[existingIdx], ...newProd };
       } else {
         products.push(newProd);
       }
 
-      localStorage.setItem('rf_products', JSON.stringify(products));
-      resetProductForm();
-      renderAdminProductList();
-      renderHomeCategories();
-      if (currentCategoryName) renderCategoryProducts(currentCategoryName);
-      applySettings();
-      alert('Ürün kaydedildi!');
+      if (safeStorageSet('rf_products', products)) {
+        resetProductForm();
+        renderAdminProductList();
+        renderHomeCategories();
+        if (currentCategoryName) renderCategoryProducts(currentCategoryName);
+        applySettings();
+        alert('Ürün başarıyla kaydedildi!');
+      }
     }
 
     function editAdminProduct(id) {
-      const p = products.find(item => item.id === id);
+      const p = products.find(item => String(item.id) === String(id));
       if (!p) return;
-      document.getElementById('prod-id').value = p.id;
+      document.getElementById('prod-id').value = String(p.id);
       document.getElementById('prod-type').value = p.tip || 'ranza';
       onAdminProdTypeChange();
       document.getElementById('prod-name').value = p.ad;
@@ -1947,12 +1974,13 @@
         ? p.renkGorselleri
         : [{ renk: 'Saf Beyaz', gorsel: p.gorsel || '' }];
       slides.forEach(s => addColorPhotoRow(s.renk, s.gorsel));
+      document.getElementById('admin-product-form').scrollIntoView({ behavior: 'smooth' });
     }
 
     function deleteAdminProduct(id) {
       if (!confirm('Bu ürünü silmek istediğinize emin misiniz?')) return;
-      products = products.filter(p => p.id !== id);
-      localStorage.setItem('rf_products', JSON.stringify(products));
+      products = products.filter(p => String(p.id) !== String(id));
+      safeStorageSet('rf_products', products);
       renderAdminProductList();
       renderHomeCategories();
       if (currentCategoryName) renderCategoryProducts(currentCategoryName);
@@ -1973,14 +2001,13 @@
             </div>
           </div>
           <div class="flex items-center gap-2 shrink-0">
-            <button type="button" onclick="editAdminProduct('${p.id}')" class="text-xs font-bold bg-cream px-3 py-1.5 rounded-lg cursor-pointer">Düzenle</button>
-            <button type="button" onclick="deleteAdminProduct('${p.id}')" class="text-xs font-bold text-red-600 bg-red-50 px-3 py-1.5 rounded-lg cursor-pointer">Sil</button>
+            <button type="button" onclick="editAdminProduct('${String(p.id)}')" class="text-xs font-bold bg-cream px-3 py-1.5 rounded-lg cursor-pointer">Düzenle</button>
+            <button type="button" onclick="deleteAdminProduct('${String(p.id)}')" class="text-xs font-bold text-red-600 bg-red-50 px-3 py-1.5 rounded-lg cursor-pointer">Sil</button>
           </div>
         </div>
       `).join('');
     }
 
-    // YÖNETİM PANELİ: 29 İL İÇİN BÖLGE VE ÖZEL FİYAT MATRİSİ
     function renderCityZoneMatrix() {
       const tbody = document.getElementById('city-zone-matrix');
       if (!tbody) return;
@@ -2109,13 +2136,14 @@
       settings.bolgeKurallari.uzakBolgeIller = uzakList;
       settings.bolgeKurallari.ilOzelFarklari = ilOzelFarklari;
 
-      localStorage.setItem('rf_settings', JSON.stringify(settings));
-      applySettings();
-      applyLocationToUI();
-      if (currentCategoryName) renderCategoryProducts(currentCategoryName);
-      else renderHomeCategories();
-      updateCartUI();
-      alert('Tüm il bazlı fiyat farkları, bölge seçimleri ve indirim ayarlarınız kaydedildi!');
+      if (safeStorageSet('rf_settings', settings)) {
+        applySettings();
+        applyLocationToUI();
+        if (currentCategoryName) renderCategoryProducts(currentCategoryName);
+        else renderHomeCategories();
+        updateCartUI();
+        alert('Tüm il bazlı fiyat farkları, bölge seçimleri ve indirim ayarlarınız kaydedildi!');
+      }
     }
 
     function exportForGitHub() {
