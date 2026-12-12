@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="tr">
 <head>
   <meta charset="UTF-8" />
@@ -29,6 +29,8 @@
     }
   </script>
   <style>
+    html, body { max-width: 100%; overflow-x: hidden; }
+    img, svg { max-width: 100%; }
     body {
       background-color: #FAF8F5;
       color: #1E242B;
@@ -1486,12 +1488,20 @@
       if (slides.length === 0) return;
       const safeIdx = (idx + slides.length) % slides.length;
       modalState.slideIdx = safeIdx;
-      renderModalContent();
-
       const track = document.getElementById('color-carousel-track');
       if (track) {
         track.scrollTo({ left: track.clientWidth * safeIdx, behavior: 'smooth' });
       }
+      const labelEl = document.getElementById('active-slide-color-name');
+      if (labelEl && slides[safeIdx]) labelEl.textContent = slides[safeIdx].renk;
+      document.querySelectorAll('.color-pill-btn').forEach((btn, i) => {
+        btn.classList.toggle('border-terracotta', i === safeIdx);
+        btn.classList.toggle('bg-terracotta', i === safeIdx);
+        btn.classList.toggle('text-white', i === safeIdx);
+        btn.classList.toggle('border-line', i !== safeIdx);
+        btn.classList.toggle('bg-cream/40', i !== safeIdx);
+        btn.classList.toggle('text-ink', i !== safeIdx);
+      });
     }
 
     function onCarouselScroll() {
