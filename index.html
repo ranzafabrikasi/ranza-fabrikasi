@@ -370,7 +370,7 @@
         <!-- ÖNE ÇIKAN ÜRÜN VİTRİNİ (2:3 DİKEY FORMAT) -->
         <div class="lg:col-span-5 flex justify-center">
           <div class="bg-white border border-line rounded-3xl p-4 sm:p-5 soft-shadow w-full max-w-sm">
-            <div id="hero-showcase-img" class="aspect-[2/3] rounded-2xl bg-cream overflow-hidden flex items-center justify-center relative"></div>
+            <div id="hero-showcase-img" class="aspect-square rounded-2xl bg-cream overflow-hidden flex items-center justify-center relative"></div>
             <div class="mt-4 flex items-center justify-between gap-2">
               <div>
                 <span class="text-xs font-bold text-terracotta uppercase tracking-wider">Öne Çıkan Üretim</span>
@@ -1345,7 +1345,7 @@
         return `
           <div onclick="openCategoryPage('${cat.ad.replace(/'/g, "\\'")}')" class="group bg-white border border-line hover:border-terracotta rounded-3xl overflow-hidden soft-shadow transition cursor-pointer flex flex-col justify-between">
             <div>
-              <div class="aspect-[2/3] bg-cream relative overflow-hidden">
+              <div class="aspect-square bg-cream relative overflow-hidden">
                 ${cat.etiket ? `<span class="absolute top-3.5 left-3.5 z-10 bg-ink text-white text-[11px] font-bold px-3 py-1 rounded-full">${cat.etiket}</span>` : ''}
                 <div class="w-full h-full group-hover:scale-105 transition duration-300">
                   ${renderVisualFromUrlOrSvg(cat.gorsel, false, 'Saf Beyaz', cat.ad)}
@@ -1389,7 +1389,7 @@
         return `
           <div onclick="openProductModal('${String(p.id)}')" class="group bg-white border border-line hover:border-terracotta rounded-3xl overflow-hidden flex flex-col justify-between soft-shadow transition cursor-pointer">
             <div>
-              <div class="aspect-[2/3] bg-cream relative overflow-hidden">
+              <div class="aspect-square bg-cream relative overflow-hidden">
                 ${p.etiket ? `<span class="absolute top-3.5 left-3.5 z-10 bg-ink text-white text-[11px] font-bold px-3 py-1 rounded-full">${p.etiket}</span>` : ''}
                 ${discType !== 'yok' ? `<span class="absolute top-3.5 right-3.5 z-10 bg-terracotta text-white text-[11px] font-bold px-2.5 py-1 rounded-full">Sepette İndirimli</span>` : ''}
                 <div class="w-full h-full group-hover:scale-105 transition duration-300">
@@ -1547,7 +1547,7 @@
       document.getElementById('modal-content').innerHTML = `
         <div class="space-y-5">
           <div class="relative rounded-2xl overflow-hidden bg-cream border border-line max-w-sm mx-auto">
-            <div id="color-carousel-track" onscroll="onCarouselScroll()" class="flex overflow-x-auto snap-x snap-mandatory scroll-smooth no-scrollbar aspect-[2/3]">
+            <div id="color-carousel-track" onscroll="onCarouselScroll()" class="flex overflow-x-auto snap-x snap-mandatory scroll-smooth no-scrollbar aspect-square">
               ${slides.map((s) => `
                 <div class="w-full h-full shrink-0 snap-center relative flex items-center justify-center">
                   ${renderVisualFromUrlOrSvg(s.gorsel, false, s.renk, `${p.ad} - ${s.renk}`)}
