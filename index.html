@@ -46,18 +46,15 @@
 </head>
 <body class="min-h-screen flex flex-col">
 
-  <!-- =====================================================================
-       GITHUB İÇİN HIZLI AYAR ALANI (Atölye Girişi'nden de düzenleyebilirsiniz)
-  ====================================================================== -->
+  <!-- AYARLAR VE ÜRÜN VERİLERİ -->
   <script id="magaza-ayarlari-script">
     const VARSAYILAN_AYARLAR = {
       markaAdi: "Ranza Fabrikası",
       slogan: "Üreticiden Doğrudan Evinize • Çelik Destekli Ranza Sistemleri",
-      whatsappNumara: "905550000000", // Başında + olmadan 905XXXXXXXXX formatında yazın
+      whatsappNumara: "905550000000",
       heroBaslik: "Sağlam Çelik Destekli, Ömürlük Çocuk ve Genç Ranzaları",
       heroAciklama: "Aracısız fabrikadan doğrudan üretim. 150 kg taşıma kapasitesi, zeminde tekerlekli yavru yatak mekanizması ve güvenilir teslimat seçenekleriyle.",
       teslimatNotu: "İstanbul içi kendi araçlarımızla ücretsiz teslimat ve kurulum; teslimat ağımızdaki diğer illere güvenli sevkiyat yapılmaktadır.",
-      // BÖLGESEL FİYAT FARKLARI (TL)
       bolgeKurallari: {
         istanbulFark: 0,
         istanbulAciklama: "İstanbul İçi Ücretsiz Teslimat ve Yerinde Ücretsiz Kurulum Dahil",
@@ -151,7 +148,7 @@
   </script>
 
   <!-- İLK AÇILIŞ İL / İLÇE SEÇİM PENCERESİ -->
-  <div id="location-gate-modal" class="fixed inset-0 z-50 hidden modal-backdrop flex items-center justify-center p-4">
+  <div id="location-gate-modal" class="fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
     <div class="bg-white border border-line rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl space-y-5 relative">
       <div class="flex items-center gap-3">
         <div class="w-11 h-11 rounded-2xl bg-terracotta/10 text-terracotta flex items-center justify-center shrink-0">
@@ -169,33 +166,29 @@
       <div class="space-y-4">
         <div>
           <label class="block text-xs font-bold text-ink mb-1.5">1. İl Seçiniz *</label>
-          <select id="gate-city" onchange="onGateCityChange()" class="w-full border border-line rounded-xl px-3.5 py-3 text-sm font-semibold bg-linen/50 focus:outline-none focus:border-terracotta">
-            <!-- JS ile sadece belirtilen 29 il dolar -->
-          </select>
+          <select id="gate-city" onchange="onGateCityChange()" class="w-full border border-line rounded-xl px-3.5 py-3 text-sm font-semibold bg-linen/50 focus:outline-none focus:border-terracotta"></select>
         </div>
 
         <div id="gate-district-wrapper">
           <label class="block text-xs font-bold text-ink mb-1.5">2. İlçe Seçiniz / Yazınız *</label>
-          <select id="gate-district-select" onchange="updateGatePreview()" class="w-full border border-line rounded-xl px-3.5 py-3 text-sm font-semibold bg-linen/50 focus:outline-none focus:border-terracotta">
-            <!-- JS ile İstanbul'un 39 ilçesi dolar -->
-          </select>
+          <select id="gate-district-select" onchange="updateGatePreview()" class="w-full border border-line rounded-xl px-3.5 py-3 text-sm font-semibold bg-linen/50 focus:outline-none focus:border-terracotta"></select>
           <input id="gate-district-input" type="text" oninput="updateGatePreview()" placeholder="İlçe adını yazınız (Örn: Gebze, Çorlu, Merkez)" class="hidden w-full border border-line rounded-xl px-3.5 py-3 text-sm font-semibold bg-linen/50 focus:outline-none focus:border-terracotta">
         </div>
 
-        <!-- Seçilen Bölge Avantaj / Fiyat Özeti -->
         <div id="gate-info-box" class="bg-cream/80 border border-line rounded-2xl p-3.5 text-xs text-ink space-y-1">
-          <div class="font-bold text-terracotta" id="gate-info-title">İstanbul İçi Avantajlı Liste</div>
+          <div class="font-bold text-terracotta" id="gate-info-title">İstanbul / Ümraniye Bölge Listesi</div>
           <div class="text-muted" id="gate-info-desc">Ücretsiz teslimat, yerinde ücretsiz kurulum ve kapıda ödeme geçerlidir.</div>
         </div>
-
-        <p class="text-[11px] text-muted text-center">
-          Teslimat yalnızca listede yer alan 29 ilimize yapılmaktadır.
-        </p>
       </div>
 
-      <button onclick="confirmLocationSelection()" class="w-full bg-terracotta hover:bg-terracottaDark text-white font-bold py-3.5 rounded-xl transition shadow-sm text-sm">
-        Fiyat Listesini Göster
-      </button>
+      <div class="space-y-2">
+        <button type="button" onclick="confirmLocationSelection()" class="w-full bg-terracotta hover:bg-terracottaDark text-white font-bold py-3.5 rounded-xl transition shadow-sm text-sm cursor-pointer">
+          Fiyat Listesini Göster
+        </button>
+        <button type="button" onclick="confirmLocationSelection(); openAdminPanel();" class="w-full text-[11px] text-muted hover:text-ink underline py-1 cursor-pointer">
+          Site Yöneticisi Misiniz? Atölye Paneline Geç
+        </button>
+      </div>
     </div>
   </div>
 
@@ -204,31 +197,31 @@
     Üreticiden Doğrudan Evinize • Çelik Destekli Ranza Sistemleri
   </div>
 
-  <!-- HEADER / NAVİGASYON -->
+  <!-- HEADER -->
   <header class="sticky top-0 z-30 bg-linen/95 backdrop-blur border-b border-line">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 sm:h-20 flex items-center justify-between gap-2">
       <a href="#" class="flex items-center gap-2.5 shrink-0">
-        <div class="w-9 h-9 rounded-xl bg-terracotta text-white flex items-center justify-center font-extrabold text-lg">
-          R
-        </div>
+        <div class="w-9 h-9 rounded-xl bg-terracotta text-white flex items-center justify-center font-extrabold text-lg">R</div>
         <div>
           <span id="brand-name" class="font-extrabold text-base sm:text-xl tracking-tight text-ink block leading-none">Ranza Fabrikası</span>
           <span class="text-[11px] text-muted font-medium hidden sm:inline">Fabrikadan Halka Satış</span>
         </div>
       </a>
 
-      <!-- Aktif Seçili Bölge Göstergesi -->
-      <button onclick="openLocationGate()" class="inline-flex items-center gap-2 bg-white hover:bg-cream border border-line px-3 py-2 rounded-xl text-xs font-bold text-ink transition shadow-sm">
+      <button type="button" onclick="openLocationGate()" class="inline-flex items-center gap-2 bg-white hover:bg-cream border border-line px-3 py-2 rounded-xl text-xs font-bold text-ink transition shadow-sm cursor-pointer">
         <svg class="w-4 h-4 text-terracotta shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
           <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
         </svg>
-        <span id="header-location-text" class="truncate max-w-[130px] sm:max-w-[220px]">Bölge Seçin</span>
-        <span class="text-terracotta underline hidden sm:inline">Değiştir</span>
+        <span id="header-location-text" class="truncate max-w-[130px] sm:max-w-[220px]">İstanbul / Ümraniye</span>
+        <span class="text-terracotta underline">Değiştir</span>
       </button>
 
-      <div class="flex items-center gap-3 shrink-0">
-        <button onclick="openCart()" class="relative inline-flex items-center gap-2 bg-cream hover:bg-line/70 text-ink font-semibold text-sm px-3.5 sm:px-4 py-2.5 rounded-xl transition">
+      <div class="flex items-center gap-2 shrink-0">
+        <button type="button" onclick="openAdminPanel()" class="hidden md:inline-flex items-center gap-1.5 bg-white hover:bg-cream border border-line text-ink font-bold text-xs px-3.5 py-2.5 rounded-xl transition cursor-pointer">
+          Atölye Paneli
+        </button>
+        <button type="button" onclick="openCart()" class="relative inline-flex items-center gap-2 bg-cream hover:bg-line/70 text-ink font-semibold text-sm px-3.5 sm:px-4 py-2.5 rounded-xl transition cursor-pointer">
           <svg class="w-5 h-5 text-terracotta" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
           </svg>
@@ -258,7 +251,7 @@
           <a href="#modeller" class="bg-terracotta hover:bg-terracottaDark text-white font-bold text-sm sm:text-base px-6 py-3.5 rounded-xl transition shadow-sm">
             Bölge Fiyat Listesini Gör
           </a>
-          <button onclick="openDirectWhatsApp()" class="bg-white hover:bg-cream text-ink border border-line font-bold text-sm sm:text-base px-6 py-3.5 rounded-xl transition inline-flex items-center gap-2">
+          <button type="button" onclick="openDirectWhatsApp()" class="bg-white hover:bg-cream text-ink border border-line font-bold text-sm sm:text-base px-6 py-3.5 rounded-xl transition inline-flex items-center gap-2 cursor-pointer">
             <span>WhatsApp Bilgi Hattı</span>
           </button>
         </div>
@@ -279,7 +272,6 @@
         </div>
       </div>
 
-      <!-- Hero Vitrin Kartı -->
       <div class="lg:col-span-5">
         <div class="bg-white border border-line rounded-3xl p-5 sm:p-6 soft-shadow">
           <div id="hero-showcase-img" class="aspect-[4/3] rounded-2xl bg-cream overflow-hidden flex items-center justify-center relative"></div>
@@ -301,7 +293,7 @@
       <div>
         <div class="inline-flex items-center gap-2 text-xs font-bold text-terracotta mb-1">
           <span id="catalog-region-label">Seçili Bölge Fiyat Listesi: İstanbul</span>
-          <button onclick="openLocationGate()" class="underline text-ink hover:text-terracotta">(Bölgeyi Değiştir)</button>
+          <button type="button" onclick="openLocationGate()" class="underline text-ink hover:text-terracotta cursor-pointer">(Bölgeyi Değiştir)</button>
         </div>
         <h2 class="text-2xl sm:text-3xl font-extrabold text-ink tracking-tight">Ranza Modellerimiz</h2>
         <p id="catalog-region-note" class="text-sm text-muted mt-1">İstanbul içi ücretsiz nakliye ve profesyonel kurulum dahil fiyatlardır.</p>
@@ -342,42 +334,6 @@
     </div>
   </section>
 
-  <!-- TESLİMAT & S.S.S -->
-  <section id="sss" class="py-12 sm:py-16 px-4 sm:px-6 max-w-4xl mx-auto w-full">
-    <h2 class="text-2xl sm:text-3xl font-extrabold text-ink tracking-tight mb-6 text-center">Sıkça Sorulan Sorular</h2>
-    <div class="space-y-3">
-      <details class="bg-white border border-line rounded-2xl p-5 group" open>
-        <summary class="font-bold text-ink cursor-pointer list-none flex justify-between items-center">
-          <span>Hangi illere teslimat ve kurulum yapıyorsunuz?</span>
-          <span class="text-terracotta font-bold">+</span>
-        </summary>
-        <p id="faq-delivery" class="text-sm text-muted mt-3 leading-relaxed">
-          Marmara, İç Anadolu ve Ege bölgelerindeki toplam 29 ilimize teslimat yapıyoruz. İstanbul içi tüm ilçelere kendi araçlarımızla ücretsiz teslimat ve yerinde ücretsiz kurulum sağlanmaktadır.
-        </p>
-      </details>
-
-      <details class="bg-white border border-line rounded-2xl p-5">
-        <summary class="font-bold text-ink cursor-pointer list-none flex justify-between items-center">
-          <span>Ödemeyi nasıl yapabilirim?</span>
-          <span class="text-terracotta font-bold">+</span>
-        </summary>
-        <p class="text-sm text-muted mt-3 leading-relaxed">
-          İstanbul ve yakın çevre illerde kendi ekibimizle kurulum tamamlandıktan sonra kapıda nakit veya kredi kartı ile ödeme yapabilirsiniz. Diğer teslimat illerimizde sevkiyat öncesi havale/EFT ile ödeme alınmaktadır.
-        </p>
-      </details>
-
-      <details class="bg-white border border-line rounded-2xl p-5">
-        <summary class="font-bold text-ink cursor-pointer list-none flex justify-between items-center">
-          <span>İç yatak ölçüsünü odama göre seçebilir miyim?</span>
-          <span class="text-terracotta font-bold">+</span>
-        </summary>
-        <p class="text-sm text-muted mt-3 leading-relaxed">
-          Evet, tüm modellerimizde 90x190 cm, 90x200 cm ve 100x200 cm iç yatak ölçüleri doğrudan seçilebilir. Özel oda ölçüleri için WhatsApp üzerinden bizimle iletişime geçebilirsiniz.
-        </p>
-      </details>
-    </div>
-  </section>
-
   <!-- FOOTER -->
   <footer class="mt-auto bg-ink text-linen/80 py-10 px-4 sm:px-6 text-sm">
     <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
@@ -386,8 +342,8 @@
         <p class="text-xs text-linen/60 mt-1">Üreticiden Doğrudan Satış • Çelik Destekli Ranza Sistemleri</p>
       </div>
       <div class="flex items-center gap-6 text-xs">
-        <button onclick="openDirectWhatsApp()" class="hover:text-white transition">WhatsApp Sipariş Hattı</button>
-        <button onclick="openAdminPanel()" class="text-linen/40 hover:text-linen transition underline">Atölye Girişi (Fiyat & Ürün Yönetimi)</button>
+        <button type="button" onclick="openDirectWhatsApp()" class="hover:text-white transition cursor-pointer">WhatsApp Sipariş Hattı</button>
+        <button type="button" onclick="openAdminPanel()" class="text-linen/70 hover:text-white transition underline cursor-pointer font-semibold">Atölye Girişi (Fiyat & Ürün Yönetimi)</button>
       </div>
     </div>
   </footer>
@@ -395,7 +351,7 @@
   <!-- ÜRÜN ÖZELLEŞTİRME MODALI -->
   <div id="product-modal" class="fixed inset-0 z-50 hidden modal-backdrop flex items-center justify-center p-4">
     <div class="bg-white border border-line rounded-3xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-6 sm:p-8 soft-shadow relative">
-      <button onclick="closeProductModal()" class="absolute top-5 right-5 w-9 h-9 rounded-full bg-cream hover:bg-line flex items-center justify-center font-bold text-ink">✕</button>
+      <button type="button" onclick="closeProductModal()" class="absolute top-5 right-5 w-9 h-9 rounded-full bg-cream hover:bg-line flex items-center justify-center font-bold text-ink cursor-pointer">✕</button>
       <div id="modal-content"></div>
     </div>
   </div>
@@ -406,9 +362,8 @@
       <div>
         <div class="flex items-center justify-between pb-4 border-b border-line">
           <h3 class="font-extrabold text-xl text-ink">Sipariş Sepetiniz</h3>
-          <button onclick="closeCart()" class="w-8 h-8 rounded-full bg-cream flex items-center justify-center font-bold">✕</button>
+          <button type="button" onclick="closeCart()" class="w-8 h-8 rounded-full bg-cream flex items-center justify-center font-bold cursor-pointer">✕</button>
         </div>
-
         <div id="cart-items" class="py-4 space-y-4"></div>
       </div>
 
@@ -417,7 +372,7 @@
           <div>
             <div class="flex items-center justify-between mb-1">
               <label class="block text-xs font-bold text-muted">Teslimat İl / İlçe</label>
-              <button onclick="closeCart(); openLocationGate();" class="text-[11px] font-bold text-terracotta underline">Bölgeyi Değiştir</button>
+              <button type="button" onclick="closeCart(); openLocationGate();" class="text-[11px] font-bold text-terracotta underline cursor-pointer">Bölgeyi Değiştir</button>
             </div>
             <input id="order-district" type="text" readonly class="w-full border border-line rounded-xl px-3.5 py-2.5 text-sm font-bold bg-cream/60 text-ink">
           </div>
@@ -436,7 +391,7 @@
           <span id="cart-total">0 TL</span>
         </div>
 
-        <button onclick="sendWhatsAppOrder()" class="w-full bg-[#25D366] hover:bg-[#20bd5a] text-white font-bold py-3.5 rounded-xl transition flex items-center justify-center gap-2 shadow-sm">
+        <button type="button" onclick="sendWhatsAppOrder()" class="w-full bg-[#25D366] hover:bg-[#20bd5a] text-white font-bold py-3.5 rounded-xl transition flex items-center justify-center gap-2 shadow-sm cursor-pointer">
           <span>WhatsApp ile Siparişi Gönder</span>
         </button>
       </div>
@@ -451,19 +406,18 @@
           <h2 class="text-xl sm:text-2xl font-extrabold text-ink">Ranza Fabrikası • Atölye & GitHub Yayın Paneli</h2>
           <p class="text-xs sm:text-sm text-muted mt-0.5">Bölgesel fiyat farklarını, ürün fotoğraflarını ve fiyatlarını düzenleyip GitHub için index.html indirin.</p>
         </div>
-        <button onclick="closeAdminPanel()" class="w-9 h-9 rounded-full bg-white border border-line font-bold">✕</button>
+        <button type="button" onclick="closeAdminPanel()" class="w-9 h-9 rounded-full bg-white border border-line font-bold cursor-pointer">✕</button>
       </div>
 
       <div class="my-5 p-4 bg-white border border-terracotta/40 rounded-2xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div class="text-xs sm:text-sm text-ink">
           <strong>GitHub'a Yükleme:</strong> Düzenlemeleri kaydettikten sonra güncel <code class="bg-cream px-1.5 py-0.5 rounded font-bold">index.html</code> dosyasını indirip GitHub deponuza yükleyin.
         </div>
-        <button onclick="exportForGitHub()" class="shrink-0 bg-terracotta hover:bg-terracottaDark text-white font-bold text-xs sm:text-sm px-5 py-3 rounded-xl transition shadow-sm">
+        <button type="button" onclick="exportForGitHub()" class="shrink-0 bg-terracotta hover:bg-terracottaDark text-white font-bold text-xs sm:text-sm px-5 py-3 rounded-xl transition shadow-sm cursor-pointer">
           GitHub İçin index.html İndir
         </button>
       </div>
 
-      <!-- Mağaza & Bölge Fiyat Farkı Ayarları -->
       <div class="bg-white border border-line rounded-2xl p-5 mb-6 space-y-4">
         <h3 class="font-bold text-base text-ink border-b border-line pb-2">1. Mağaza & İl/İlçe Fiyat Farkı Ayarları</h3>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
@@ -496,14 +450,13 @@
             <input id="cfg-title" type="text" class="w-full border border-line rounded-xl px-3 py-2">
           </div>
         </div>
-        <button onclick="saveSettingsFromAdmin()" class="bg-ink text-white font-bold text-xs px-4 py-2.5 rounded-xl">Ayarları Kaydet</button>
+        <button type="button" onclick="saveSettingsFromAdmin()" class="bg-ink text-white font-bold text-xs px-4 py-2.5 rounded-xl cursor-pointer">Ayarları Kaydet</button>
       </div>
 
-      <!-- Ürün Ekleme / Düzenleme -->
       <div class="bg-white border border-line rounded-2xl p-5 space-y-4">
         <div class="flex items-center justify-between border-b border-line pb-2">
           <h3 class="font-bold text-base text-ink">2. Ürün Kataloğu (Baz İstanbul Fiyatları)</h3>
-          <button onclick="resetProductForm()" class="text-xs font-bold text-terracotta hover:underline">+ Yeni Ürün Formu</button>
+          <button type="button" onclick="resetProductForm()" class="text-xs font-bold text-terracotta hover:underline cursor-pointer">+ Yeni Ürün Formu</button>
         </div>
 
         <form id="admin-product-form" onsubmit="saveProductFromAdmin(event)" class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm bg-cream/50 p-4 rounded-xl border border-line">
@@ -547,7 +500,7 @@
             <textarea id="prod-specs" rows="3" placeholder="150 kg taşıma kapasitesi&#10;4 basamaklı sağa açılır dolaplı merdiven&#10;Zeminde tekerlekli yavru yatak" class="w-full border border-line rounded-xl px-3 py-2 bg-white"></textarea>
           </div>
           <div class="sm:col-span-2 flex justify-end gap-2">
-            <button type="submit" class="bg-terracotta hover:bg-terracottaDark text-white font-bold text-xs px-5 py-2.5 rounded-xl">Ürünü Kaydet</button>
+            <button type="submit" class="bg-terracotta hover:bg-terracottaDark text-white font-bold text-xs px-5 py-2.5 rounded-xl cursor-pointer">Ürünü Kaydet</button>
           </div>
         </form>
 
@@ -557,7 +510,6 @@
   </div>
 
   <script>
-    // SADECE TESLİMAT YAPILAN 29 İL LİSTESİ
     const TESLIMAT_ILLERI = [
       "İstanbul", "Kocaeli", "Sakarya", "Tekirdağ", "Edirne", "Kırklareli",
       "Bolu", "Düzce", "Bursa", "Yalova", "Bilecik", "Eskişehir",
@@ -575,7 +527,6 @@
       "Tuzla", "Ümraniye", "Üsküdar", "Zeytinburnu"
     ];
 
-    // VERİ YÖNETİMİ
     let settings = JSON.parse(localStorage.getItem('rf_settings')) || VARSAYILAN_AYARLAR;
     if (!settings.bolgeKurallari) settings.bolgeKurallari = VARSAYILAN_AYARLAR.bolgeKurallari;
 
@@ -583,15 +534,13 @@
     let cart = JSON.parse(localStorage.getItem('rf_cart')) || [];
     let activeCategory = 'Tümü';
     let selectedProductColor = {};
-
-    // Seçili Bölge State'i
     let userLocation = JSON.parse(localStorage.getItem('rf_user_location')) || null;
+
     if (userLocation && !TESLIMAT_ILLERI.includes(userLocation.il)) {
       userLocation = null;
       localStorage.removeItem('rf_user_location');
     }
 
-    // Bölgeye Göre Fiyat Farkı ve Bilgi Hesaplama
     function getRegionPricingInfo(city = null, district = null) {
       const c = city || (userLocation && userLocation.il) || "İstanbul";
       const d = district || (userLocation && userLocation.ilce) || "Ümraniye";
@@ -622,11 +571,9 @@
     }
 
     function getAdjustedPrice(basePrice) {
-      const info = getRegionPricingInfo();
-      return Number(basePrice) + info.diff;
+      return Number(basePrice) + getRegionPricingInfo().diff;
     }
 
-    // İL / İLÇE AÇILIŞ MODALI İŞLEMLERİ
     function initLocationGate() {
       const citySel = document.getElementById('gate-city');
       citySel.innerHTML = TESLIMAT_ILLERI.map(il => `<option value="${il}">${il}</option>`).join('');
@@ -644,11 +591,12 @@
         }
         updateGatePreview();
         applyLocationToUI();
+        document.getElementById('location-gate-modal').classList.add('hidden');
       } else {
         citySel.value = "İstanbul";
         distSel.value = "Ümraniye";
         onGateCityChange();
-        openLocationGate();
+        document.getElementById('location-gate-modal').classList.remove('hidden');
       }
     }
 
@@ -738,7 +686,6 @@
       }
     }
 
-    // GÖRSEL VE FİYAT YARDIMCILARI
     function getProductVisual(product, colorName = 'Saf Beyaz') {
       if (product.gorsel && product.gorsel.trim() !== '') {
         return `<img src="${product.gorsel}" alt="${product.ad}" class="w-full h-full object-cover">`;
@@ -777,7 +724,6 @@
       document.getElementById('top-banner').textContent = settings.slogan;
       document.getElementById('hero-title').textContent = settings.heroBaslik;
       document.getElementById('hero-desc').textContent = settings.heroAciklama;
-      document.getElementById('faq-delivery').textContent = settings.teslimatNotu;
 
       if (products.length > 0) {
         document.getElementById('hero-showcase-img').innerHTML = getProductVisual(products[0]);
@@ -789,7 +735,7 @@
       const cats = ['Tümü', ...new Set(products.map(p => p.kategori))];
       const container = document.getElementById('category-filters');
       container.innerHTML = cats.map(cat => `
-        <button onclick="setCategory('${cat}')" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition ${activeCategory === cat ? 'bg-ink text-white' : 'bg-white border border-line text-muted hover:text-ink'}">
+        <button type="button" onclick="setCategory('${cat}')" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer ${activeCategory === cat ? 'bg-ink text-white' : 'bg-white border border-line text-muted hover:text-ink'}">
           ${cat}
         </button>
       `).join('');
@@ -832,7 +778,7 @@
                   <div class="flex items-center gap-2 mb-4">
                     <span class="text-xs text-muted font-medium">Renk:</span>
                     ${p.renkler.map(r => `
-                      <button onclick="changeCardColor('${p.id}', '${r}')" class="text-[11px] font-semibold px-2.5 py-1 rounded-lg border transition ${currentColor === r ? 'border-terracotta bg-terracotta/10 text-terracotta' : 'border-line text-muted hover:text-ink'}">
+                      <button type="button" onclick="changeCardColor('${p.id}', '${r}')" class="text-[11px] font-semibold px-2.5 py-1 rounded-lg border transition cursor-pointer ${currentColor === r ? 'border-terracotta bg-terracotta/10 text-terracotta' : 'border-line text-muted hover:text-ink'}">
                         ${r}
                       </button>
                     `).join('')}
@@ -847,7 +793,7 @@
                 <span class="text-lg sm:text-xl font-extrabold text-ink">${formatPrice(finalPrice)}</span>
                 <span class="text-[10px] text-muted block">${userLocation ? userLocation.il + ' teslimat dahil' : 'Bölge fiyatı'}</span>
               </div>
-              <button onclick="openProductModal('${p.id}')" class="bg-terracotta hover:bg-terracottaDark text-white font-bold text-xs sm:text-sm px-4 py-2.5 rounded-xl transition">
+              <button type="button" onclick="openProductModal('${p.id}')" class="bg-terracotta hover:bg-terracottaDark text-white font-bold text-xs sm:text-sm px-4 py-2.5 rounded-xl transition cursor-pointer">
                 İncele & Seç
               </button>
             </div>
@@ -856,7 +802,6 @@
       }).join('');
     }
 
-    // ÜRÜN DETAY & ÖZELLEŞTİRME MODALI
     let modalState = { product: null, color: '', sizeIdx: 0, moduleIdx: 0 };
 
     function openProductModal(productId) {
@@ -908,7 +853,7 @@
               <label class="block text-xs font-bold text-ink mb-2">1. Renk Seçimi</label>
               <div class="flex flex-wrap gap-2">
                 ${p.renkler.map(r => `
-                  <button onclick="updateModalOption('color', '${r}')" class="px-3.5 py-2 rounded-xl text-xs font-bold border transition ${modalState.color === r ? 'border-terracotta bg-terracotta text-white' : 'border-line bg-cream/40 text-ink'}">
+                  <button type="button" onclick="updateModalOption('color', '${r}')" class="px-3.5 py-2 rounded-xl text-xs font-bold border transition cursor-pointer ${modalState.color === r ? 'border-terracotta bg-terracotta text-white' : 'border-line bg-cream/40 text-ink'}">
                     ${r}
                   </button>
                 `).join('')}
@@ -921,7 +866,7 @@
               <label class="block text-xs font-bold text-ink mb-2">2. İç Yatak Ölçüsü</label>
               <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
                 ${p.olculer.map((o, idx) => `
-                  <button onclick="updateModalOption('sizeIdx', ${idx})" class="p-3 rounded-xl text-xs font-bold border text-left transition ${modalState.sizeIdx === idx ? 'border-terracotta bg-terracotta/10 text-terracotta' : 'border-line text-ink'}">
+                  <button type="button" onclick="updateModalOption('sizeIdx', ${idx})" class="p-3 rounded-xl text-xs font-bold border text-left transition cursor-pointer ${modalState.sizeIdx === idx ? 'border-terracotta bg-terracotta/10 text-terracotta' : 'border-line text-ink'}">
                     <div>${o.ad}</div>
                     <div class="text-[11px] opacity-75 mt-0.5">${o.fark > 0 ? '+' + formatPrice(o.fark) : 'Fiyat Farkı Yok'}</div>
                   </button>
@@ -935,7 +880,7 @@
               <label class="block text-xs font-bold text-ink mb-2">3. Alt Modül Seçimi</label>
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                 ${p.moduller.map((m, idx) => `
-                  <button onclick="updateModalOption('moduleIdx', ${idx})" class="p-3 rounded-xl text-xs font-bold border text-left transition ${modalState.moduleIdx === idx ? 'border-terracotta bg-terracotta/10 text-terracotta' : 'border-line text-ink'}">
+                  <button type="button" onclick="updateModalOption('moduleIdx', ${idx})" class="p-3 rounded-xl text-xs font-bold border text-left transition cursor-pointer ${modalState.moduleIdx === idx ? 'border-terracotta bg-terracotta/10 text-terracotta' : 'border-line text-ink'}">
                     <div>${m.ad}</div>
                     <div class="text-[11px] opacity-75 mt-0.5">${m.fark === 0 ? 'Dahil' : (m.fark > 0 ? '+' + formatPrice(m.fark) : formatPrice(m.fark))}</div>
                   </button>
@@ -944,21 +889,12 @@
             </div>
           ` : ''}
 
-          ${p.ozellikler && p.ozellikler.length ? `
-            <div class="bg-cream/60 rounded-2xl p-4">
-              <div class="text-xs font-bold text-ink mb-2">Üretim Özellikleri</div>
-              <ul class="space-y-1.5 text-xs text-muted">
-                ${p.ozellikler.map(oz => `<li class="flex items-center gap-2"><span class="text-terracotta font-bold">✓</span> ${oz}</li>`).join('')}
-              </ul>
-            </div>
-          ` : ''}
-
           <div class="pt-4 border-t border-line flex items-center justify-between gap-4">
             <div>
               <span class="text-xs text-muted block">${regionInfo.note}</span>
               <span class="text-2xl font-extrabold text-ink">${formatPrice(totalPrice)}</span>
             </div>
-            <button onclick="addToCartFromModal('${p.id}', ${Number(p.fiyat) + Number(sizeObj.fark || 0) + Number(modObj.fark || 0)}, '${sizeObj.ad}', '${modObj.ad}')" class="bg-terracotta hover:bg-terracottaDark text-white font-bold px-6 py-3.5 rounded-xl transition">
+            <button type="button" onclick="addToCartFromModal('${p.id}', ${Number(p.fiyat) + Number(sizeObj.fark || 0) + Number(modObj.fark || 0)}, '${sizeObj.ad}', '${modObj.ad}')" class="bg-terracotta hover:bg-terracottaDark text-white font-bold px-6 py-3.5 rounded-xl transition cursor-pointer">
               Sepete Ekle
             </button>
           </div>
@@ -966,7 +902,6 @@
       `;
     }
 
-    // SEPET İŞLEMLERİ
     function addToCartFromModal(prodId, baseConfiguredPrice, sizeName, modName) {
       const p = modalState.product;
       cart.push({
@@ -1010,14 +945,14 @@
           <div class="border border-line rounded-2xl p-4 space-y-2">
             <div class="flex justify-between items-start gap-2">
               <div class="font-bold text-sm text-ink">${item.ad}</div>
-              <button onclick="removeCartItem(${idx})" class="text-xs text-muted hover:text-red-600">Sil</button>
+              <button type="button" onclick="removeCartItem(${idx})" class="text-xs text-muted hover:text-red-600 cursor-pointer">Sil</button>
             </div>
             <div class="text-xs text-muted">${item.renk} • ${item.olcu} • ${item.modul}</div>
             <div class="flex items-center justify-between pt-2">
               <div class="flex items-center gap-2">
-                <button onclick="changeQty(${idx}, -1)" class="w-7 h-7 rounded-lg bg-cream font-bold text-xs">-</button>
+                <button type="button" onclick="changeQty(${idx}, -1)" class="w-7 h-7 rounded-lg bg-cream font-bold text-xs cursor-pointer">-</button>
                 <span class="text-xs font-bold">${item.adet}</span>
-                <button onclick="changeQty(${idx}, 1)" class="w-7 h-7 rounded-lg bg-cream font-bold text-xs">+</button>
+                <button type="button" onclick="changeQty(${idx}, 1)" class="w-7 h-7 rounded-lg bg-cream font-bold text-xs cursor-pointer">+</button>
               </div>
               <span class="font-extrabold text-sm text-ink">${formatPrice(unitPrice * item.adet)}</span>
             </div>
@@ -1079,7 +1014,6 @@
       window.open(`https://wa.me/${settings.whatsappNumara}?text=${encodeURIComponent(msg)}`, '_blank');
     }
 
-    // ATÖLYE / YÖNETİM PANELİ & GITHUB EXPORTER
     function openAdminPanel() {
       const r = settings.bolgeKurallari;
       document.getElementById('cfg-brand').value = settings.markaAdi;
@@ -1193,4 +1127,56 @@
       if (!confirm('Bu ürünü silmek istediğinize emin misiniz?')) return;
       products = products.filter(p => p.id !== id);
       localStorage.setItem('rf_products', JSON.stringify(products));
-      renderAdminProduct
+      renderAdminProductList();
+      renderCategories();
+      renderProducts();
+      applySettings();
+    }
+
+    function renderAdminProductList() {
+      const list = document.getElementById('admin-product-list');
+      list.innerHTML = products.map(p => `
+        <div class="py-3 flex items-center justify-between gap-4">
+          <div>
+            <div class="font-bold text-sm text-ink">${p.ad}</div>
+            <div class="text-xs text-muted">${p.kategori} • Baz Fiyat: ${formatPrice(p.fiyat)}</div>
+          </div>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="editAdminProduct('${p.id}')" class="text-xs font-bold bg-cream px-3 py-1.5 rounded-lg cursor-pointer">Düzenle</button>
+            <button type="button" onclick="deleteAdminProduct('${p.id}')" class="text-xs font-bold text-red-600 bg-red-50 px-3 py-1.5 rounded-lg cursor-pointer">Sil</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function exportForGitHub() {
+      const cloneDoc = document.documentElement.cloneNode(true);
+      cloneDoc.querySelector('#admin-modal').classList.add('hidden');
+      cloneDoc.querySelector('#product-modal').classList.add('hidden');
+      cloneDoc.querySelector('#cart-drawer').classList.add('hidden');
+      cloneDoc.querySelector('#location-gate-modal').classList.remove('hidden');
+
+      const configScript = cloneDoc.querySelector('#magaza-ayarlari-script');
+      configScript.textContent = `
+    const VARSAYILAN_AYARLAR = ${JSON.stringify(settings, null, 2)};
+    const VARSAYILAN_URUNLER = ${JSON.stringify(products, null, 2)};
+      `;
+
+      const htmlContent = "<!DOCTYPE html>\n" + cloneDoc.outerHTML;
+      const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(blob);
+      link.download = 'index.html';
+      link.click();
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+      applySettings();
+      initLocationGate();
+      renderCategories();
+      renderProducts();
+      updateCartUI();
+    });
+  </script>
+</body>
+</html>
