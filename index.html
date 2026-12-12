@@ -42,13 +42,20 @@
       background-color: rgba(30, 36, 43, 0.55);
       backdrop-filter: blur(5px);
     }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
 
-  <!-- AYARLAR, 4 BÖLGE KURALLARI, KADEMELİ İNDİRİM VE ÜRÜNLER -->
+  <!-- AYARLAR, KATEGORİLER, 4 BÖLGE KURALLARI VE ÜRÜNLER -->
   <script id="magaza-ayarlari-script">
-    const SURUM_KODU = "v4_yatak_ve_4bolge";
+    const SURUM_KODU = "v5_kategori_ve_kaydirmali_renk";
 
     const VARSAYILAN_AYARLAR = {
       surum: SURUM_KODU,
@@ -57,7 +64,6 @@
       whatsappNumara: "905550000000",
       heroBaslik: "Sağlam Çelik Destekli Ranzalar ve Ortopedik Çocuk Yatakları",
       heroAciklama: "Aracısız fabrikadan doğrudan üretim. 150 kg taşıma kapasitesi, zeminde tekerlekli yavru yatak mekanizması ve tam uyumlu ortopedik yatak seçenekleriyle.",
-      teslimatNotu: "İstanbul, Kocaeli ve Sakarya içi ücretsiz teslimat ve kurulum; teslimat ağımızdaki diğer illere güvenli sevkiyat yapılmaktadır.",
       bolgeKurallari: {
         anaBolgeFark: 0,
         anaBolgeYatakFark: 0,
@@ -88,16 +94,52 @@
       }
     };
 
+    const VARSAYILAN_KATEGORILER = [
+      {
+        id: "kat-1",
+        ad: "Dolaplı & Yavrulu Ranzalar",
+        aciklama: "4 basamaklı sağa açılır dolaplı merdiven ve zeminde tekerlekli yavru yataklı modeller.",
+        gorsel: "",
+        etiket: "En Çok Tercih Edilen"
+      },
+      {
+        id: "kat-2",
+        ad: "Yavrulu Ranzalar",
+        aciklama: "Özel CNC kesim tasarımlar ve misafir yataklı fonksiyonel çocuk ranzaları.",
+        gorsel: "",
+        etiket: "Yeni Seri"
+      },
+      {
+        id: "kat-3",
+        ad: "Klasik Çelik Destekli Ranzalar",
+        aciklama: "150 kg taşıma kapasiteli, ayrılabilir ikili ve kompakt ranza sistemleri.",
+        gorsel: "",
+        etiket: "Ekonomik"
+      },
+      {
+        id: "kat-4",
+        ad: "Ortopedik Yataklar",
+        aciklama: "Ranza üst kat korkuluk güvenliğine tam uyumlu bambu ve visco pedli yataklar.",
+        gorsel: "",
+        etiket: "Ranza Uyumlu"
+      }
+    ];
+
     const VARSAYILAN_URUNLER = [
       {
         id: "rf-101",
         tip: "ranza",
         ad: "Nova 4 Basamaklı Dolaplı & Yavrulu Ranza",
-        kategori: "Dolaplı & Yavrulu",
+        kategori: "Dolaplı & Yavrulu Ranzalar",
         etiket: "En Çok Tercih Edilen",
         fiyat: 18500,
         indirimTutari: 0,
         gorsel: "",
+        renkGorselleri: [
+          { renk: "Saf Beyaz", gorsel: "" },
+          { renk: "Antrasit Gri", gorsel: "" },
+          { renk: "Doğal Meşe", gorsel: "" }
+        ],
         aciklama: "4 basamaklı sağa açılır dolaplı merdiven, zeminde tekerlekli tam boy yavru yatak ve 5 adet yuvarlak çelik destek barı ile maksimum dayanıklılık.",
         ozellikler: [
           "150 kg üst ve alt kat taşıma kapasitesi",
@@ -125,6 +167,10 @@
         fiyat: 16900,
         indirimTutari: 0,
         gorsel: "",
+        renkGorselleri: [
+          { renk: "Saf Beyaz", gorsel: "" },
+          { renk: "Antrasit Gri", gorsel: "" }
+        ],
         aciklama: "Özel CNC kesim yıldız detayları, yüksek güvenlik korkulukları ve tekerlekli yavru yatağı ile çocuk odaları için hem şık hem fonksiyonel tasarım.",
         ozellikler: [
           "Özel CNC kesim dekoratif başlıklar",
@@ -146,11 +192,16 @@
         id: "rf-103",
         tip: "ranza",
         ad: "Atlas Çelik Destekli İkili Ranza",
-        kategori: "Klasik Ranzalar",
+        kategori: "Klasik Çelik Destekli Ranzalar",
         etiket: "Ekonomik & Sağlam",
         fiyat: 13400,
         indirimTutari: 0,
         gorsel: "",
+        renkGorselleri: [
+          { renk: "Saf Beyaz", gorsel: "" },
+          { renk: "Doğal Meşe", gorsel: "" },
+          { renk: "Antrasit Gri", gorsel: "" }
+        ],
         aciklama: "Dar odalar için yer kazandıran kompakt ölçüler, gizli çelik bağlantı elemanları ve sallanma yapmayan sağlam konstrüksiyon.",
         ozellikler: [
           "5 adet yuvarlak çelik taşıyıcı kayıt",
@@ -178,6 +229,9 @@
         fiyat: 3800,
         indirimTutari: 400,
         gorsel: "",
+        renkGorselleri: [
+          { renk: "Standart Beyaz", gorsel: "" }
+        ],
         aciklama: "Ranza üst ve alt kat güvenlik korkuluğu yüksekliğine tam uyumlu 18 cm kalınlığında, nefes alan bambu kumaşlı ortopedik yatak.",
         ozellikler: [
           "18 cm yükseklik (Üst kat korkuluk güvenliğine tam uygun)",
@@ -203,6 +257,9 @@
         fiyat: 4900,
         indirimTutari: 500,
         gorsel: "",
+        renkGorselleri: [
+          { renk: "Standart Beyaz", gorsel: "" }
+        ],
         aciklama: "Omurga destekli orta-sert yapı, terletmeyen pamuklu yüzey ve uzun ömürlü kenar destek süngerleri.",
         ozellikler: [
           "20 cm ideal ortopedik kalınlık",
@@ -234,7 +291,7 @@
         </div>
         <div>
           <h2 class="text-xl font-extrabold text-ink leading-tight">Teslimat Bölgenizi Seçin</h2>
-          <p class="text-xs text-muted mt-0.5">Bulunduğunuz il ve ilçeye göre güncel ranza ve yatak fiyat listemiz açılacaktır.</p>
+          <p class="text-xs text-muted mt-0.5">Bulunduğunuz il ve ilçeye göre güncel ürün kataloğumuz açılacaktır.</p>
         </div>
       </div>
 
@@ -257,7 +314,7 @@
       </div>
 
       <button type="button" onclick="confirmLocationSelection()" class="w-full bg-terracotta hover:bg-terracottaDark text-white font-bold py-3.5 rounded-xl transition shadow-sm text-sm cursor-pointer">
-        Fiyat Listesini Göster
+        Kataloğu Göster
       </button>
     </div>
   </div>
@@ -270,13 +327,13 @@
   <!-- HEADER -->
   <header class="sticky top-0 z-30 bg-linen/95 backdrop-blur border-b border-line">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 sm:h-20 flex items-center justify-between gap-2">
-      <a href="#" class="flex items-center gap-2.5 shrink-0">
+      <button type="button" onclick="showHomePage()" class="flex items-center gap-2.5 shrink-0 text-left cursor-pointer">
         <div class="w-9 h-9 rounded-xl bg-terracotta text-white flex items-center justify-center font-extrabold text-lg">R</div>
         <div>
           <span id="brand-name" class="font-extrabold text-base sm:text-xl tracking-tight text-ink block leading-none">Ranza Fabrikası</span>
           <span class="text-[11px] text-muted font-medium hidden sm:inline">Fabrikadan Halka Satış</span>
         </div>
-      </a>
+      </button>
 
       <button type="button" onclick="openLocationGate()" class="inline-flex items-center gap-2 bg-white hover:bg-cream border border-line px-3 py-2 rounded-xl text-xs font-bold text-ink transition shadow-sm cursor-pointer">
         <svg class="w-4 h-4 text-terracotta shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -299,111 +356,144 @@
     </div>
   </header>
 
-  <!-- HERO ALANI -->
-  <section class="py-10 sm:py-16 px-4 sm:px-6 border-b border-line bg-gradient-to-b from-cream/60 to-linen">
-    <div class="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
-      <div class="lg:col-span-7 space-y-5">
-        <div id="hero-region-badge" class="inline-flex items-center gap-2 bg-white border border-line px-3.5 py-1.5 rounded-full text-xs font-semibold text-terracotta">
-          <span class="w-2 h-2 rounded-full bg-terracotta"></span>
-          <span id="hero-region-badge-text">Ücretsiz Teslimat ve Kurulum Dahil</span>
-        </div>
-        <h1 id="hero-title" class="text-3xl sm:text-5xl font-extrabold text-ink tracking-tight leading-[1.15]">
-          Sağlam Çelik Destekli Ranzalar ve Ortopedik Çocuk Yatakları
-        </h1>
-        <p id="hero-desc" class="text-base sm:text-lg text-muted leading-relaxed max-w-2xl">
-          Aracısız fabrikadan doğrudan üretim. 150 kg taşıma kapasitesi, zeminde tekerlekli yavru yatak mekanizması ve tam uyumlu ortopedik yatak seçenekleriyle.
-        </p>
-
-        <div class="bg-white border border-terracotta/30 rounded-2xl p-3.5 flex flex-wrap items-center gap-2 text-xs text-ink">
-          <span class="bg-terracotta text-white font-extrabold px-2.5 py-1 rounded-lg">Sepet Avantajı</span>
-          <span class="font-medium">Ranza + Yatak birlikte alımlarda sepet tutarınıza göre <strong>2.000 TL'ye varan anında ek indirim</strong> sepetinizde otomatik uygulanır!</span>
-        </div>
-
-        <div class="flex flex-wrap items-center gap-3 pt-1">
-          <a href="#modeller" class="bg-terracotta hover:bg-terracottaDark text-white font-bold text-sm sm:text-base px-6 py-3.5 rounded-xl transition shadow-sm">
-            Ranza & Yatak Fiyatlarını Gör
-          </a>
-          <button type="button" onclick="openDirectWhatsApp()" class="bg-white hover:bg-cream text-ink border border-line font-bold text-sm sm:text-base px-6 py-3.5 rounded-xl transition inline-flex items-center gap-2 cursor-pointer">
-            <span>WhatsApp Bilgi Hattı</span>
-          </button>
-        </div>
-
-        <div class="grid grid-cols-3 gap-3 pt-4 border-t border-line/80">
-          <div>
-            <div class="font-extrabold text-ink text-sm sm:text-base">150 kg Kapasite</div>
-            <div class="text-xs text-muted">5 Yuvarlak Çelik Destek</div>
+  <!-- ANA SAYFA GÖRÜNÜMÜ (HERO + KATEGORİ VİTRİNİ + NEDEN BİZ) -->
+  <main id="home-view" class="flex-1">
+    <!-- HERO ALANI -->
+    <section class="py-10 sm:py-16 px-4 sm:px-6 border-b border-line bg-gradient-to-b from-cream/60 to-linen">
+      <div class="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+        <div class="lg:col-span-7 space-y-5">
+          <div id="hero-region-badge" class="inline-flex items-center gap-2 bg-white border border-line px-3.5 py-1.5 rounded-full text-xs font-semibold text-terracotta">
+            <span class="w-2 h-2 rounded-full bg-terracotta"></span>
+            <span id="hero-region-badge-text">Ücretsiz Teslimat ve Kurulum Dahil</span>
           </div>
-          <div>
-            <div class="font-extrabold text-ink text-sm sm:text-base" id="hero-perk-2-title">Kapıda Ödeme</div>
-            <div class="text-xs text-muted" id="hero-perk-2-sub">Kurulum Sonrası Güvenle</div>
-          </div>
-          <div>
-            <div class="font-extrabold text-ink text-sm sm:text-base" id="hero-perk-3-title">Ücretsiz Kurulum</div>
-            <div class="text-xs text-muted" id="hero-perk-3-sub">Uzman Fabrika Ekibi</div>
-          </div>
-        </div>
-      </div>
+          <h1 id="hero-title" class="text-3xl sm:text-5xl font-extrabold text-ink tracking-tight leading-[1.15]">
+            Sağlam Çelik Destekli Ranzalar ve Ortopedik Çocuk Yatakları
+          </h1>
+          <p id="hero-desc" class="text-base sm:text-lg text-muted leading-relaxed max-w-2xl">
+            Aracısız fabrikadan doğrudan üretim. 150 kg taşıma kapasitesi, zeminde tekerlekli yavru yatak mekanizması ve tam uyumlu ortopedik yatak seçenekleriyle.
+          </p>
 
-      <div class="lg:col-span-5">
-        <div class="bg-white border border-line rounded-3xl p-5 sm:p-6 soft-shadow">
-          <div id="hero-showcase-img" class="aspect-[4/3] rounded-2xl bg-cream overflow-hidden flex items-center justify-center relative"></div>
-          <div class="mt-4 flex items-center justify-between">
+          <div class="bg-white border border-terracotta/30 rounded-2xl p-3.5 flex flex-wrap items-center gap-2 text-xs text-ink">
+            <span class="bg-terracotta text-white font-extrabold px-2.5 py-1 rounded-lg">Sepet Avantajı</span>
+            <span class="font-medium">Ranza + Yatak birlikte alımlarda sepet tutarınıza göre <strong>2.000 TL'ye varan anında ek indirim</strong> sepetinizde otomatik uygulanır!</span>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-3 pt-1">
+            <a href="#kategoriler" class="bg-terracotta hover:bg-terracottaDark text-white font-bold text-sm sm:text-base px-6 py-3.5 rounded-xl transition shadow-sm">
+              Kategorileri İncele
+            </a>
+            <button type="button" onclick="openDirectWhatsApp()" class="bg-white hover:bg-cream text-ink border border-line font-bold text-sm sm:text-base px-6 py-3.5 rounded-xl transition inline-flex items-center gap-2 cursor-pointer">
+              <span>WhatsApp Bilgi Hattı</span>
+            </button>
+          </div>
+
+          <div class="grid grid-cols-3 gap-3 pt-4 border-t border-line/80">
             <div>
-              <span class="text-xs font-bold text-terracotta uppercase tracking-wider">Öne Çıkan Üretim</span>
-              <h3 id="hero-showcase-title" class="font-bold text-ink text-base sm:text-lg">Nova 4 Basamaklı Dolaplı Ranza</h3>
+              <div class="font-extrabold text-ink text-sm sm:text-base">150 kg Kapasite</div>
+              <div class="text-xs text-muted">5 Yuvarlak Çelik Destek</div>
             </div>
-            <a href="#modeller" class="text-sm font-bold text-terracotta hover:underline">Fiyatları Gör →</a>
+            <div>
+              <div class="font-extrabold text-ink text-sm sm:text-base" id="hero-perk-2-title">Kapıda Ödeme</div>
+              <div class="text-xs text-muted" id="hero-perk-2-sub">Kurulum Sonrası Güvenle</div>
+            </div>
+            <div>
+              <div class="font-extrabold text-ink text-sm sm:text-base" id="hero-perk-3-title">Ücretsiz Kurulum</div>
+              <div class="text-xs text-muted" id="hero-perk-3-sub">Uzman Fabrika Ekibi</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-5">
+          <div class="bg-white border border-line rounded-3xl p-5 sm:p-6 soft-shadow">
+            <div id="hero-showcase-img" class="aspect-[4/3] rounded-2xl bg-cream overflow-hidden flex items-center justify-center relative"></div>
+            <div class="mt-4 flex items-center justify-between">
+              <div>
+                <span class="text-xs font-bold text-terracotta uppercase tracking-wider">Öne Çıkan Üretim</span>
+                <h3 id="hero-showcase-title" class="font-bold text-ink text-base sm:text-lg">Nova 4 Basamaklı Dolaplı Ranza</h3>
+              </div>
+              <a href="#kategoriler" class="text-sm font-bold text-terracotta hover:underline">Kategoriler →</a>
+            </div>
           </div>
         </div>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <!-- ÜRÜN VİTRİNİ (RANZALAR + YATAKLAR) -->
-  <section id="modeller" class="py-12 sm:py-16 px-4 sm:px-6 max-w-6xl mx-auto w-full">
-    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
-      <div>
-        <div class="inline-flex items-center gap-2 text-xs font-bold text-terracotta mb-1">
-          <span id="catalog-region-label">Seçili Bölge Fiyat Listesi: İstanbul</span>
-          <button type="button" onclick="openLocationGate()" class="underline text-ink hover:text-terracotta cursor-pointer">(Bölgeyi Değiştir)</button>
+    <!-- ANA SAYFA KATEGORİ VİTRİNİ -->
+    <section id="kategoriler" class="py-12 sm:py-16 px-4 sm:px-6 max-w-6xl mx-auto w-full">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+        <div>
+          <div class="inline-flex items-center gap-2 text-xs font-bold text-terracotta mb-1">
+            <span id="catalog-region-label">Seçili Bölge Fiyat Listesi: İstanbul</span>
+            <button type="button" onclick="openLocationGate()" class="underline text-ink hover:text-terracotta cursor-pointer">(Bölgeyi Değiştir)</button>
+          </div>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-ink tracking-tight">Ürün Kategorilerimiz</h2>
+          <p class="text-sm text-muted mt-1">İncelemek istediğiniz kategoriye tıklayarak modelleri ve tüm renk seçeneklerini görebilirsiniz.</p>
         </div>
-        <h2 class="text-2xl sm:text-3xl font-extrabold text-ink tracking-tight">Ranza ve Yatak Modellerimiz</h2>
-        <p id="catalog-region-note" class="text-sm text-muted mt-1">Seçili bölgeniz için geçerli teslimat dahil fabrika satış fiyatlarıdır.</p>
       </div>
-      <div id="category-filters" class="flex flex-wrap gap-2"></div>
+
+      <div id="categories-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 gap-6 sm:gap-8"></div>
+    </section>
+
+    <!-- ÜRETİM FARKIMIZ -->
+    <section id="neden-biz" class="py-12 sm:py-16 px-4 sm:px-6 bg-cream/70 border-y border-line">
+      <div class="max-w-6xl mx-auto">
+        <div class="max-w-2xl mb-10">
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-ink tracking-tight">Neden Ranza Fabrikası?</h2>
+          <p class="text-sm sm:text-base text-muted mt-2">Standart mobilyalardan farklı olarak ağır kullanıma ve çocuk güvenliğine göre güçlendirilmiş üretim detayları.</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div class="bg-white border border-line rounded-2xl p-6">
+            <div class="w-10 h-10 rounded-xl bg-cream text-terracotta font-extrabold flex items-center justify-center mb-4">01</div>
+            <h3 class="font-bold text-lg text-ink mb-2">Yuvarlak Çelik Destek Barları</h3>
+            <p class="text-sm text-muted leading-relaxed">Yatak altlarında esneme ve kırılmayı önleyen 5 adet yuvarlak çelik taşıyıcı kayıt ile hem çocuklar hem yetişkinler için 150 kg taşıma kapasitesi.</p>
+          </div>
+
+          <div class="bg-white border border-line rounded-2xl p-6">
+            <div class="w-10 h-10 rounded-xl bg-cream text-terracotta font-extrabold flex items-center justify-center mb-4">02</div>
+            <h3 class="font-bold text-lg text-ink mb-2">Zeminde Tekerlekli Yavru Yatak</h3>
+            <p class="text-sm text-muted leading-relaxed">Zamanla eğilen metal raylar yerine doğrudan zemine basan sessiz tekerlekli yavru kasa ile takılmadan kolay açılıp kapanma.</p>
+          </div>
+
+          <div class="bg-white border border-line rounded-2xl p-6">
+            <div class="w-10 h-10 rounded-xl bg-cream text-terracotta font-extrabold flex items-center justify-center mb-4">03</div>
+            <h3 class="font-bold text-lg text-ink mb-2">4 Kapaklı Dolaplı Merdiven</h3>
+            <p class="text-sm text-muted leading-relaxed">Geniş basamak derinliğiyle güvenli tırmanış sağlarken her basamakta sağa açılan tek kanatlı dolaplarla ekstra depolama alanı sunar.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- KATEGORİ DETAY SAYFASI (Kategoriye tıklayınca açılan ayrı görünüm) -->
+  <section id="category-page-view" class="hidden flex-1 py-8 sm:py-12 px-4 sm:px-6 max-w-6xl mx-auto w-full">
+    <!-- Üst Geri Dönüş ve Kategori Başlığı -->
+    <div class="bg-white border border-line rounded-3xl p-5 sm:p-7 mb-8 soft-shadow">
+      <div class="flex flex-wrap items-center justify-between gap-4 mb-4">
+        <button type="button" onclick="showHomePage()" class="inline-flex items-center gap-2 bg-cream hover:bg-line text-ink font-bold text-xs sm:text-sm px-4 py-2.5 rounded-xl transition cursor-pointer">
+          <span>← Tüm Kategorilere Dön</span>
+        </button>
+
+        <div class="flex items-center gap-2 text-xs font-bold text-terracotta">
+          <span id="cat-page-region-badge">İstanbul / Ümraniye Bölge Fiyatları</span>
+          <button type="button" onclick="openLocationGate()" class="underline text-ink hover:text-terracotta cursor-pointer">(Değiştir)</button>
+        </div>
+      </div>
+
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div>
+          <span class="text-xs font-bold text-terracotta uppercase tracking-wider">Kategori Kataloğu</span>
+          <h1 id="cat-page-title" class="text-2xl sm:text-4xl font-extrabold text-ink mt-1">Dolaplı & Yavrulu Ranzalar</h1>
+          <p id="cat-page-desc" class="text-sm text-muted mt-1.5 max-w-2xl">Kategori açıklaması</p>
+        </div>
+
+        <!-- Hızlı Kategori Geçiş Sekmeleri -->
+        <div id="cat-page-quick-tabs" class="flex flex-wrap gap-2"></div>
+      </div>
     </div>
 
+    <!-- Kategoriye Ait Ürünler Listesi -->
     <div id="products-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8"></div>
-  </section>
-
-  <!-- ÜRETİM FARKIMIZ -->
-  <section id="neden-biz" class="py-12 sm:py-16 px-4 sm:px-6 bg-cream/70 border-y border-line">
-    <div class="max-w-6xl mx-auto">
-      <div class="max-w-2xl mb-10">
-        <h2 class="text-2xl sm:text-3xl font-extrabold text-ink tracking-tight">Neden Ranza Fabrikası?</h2>
-        <p class="text-sm sm:text-base text-muted mt-2">Standart mobilyalardan farklı olarak ağır kullanıma ve çocuk güvenliğine göre güçlendirilmiş üretim detayları.</p>
-      </div>
-
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <div class="bg-white border border-line rounded-2xl p-6">
-          <div class="w-10 h-10 rounded-xl bg-cream text-terracotta font-extrabold flex items-center justify-center mb-4">01</div>
-          <h3 class="font-bold text-lg text-ink mb-2">Yuvarlak Çelik Destek Barları</h3>
-          <p class="text-sm text-muted leading-relaxed">Yatak altlarında esneme ve kırılmayı önleyen 5 adet yuvarlak çelik taşıyıcı kayıt ile hem çocuklar hem yetişkinler için 150 kg taşıma kapasitesi.</p>
-        </div>
-
-        <div class="bg-white border border-line rounded-2xl p-6">
-          <div class="w-10 h-10 rounded-xl bg-cream text-terracotta font-extrabold flex items-center justify-center mb-4">02</div>
-          <h3 class="font-bold text-lg text-ink mb-2">Zeminde Tekerlekli Yavru Yatak</h3>
-          <p class="text-sm text-muted leading-relaxed">Zamanla eğilen metal raylar yerine doğrudan zemine basan sessiz tekerlekli yavru kasa ile takılmadan kolay açılıp kapanma.</p>
-        </div>
-
-        <div class="bg-white border border-line rounded-2xl p-6">
-          <div class="w-10 h-10 rounded-xl bg-cream text-terracotta font-extrabold flex items-center justify-center mb-4">03</div>
-          <h3 class="font-bold text-lg text-ink mb-2">Ranza Uyumlu Ortopedik Yataklar</h3>
-          <p class="text-sm text-muted leading-relaxed">Üst kat korkuluk güvenliğini bozmayan ideal kalınlıkta ortopedik yataklarla takım halinde alımda sepet tutarına özel ek indirim avantajı.</p>
-        </div>
-      </div>
-    </div>
   </section>
 
   <!-- FOOTER -->
@@ -419,10 +509,10 @@
     </div>
   </footer>
 
-  <!-- ÜRÜN ÖZELLEŞTİRME MODALI (Ranza seçerken doğrudan yanına yatak ekleme dahil) -->
+  <!-- ÜRÜN ÖZELLEŞTİRME & KAYDIRMALI RENK GALERİSİ MODALI -->
   <div id="product-modal" class="fixed inset-0 z-50 hidden modal-backdrop flex items-center justify-center p-4">
-    <div class="bg-white border border-line rounded-3xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-6 sm:p-8 soft-shadow relative">
-      <button type="button" onclick="closeProductModal()" class="absolute top-5 right-5 w-9 h-9 rounded-full bg-cream hover:bg-line flex items-center justify-center font-bold text-ink cursor-pointer">✕</button>
+    <div class="bg-white border border-line rounded-3xl max-w-2xl w-full max-h-[92vh] overflow-y-auto p-6 sm:p-8 soft-shadow relative">
+      <button type="button" onclick="closeProductModal()" class="absolute top-4 right-4 z-20 w-9 h-9 rounded-full bg-white/90 border border-line hover:bg-cream flex items-center justify-center font-bold text-ink shadow-sm cursor-pointer">✕</button>
       <div id="modal-content"></div>
     </div>
   </div>
@@ -444,7 +534,7 @@
             <span class="font-bold text-ink block">Yatak eklemek ister misiniz?</span>
             <span class="text-muted text-[11px]">Sepet tutarınız arttıkça ekstra indirim kazanırsınız.</span>
           </div>
-          <button type="button" onclick="closeCart(); setCategory('Ortopedik Yataklar'); document.getElementById('modeller').scrollIntoView({behavior:'smooth'});" class="shrink-0 bg-white border border-line hover:bg-cream text-terracotta font-bold text-[11px] px-3 py-2 rounded-xl cursor-pointer">
+          <button type="button" onclick="closeCart(); openCategoryPage('Ortopedik Yataklar');" class="shrink-0 bg-white border border-line hover:bg-cream text-terracotta font-bold text-[11px] px-3 py-2 rounded-xl cursor-pointer">
             + Yatak Seç
           </button>
         </div>
@@ -491,7 +581,7 @@
       <div class="flex flex-wrap items-center justify-between gap-4 pb-5 border-b border-line">
         <div>
           <h2 class="text-xl sm:text-2xl font-extrabold text-ink">Ranza Fabrikası • Gizli Yönetim Paneli</h2>
-          <p class="text-xs sm:text-sm text-muted mt-0.5">4 Bölge il seçimlerini, yatak ve ranza fiyatlarını, ürün ve sepet indirimlerini yönetin.</p>
+          <p class="text-xs sm:text-sm text-muted mt-0.5">Kategorileri, kaydırmalı renk fotoğraflarını, yatak ve ranza fiyatlarını ve 4 bölge ayarlarını yönetin.</p>
         </div>
         <div class="flex items-center gap-2">
           <button type="button" onclick="resetAllToDefaults()" class="text-xs font-bold text-red-600 bg-red-50 hover:bg-red-100 border border-red-200 px-3 py-2 rounded-xl cursor-pointer">
@@ -510,9 +600,121 @@
         </button>
       </div>
 
-      <!-- 1. Mağaza, Sepet İndirimleri ve 4 Bölge Ayarları -->
-      <div class="bg-white border border-line rounded-2xl p-5 mb-6 space-y-5">
-        <h3 class="font-bold text-base text-ink border-b border-line pb-2">1. Mağaza, Sepet İndirimleri & 4 Bölge Farkları</h3>
+      <!-- 1. BÖLÜM: KATEGORİ YÖNETİMİ (Ana Sayfa Vitrin Kartları) -->
+      <div class="bg-white border border-line rounded-2xl p-5 mb-6 space-y-4">
+        <div class="flex items-center justify-between border-b border-line pb-2">
+          <div>
+            <h3 class="font-bold text-base text-ink">1. Ana Sayfa Kategori Yönetimi (Fotoğraflı)</h3>
+            <p class="text-xs text-muted">Ana sayfada görünecek kategorileri ve kapak fotoğraflarını buradan ekleyip düzenleyin.</p>
+          </div>
+          <button type="button" onclick="resetCategoryForm()" class="text-xs font-bold text-terracotta hover:underline cursor-pointer">+ Yeni Kategori Formu</button>
+        </div>
+
+        <form id="admin-category-form" onsubmit="saveCategoryFromAdmin(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 text-sm bg-cream/50 p-4 rounded-xl border border-line">
+          <input type="hidden" id="cat-id">
+          <div>
+            <label class="block text-xs font-bold text-muted mb-1">Kategori Adı *</label>
+            <input id="cat-name" required type="text" placeholder="Örn: Dolaplı & Yavrulu Ranzalar" class="w-full border border-line rounded-xl px-3 py-2 bg-white">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-muted mb-1">Vitrin Rozeti (Opsiyonel)</label>
+            <input id="cat-tag" type="text" placeholder="Örn: Çok Satan / Yeni Seri" class="w-full border border-line rounded-xl px-3 py-2 bg-white">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-muted mb-1">Kategori Kapak Fotoğrafı</label>
+            <div class="flex gap-2">
+              <input id="cat-img-url" type="text" placeholder="kategori1.jpg veya dosya seç" class="w-full border border-line rounded-xl px-3 py-2 bg-white text-xs">
+              <label class="shrink-0 cursor-pointer bg-white border border-line hover:bg-cream px-3 py-2 rounded-xl text-xs font-bold flex items-center">
+                Foto Seç
+                <input type="file" accept="image/*" onchange="handleCategoryImageUpload(event)" class="hidden">
+              </label>
+            </div>
+          </div>
+          <div class="sm:col-span-2 lg:col-span-3">
+            <label class="block text-xs font-bold text-muted mb-1">Kategori Kısa Açıklaması *</label>
+            <input id="cat-desc" required type="text" placeholder="Örn: 4 basamaklı sağa açılır dolaplı merdiven ve yavru yataklı modeller." class="w-full border border-line rounded-xl px-3 py-2 bg-white">
+          </div>
+          <div class="sm:col-span-2 lg:col-span-3 flex justify-end">
+            <button type="submit" class="bg-terracotta hover:bg-terracottaDark text-white font-bold text-xs px-5 py-2.5 rounded-xl cursor-pointer">Kategoriyi Kaydet</button>
+          </div>
+        </form>
+
+        <div id="admin-category-list" class="divide-y divide-line"></div>
+      </div>
+
+      <!-- 2. BÖLÜM: ÜRÜN KATALOĞU VE RENK BAZLI KAYDIRMALI FOTOĞRAFLAR -->
+      <div class="bg-white border border-line rounded-2xl p-5 mb-6 space-y-4">
+        <div class="flex items-center justify-between border-b border-line pb-2">
+          <div>
+            <h3 class="font-bold text-base text-ink">2. Ranza & Yatak Modelleri (Renk Bazlı Fotoğraf Galerisi)</h3>
+            <p class="text-xs text-muted">Her modele birden fazla renk ve fotoğraf ekleyerek müşterilerin kaydırmalı olarak görmesini sağlayın.</p>
+          </div>
+          <button type="button" onclick="resetProductForm()" class="text-xs font-bold text-terracotta hover:underline cursor-pointer">+ Yeni Ürün Formu</button>
+        </div>
+
+        <form id="admin-product-form" onsubmit="saveProductFromAdmin(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 text-sm bg-cream/50 p-4 rounded-xl border border-line">
+          <input type="hidden" id="prod-id">
+          <div>
+            <label class="block text-xs font-bold text-muted mb-1">Ürün Türü *</label>
+            <select id="prod-type" class="w-full border border-line rounded-xl px-3 py-2 bg-white font-semibold">
+              <option value="ranza">Ranza Modeli</option>
+              <option value="yatak">Yatak Modeli</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-muted mb-1">Model Adı *</label>
+            <input id="prod-name" required type="text" placeholder="Örn: Nova 4 Basamaklı Dolaplı Ranza" class="w-full border border-line rounded-xl px-3 py-2 bg-white">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-muted mb-1">Bağlı Olduğu Kategori *</label>
+            <select id="prod-cat" required class="w-full border border-line rounded-xl px-3 py-2 bg-white font-semibold"></select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-muted mb-1">Normal Satış Fiyatı (TL) *</label>
+            <input id="prod-price" required type="number" placeholder="18500" class="w-full border border-line rounded-xl px-3 py-2 bg-white">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-terracotta mb-1">Ürün İndirim Tutarı (TL) (Opsiyonel)</label>
+            <input id="prod-discount" type="number" placeholder="0" class="w-full border border-line rounded-xl px-3 py-2 bg-white">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-muted mb-1">Vitrin Etiketi (Opsiyonel)</label>
+            <input id="prod-tag" type="text" placeholder="Örn: Çok Satan / Yeni" class="w-full border border-line rounded-xl px-3 py-2 bg-white">
+          </div>
+
+          <!-- RENK SEÇENEKLERİ VE KAYDIRMALI FOTOĞRAF LİSTESİ -->
+          <div class="sm:col-span-2 lg:col-span-3 bg-white border border-line rounded-2xl p-4 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h4 class="font-bold text-xs sm:text-sm text-ink">Renk Seçenekleri & Kaydırmalı Galeri Fotoğrafları</h4>
+                <p class="text-[11px] text-muted">Müşteri ürüne tıkladığında burada eklediğiniz renk fotoğraflarını sağa-sola kaydırarak görür.</p>
+              </div>
+              <button type="button" onclick="addColorPhotoRow()" class="bg-cream hover:bg-line text-ink font-bold text-xs px-3 py-1.5 rounded-xl cursor-pointer">
+                + Yeni Renk & Fotoğraf Ekle
+              </button>
+            </div>
+            <div id="color-photo-rows" class="space-y-2.5"></div>
+          </div>
+
+          <div class="sm:col-span-2 lg:col-span-3">
+            <label class="block text-xs font-bold text-muted mb-1">Ürün Açıklaması *</label>
+            <textarea id="prod-desc" required rows="2" class="w-full border border-line rounded-xl px-3 py-2 bg-white"></textarea>
+          </div>
+          <div class="sm:col-span-2 lg:col-span-3">
+            <label class="block text-xs font-bold text-muted mb-1">Teknik Özellikler (Her satıra bir özellik yazın)</label>
+            <textarea id="prod-specs" rows="2" placeholder="150 kg taşıma kapasitesi&#10;4 basamaklı sağa açılır dolaplı merdiven" class="w-full border border-line rounded-xl px-3 py-2 bg-white"></textarea>
+          </div>
+          <div class="sm:col-span-2 lg:col-span-3 flex justify-end gap-2">
+            <button type="submit" class="bg-terracotta hover:bg-terracottaDark text-white font-bold text-xs px-5 py-2.5 rounded-xl cursor-pointer">Ürünü Kaydet</button>
+          </div>
+        </form>
+
+        <div id="admin-product-list" class="divide-y divide-line"></div>
+      </div>
+
+      <!-- 3. BÖLÜM: MAĞAZA, SEPET İNDİRİMLERİ VE 4 BÖLGE AYARLARI -->
+      <div class="bg-white border border-line rounded-2xl p-5 space-y-5">
+        <h3 class="font-bold text-base text-ink border-b border-line pb-2">3. Mağaza, Sepet İndirimleri & 4 Bölge Farkları</h3>
         
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
           <div>
@@ -529,7 +731,6 @@
           </div>
         </div>
 
-        <!-- Sepet Kademeli İndirim Tutarları -->
         <div class="border-t border-line pt-4">
           <h4 class="font-bold text-sm text-ink mb-2">Sepet Toplamına Göre Otomatik İndirim Tutarları (TL)</h4>
           <p class="text-xs text-muted mb-3">50.000 TL üzeri sepetlerde sistem indirim tutarını otomatik gizler ve toplam fiyatı gösterir.</p>
@@ -553,7 +754,6 @@
           </div>
         </div>
 
-        <!-- 4 Bölge Ranza ve Yatak Fiyat Farkı Kutuları -->
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-2 border-t border-line">
           <div class="bg-cream/60 border border-line rounded-xl p-3 space-y-2">
             <div class="text-xs font-extrabold text-ink">1. Ana Bölge (+0 TL)</div>
@@ -608,7 +808,6 @@
           </div>
         </div>
 
-        <!-- EL İLE İL SEÇİM MATRİSİ -->
         <div class="border border-line rounded-2xl p-4 bg-linen/50">
           <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
             <h4 class="font-bold text-sm text-ink">İlleri Bölgelere El İle Atayın (26 İl)</h4>
@@ -633,68 +832,6 @@
           Tüm Bölge & İndirim Ayarlarını Kaydet
         </button>
       </div>
-
-      <!-- 2. Ürün Kataloğu -->
-      <div class="bg-white border border-line rounded-2xl p-5 space-y-4">
-        <div class="flex items-center justify-between border-b border-line pb-2">
-          <h3 class="font-bold text-base text-ink">2. Ranza & Yatak Kataloğu (Normal Fiyat ve İndirim Tutarı)</h3>
-          <button type="button" onclick="resetProductForm()" class="text-xs font-bold text-terracotta hover:underline cursor-pointer">+ Yeni Ürün Formu</button>
-        </div>
-
-        <form id="admin-product-form" onsubmit="saveProductFromAdmin(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 text-sm bg-cream/50 p-4 rounded-xl border border-line">
-          <input type="hidden" id="prod-id">
-          <div>
-            <label class="block text-xs font-bold text-muted mb-1">Ürün Türü *</label>
-            <select id="prod-type" class="w-full border border-line rounded-xl px-3 py-2 bg-white font-semibold">
-              <option value="ranza">Ranza Modeli</option>
-              <option value="yatak">Yatak Modeli</option>
-            </select>
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-muted mb-1">Model Adı *</label>
-            <input id="prod-name" required type="text" placeholder="Örn: Ortopedik Bambu Yatak" class="w-full border border-line rounded-xl px-3 py-2 bg-white">
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-muted mb-1">Kategori *</label>
-            <input id="prod-cat" required type="text" placeholder="Örn: Ortopedik Yataklar" class="w-full border border-line rounded-xl px-3 py-2 bg-white">
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-muted mb-1">Normal Satış Fiyatı (TL) *</label>
-            <input id="prod-price" required type="number" placeholder="4200" class="w-full border border-line rounded-xl px-3 py-2 bg-white">
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-terracotta mb-1">Ürün İndirim Tutarı (TL) (Opsiyonel)</label>
-            <input id="prod-discount" type="number" placeholder="Örn: 400 (İndirim yoksa 0 yazın)" class="w-full border border-line rounded-xl px-3 py-2 bg-white">
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-muted mb-1">Vitrin Etiketi (Opsiyonel)</label>
-            <input id="prod-tag" type="text" placeholder="Örn: Ranza Uyumlu / Yeni" class="w-full border border-line rounded-xl px-3 py-2 bg-white">
-          </div>
-          <div class="sm:col-span-2 lg:col-span-3">
-            <label class="block text-xs font-bold text-muted mb-1">Fotoğraf Dosya Adı veya Bilgisayardan Seç</label>
-            <div class="flex gap-2">
-              <input id="prod-img-url" type="text" placeholder="yatak1.jpg veya dosya seçin" class="w-full border border-line rounded-xl px-3 py-2 bg-white text-xs">
-              <label class="shrink-0 cursor-pointer bg-white border border-line hover:bg-cream px-3 py-2 rounded-xl text-xs font-bold flex items-center">
-                Fotoğraf Seç
-                <input type="file" accept="image/*" onchange="handleImageUpload(event)" class="hidden">
-              </label>
-            </div>
-          </div>
-          <div class="sm:col-span-2 lg:col-span-3">
-            <label class="block text-xs font-bold text-muted mb-1">Ürün Açıklaması *</label>
-            <textarea id="prod-desc" required rows="2" class="w-full border border-line rounded-xl px-3 py-2 bg-white"></textarea>
-          </div>
-          <div class="sm:col-span-2 lg:col-span-3">
-            <label class="block text-xs font-bold text-muted mb-1">Teknik Özellikler (Her satıra bir özellik yazın)</label>
-            <textarea id="prod-specs" rows="2" placeholder="18 cm kalınlık&#10;Ranza üst kat korkuluğuna tam uyumlu" class="w-full border border-line rounded-xl px-3 py-2 bg-white"></textarea>
-          </div>
-          <div class="sm:col-span-2 lg:col-span-3 flex justify-end gap-2">
-            <button type="submit" class="bg-terracotta hover:bg-terracottaDark text-white font-bold text-xs px-5 py-2.5 rounded-xl cursor-pointer">Ürünü Kaydet</button>
-          </div>
-        </form>
-
-        <div id="admin-product-list" class="divide-y divide-line"></div>
-      </div>
     </div>
   </div>
 
@@ -718,62 +855,47 @@
       "Tuzla", "Ümraniye", "Üsküdar", "Zeytinburnu"
     ];
 
-    // ESKİ SÜRÜM ÖNBELLEK UYUMLULUĞU VE OTOMATİK YÜKSELTME
     function loadSettingsSafe() {
       let saved = null;
-      try {
-        saved = JSON.parse(localStorage.getItem('rf_settings'));
-      } catch (e) { saved = null; }
-
+      try { saved = JSON.parse(localStorage.getItem('rf_settings')); } catch (e) { saved = null; }
       if (!saved) return JSON.parse(JSON.stringify(VARSAYILAN_AYARLAR));
-
-      const merged = {
+      return {
         ...VARSAYILAN_AYARLAR,
         ...saved,
-        bolgeKurallari: {
-          ...VARSAYILAN_AYARLAR.bolgeKurallari,
-          ...(saved.bolgeKurallari || {})
-        },
-        sepetIndirimleri: {
-          ...VARSAYILAN_AYARLAR.sepetIndirimleri,
-          ...(saved.sepetIndirimleri || {})
-        }
+        bolgeKurallari: { ...VARSAYILAN_AYARLAR.bolgeKurallari, ...(saved.bolgeKurallari || {}) },
+        sepetIndirimleri: { ...VARSAYILAN_AYARLAR.sepetIndirimleri, ...(saved.sepetIndirimleri || {}) }
       };
+    }
 
-      // Eski sürümdeki 'yakinIller' dizisini yeni 'yakinBolgeIller' alanına taşı
-      if (saved.bolgeKurallari && Array.isArray(saved.bolgeKurallari.yakinIller) && !saved.bolgeKurallari.yakinBolgeIller) {
-        merged.bolgeKurallari.yakinBolgeIller = saved.bolgeKurallari.yakinIller.filter(il => !ANA_BOLGE_SABIT_ILLER.includes(il));
+    function loadCategoriesSafe() {
+      let saved = null;
+      try { saved = JSON.parse(localStorage.getItem('rf_categories')); } catch (e) { saved = null; }
+      if (!saved || !Array.isArray(saved) || saved.length === 0) {
+        return JSON.parse(JSON.stringify(VARSAYILAN_KATEGORILER));
       }
-
-      return merged;
+      return saved;
     }
 
     function loadProductsSafe() {
       let saved = null;
-      try {
-        saved = JSON.parse(localStorage.getItem('rf_products'));
-      } catch (e) { saved = null; }
-
+      try { saved = JSON.parse(localStorage.getItem('rf_products')); } catch (e) { saved = null; }
       if (!saved || !Array.isArray(saved) || saved.length === 0) {
         return JSON.parse(JSON.stringify(VARSAYILAN_URUNLER));
       }
-
-      // Kayıtlı ürünlerde hiç yatak yoksa varsayılan yatak modellerini otomatik ekle
-      const hasMattress = saved.some(p => p.tip === 'yatak');
-      if (!hasMattress) {
-        const defaultMattresses = VARSAYILAN_URUNLER.filter(p => p.tip === 'yatak');
-        saved = [...saved, ...defaultMattresses];
-        localStorage.setItem('rf_products', JSON.stringify(saved));
-      }
-
-      return saved;
+      return saved.map(p => {
+        if (!p.renkGorselleri || !Array.isArray(p.renkGorselleri) || p.renkGorselleri.length === 0) {
+          const cols = (p.renkler && p.renkler.length) ? p.renkler : ["Saf Beyaz"];
+          p.renkGorselleri = cols.map((c, i) => ({ renk: c, gorsel: i === 0 ? (p.gorsel || "") : "" }));
+        }
+        return p;
+      });
     }
 
     let settings = loadSettingsSafe();
+    let categories = loadCategoriesSafe();
     let products = loadProductsSafe();
     let cart = JSON.parse(localStorage.getItem('rf_cart')) || [];
-    let activeCategory = 'Tümü';
-    let selectedProductColor = {};
+    let currentCategoryName = null;
     let userLocation = JSON.parse(localStorage.getItem('rf_user_location')) || null;
 
     if (userLocation && !TESLIMAT_ILLERI.includes(userLocation.il)) {
@@ -782,18 +904,56 @@
     }
 
     function resetAllToDefaults() {
-      if (!confirm('Tarayıcı önbelleğindeki eski veriler temizlenip varsayılan 4 bölge ve yatak kataloğuna dönülecek. Onaylıyor musunuz?')) return;
+      if (!confirm('Tarayıcı önbelleğindeki eski veriler temizlenip varsayılan kategoriler, ürünler ve 4 bölge ayarlarına dönülecek. Onaylıyor musunuz?')) return;
       localStorage.removeItem('rf_settings');
+      localStorage.removeItem('rf_categories');
       localStorage.removeItem('rf_products');
       settings = JSON.parse(JSON.stringify(VARSAYILAN_AYARLAR));
+      categories = JSON.parse(JSON.stringify(VARSAYILAN_KATEGORILER));
       products = JSON.parse(JSON.stringify(VARSAYILAN_URUNLER));
       openAdminPanel();
       applySettings();
       applyLocationToUI();
-      renderCategories();
-      renderProducts();
+      renderHomeCategories();
       updateCartUI();
-      alert('Sistem varsayılan 4 bölge ve yatak kataloğuna sıfırlandı.');
+      alert('Sistem varsayılan ayarlara sıfırlandı.');
+    }
+
+    // SAYFA GEÇİŞLERİ: ANA SAYFA <-> KATEGORİ SAYFASI
+    function showHomePage() {
+      currentCategoryName = null;
+      document.getElementById('home-view').classList.remove('hidden');
+      document.getElementById('category-page-view').classList.add('hidden');
+      renderHomeCategories();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function openCategoryPage(categoryName) {
+      currentCategoryName = categoryName;
+      const catObj = categories.find(c => c.ad === categoryName) || {
+        ad: categoryName,
+        aciklama: `${categoryName} kategorisindeki tüm modeller ve renk seçenekleri.`
+      };
+
+      document.getElementById('home-view').classList.add('hidden');
+      document.getElementById('category-page-view').classList.remove('hidden');
+
+      document.getElementById('cat-page-title').textContent = catObj.ad;
+      document.getElementById('cat-page-desc').textContent = catObj.aciklama || '';
+      if (userLocation) {
+        document.getElementById('cat-page-region-badge').textContent = `${userLocation.il} / ${userLocation.ilce} Bölge Fiyatları`;
+      }
+
+      // Üstte diğer kategorilere hızlı geçiş sekmeleri
+      const tabsContainer = document.getElementById('cat-page-quick-tabs');
+      tabsContainer.innerHTML = categories.map(c => `
+        <button type="button" onclick="openCategoryPage('${c.ad.replace(/'/g, "\\'")}')" class="px-3.5 py-2 rounded-xl text-xs font-bold transition cursor-pointer ${c.ad === categoryName ? 'bg-ink text-white' : 'bg-linen border border-line text-muted hover:text-ink'}">
+          ${c.ad}
+        </button>
+      `).join('');
+
+      renderCategoryProducts(categoryName);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     // 4 BÖLGE HESAPLAMA MOTORU
@@ -802,7 +962,6 @@
       const d = district || (userLocation && userLocation.ilce) || "Ümraniye";
       const rules = settings.bolgeKurallari;
 
-      // İstanbul içinde Silivri veya Çatalca -> Yakın Bölge
       if (c === "İstanbul" && (rules.yakinBolgeIlceler || ["Silivri", "Çatalca"]).includes(d)) {
         return {
           zoneName: "Yakın Bölge",
@@ -814,7 +973,6 @@
         };
       }
 
-      // İstanbul (37 ilçe), Kocaeli, Sakarya -> Ana Bölge
       if (ANA_BOLGE_SABIT_ILLER.includes(c)) {
         return {
           zoneName: "Ana Bölge",
@@ -826,7 +984,6 @@
         };
       }
 
-      // Yakın Bölge İlleri
       if ((rules.yakinBolgeIller || []).includes(c)) {
         return {
           zoneName: "Yakın Bölge",
@@ -838,7 +995,6 @@
         };
       }
 
-      // Uzak Bölge İlleri
       if ((rules.uzakBolgeIller || []).includes(c)) {
         return {
           zoneName: "Uzak Bölge",
@@ -850,7 +1006,6 @@
         };
       }
 
-      // Şehir Dışı İlleri
       return {
         zoneName: "Şehir Dışı",
         diff: Number(rules.sehirDisiFark || 0),
@@ -991,7 +1146,11 @@
       localStorage.setItem('rf_user_location', JSON.stringify(userLocation));
       document.getElementById('location-gate-modal').classList.add('hidden');
       applyLocationToUI();
-      renderProducts();
+      if (currentCategoryName) {
+        renderCategoryProducts(currentCategoryName);
+      } else {
+        renderHomeCategories();
+      }
       updateCartUI();
     }
 
@@ -1017,7 +1176,7 @@
       document.getElementById('header-location-text').textContent = locLabel;
       document.getElementById('hero-region-badge-text').textContent = `${locLabel} • ${info.note}`;
       document.getElementById('catalog-region-label').textContent = `Seçili Bölge Fiyat Listesi: ${locLabel}`;
-      document.getElementById('catalog-region-note').textContent = info.note;
+      document.getElementById('cat-page-region-badge').textContent = `${locLabel} Bölge Fiyatları`;
       document.getElementById('order-district').value = locLabel;
 
       if (info.isLocal) {
@@ -1033,11 +1192,12 @@
       }
     }
 
-    function getProductVisual(product, colorName = 'Saf Beyaz') {
-      if (product.gorsel && product.gorsel.trim() !== '') {
-        return `<img src="${product.gorsel}" alt="${product.ad}" class="w-full h-full object-cover">`;
+    // GÖRSEL RENDER YARDIMCILARI
+    function renderVisualFromUrlOrSvg(imgUrl, isMattress = false, colorName = 'Saf Beyaz', altText = 'Ürün') {
+      if (imgUrl && imgUrl.trim() !== '') {
+        return `<img src="${imgUrl}" alt="${altText}" class="w-full h-full object-cover">`;
       }
-      if (product.tip === 'yatak') {
+      if (isMattress) {
         return `
           <svg viewBox="0 0 320 220" class="w-full h-full p-6">
             <rect x="30" y="165" width="260" height="10" rx="5" fill="#E6DFD5"/>
@@ -1051,7 +1211,9 @@
       const palette = {
         'Saf Beyaz': { frame: '#FFFFFF', stroke: '#CBD5E1', accent: '#E2E8F0' },
         'Antrasit Gri': { frame: '#334155', stroke: '#1E293B', accent: '#475569' },
-        'Doğal Meşe': { frame: '#D4A373', stroke: '#A98467', accent: '#E6CCB2' }
+        'Doğal Meşe': { frame: '#D4A373', stroke: '#A98467', accent: '#E6CCB2' },
+        'Krem': { frame: '#F5EFE6', stroke: '#D6CCC2', accent: '#E3D5CA' },
+        'Ceviz': { frame: '#6F4E37', stroke: '#4A3525', accent: '#8B5A2B' }
       };
       const c = palette[colorName] || palette['Saf Beyaz'];
       return `
@@ -1072,6 +1234,11 @@
       `;
     }
 
+    function getProductCoverVisual(product) {
+      const firstSlide = (product.renkGorselleri && product.renkGorselleri[0]) || { renk: 'Saf Beyaz', gorsel: product.gorsel || '' };
+      return renderVisualFromUrlOrSvg(firstSlide.gorsel || product.gorsel, product.tip === 'yatak', firstSlide.renk, product.ad);
+    }
+
     function formatPrice(num) {
       return Number(num).toLocaleString('tr-TR') + ' TL';
     }
@@ -1084,62 +1251,89 @@
       document.getElementById('hero-desc').textContent = settings.heroAciklama;
 
       if (products.length > 0) {
-        document.getElementById('hero-showcase-img').innerHTML = getProductVisual(products[0]);
+        document.getElementById('hero-showcase-img').innerHTML = getProductCoverVisual(products[0]);
         document.getElementById('hero-showcase-title').textContent = products[0].ad;
       }
     }
 
-    function renderCategories() {
-      const cats = ['Tümü', 'Ortopedik Yataklar', ...new Set(products.filter(p => p.kategori !== 'Ortopedik Yataklar').map(p => p.kategori))];
-      const container = document.getElementById('category-filters');
-      container.innerHTML = cats.map(cat => `
-        <button type="button" onclick="setCategory('${cat}')" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer ${activeCategory === cat ? 'bg-ink text-white' : 'bg-white border border-line text-muted hover:text-ink'}">
-          ${cat}
-        </button>
-      `).join('');
+    // ANA SAYFA KATEGORİ VİTRİNİ
+    function renderHomeCategories() {
+      const grid = document.getElementById('categories-grid');
+      if (!grid) return;
+
+      grid.innerHTML = categories.map(cat => {
+        const count = products.filter(p => p.kategori === cat.ad).length;
+        const isMattressCat = cat.ad.toLowerCase().includes('yatak');
+        return `
+          <div onclick="openCategoryPage('${cat.ad.replace(/'/g, "\\'")}')" class="group bg-white border border-line hover:border-terracotta rounded-3xl overflow-hidden soft-shadow transition cursor-pointer flex flex-col sm:flex-row">
+            <div class="sm:w-2/5 aspect-[4/3] sm:aspect-auto bg-cream relative overflow-hidden shrink-0">
+              ${cat.etiket ? `<span class="absolute top-3 left-3 z-10 bg-ink text-white text-[11px] font-bold px-3 py-1 rounded-full">${cat.etiket}</span>` : ''}
+              <div class="w-full h-full group-hover:scale-105 transition duration-300">
+                ${renderVisualFromUrlOrSvg(cat.gorsel, isMattressCat, 'Saf Beyaz', cat.ad)}
+              </div>
+            </div>
+            <div class="p-6 flex flex-col justify-between flex-1">
+              <div>
+                <div class="text-xs font-bold text-terracotta mb-1">${count} Model Seçeneği</div>
+                <h3 class="text-xl font-extrabold text-ink group-hover:text-terracotta transition">${cat.ad}</h3>
+                <p class="text-xs sm:text-sm text-muted mt-2 leading-relaxed">${cat.aciklama || ''}</p>
+              </div>
+              <div class="pt-4 mt-4 border-t border-line/60 flex items-center justify-between">
+                <span class="text-xs font-bold text-ink">Modelleri ve Renkleri Gör</span>
+                <span class="w-8 h-8 rounded-full bg-cream group-hover:bg-terracotta group-hover:text-white flex items-center justify-center font-bold text-sm transition">→</span>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
     }
 
-    function setCategory(cat) {
-      activeCategory = cat;
-      renderCategories();
-      renderProducts();
-    }
-
-    function changeCardColor(productId, color) {
-      selectedProductColor[productId] = color;
-      renderProducts();
-    }
-
-    function renderProducts() {
-      const filtered = activeCategory === 'Tümü' ? products : products.filter(p => p.kategori === activeCategory);
+    // KATEGORİ ALTINDAKİ ÜRÜNLERİ LİSTELEME
+    function renderCategoryProducts(categoryName) {
+      const filtered = products.filter(p => p.kategori === categoryName);
       const grid = document.getElementById('products-grid');
 
+      if (filtered.length === 0) {
+        grid.innerHTML = `
+          <div class="col-span-full bg-white border border-line rounded-3xl p-10 text-center space-y-3">
+            <div class="text-base font-bold text-ink">Bu kategoride henüz ürün bulunmuyor.</div>
+            <button type="button" onclick="showHomePage()" class="bg-terracotta text-white font-bold text-xs px-5 py-2.5 rounded-xl cursor-pointer">Kategorilere Dön</button>
+          </div>
+        `;
+        return;
+      }
+
       grid.innerHTML = filtered.map(p => {
-        const currentColor = selectedProductColor[p.id] || (p.renkler && p.renkler[0]) || 'Saf Beyaz';
         const priceInfo = getProductPriceDetails(p, 0);
         const hasDiscount = priceInfo.itemDiscount > 0;
+        const colorSlides = p.renkGorselleri || [];
 
         return `
-          <div class="bg-white border border-line rounded-3xl overflow-hidden flex flex-col justify-between soft-shadow hover:border-terracotta/50 transition">
+          <div onclick="openProductModal('${p.id}')" class="group bg-white border border-line hover:border-terracotta rounded-3xl overflow-hidden flex flex-col justify-between soft-shadow transition cursor-pointer">
             <div>
               <div class="aspect-[4/3] bg-cream relative overflow-hidden">
                 ${p.etiket ? `<span class="absolute top-3.5 left-3.5 z-10 bg-ink text-white text-[11px] font-bold px-3 py-1 rounded-full">${p.etiket}</span>` : ''}
                 ${hasDiscount ? `<span class="absolute top-3.5 right-3.5 z-10 bg-terracotta text-white text-[11px] font-bold px-2.5 py-1 rounded-full">-${formatPrice(priceInfo.itemDiscount)} İndirim</span>` : ''}
-                ${getProductVisual(p, currentColor)}
+                <div class="w-full h-full group-hover:scale-105 transition duration-300">
+                  ${getProductCoverVisual(p)}
+                </div>
+                ${colorSlides.length > 1 ? `
+                  <span class="absolute bottom-3 right-3 bg-white/95 backdrop-blur border border-line text-ink text-[11px] font-bold px-2.5 py-1 rounded-full shadow-sm">
+                    ${colorSlides.length} Renk Seçeneği →
+                  </span>
+                ` : ''}
               </div>
 
               <div class="p-6">
                 <div class="text-xs font-bold text-terracotta mb-1">${p.kategori}</div>
-                <h3 class="font-extrabold text-lg text-ink leading-snug mb-2">${p.ad}</h3>
-                <p class="text-xs sm:text-sm text-muted line-clamp-2 mb-4">${p.aciklama}</p>
+                <h3 class="font-extrabold text-lg text-ink group-hover:text-terracotta transition leading-snug mb-2">${p.ad}</h3>
+                <p class="text-xs sm:text-sm text-muted line-clamp-2 mb-3">${p.aciklama}</p>
 
-                ${p.tip !== 'yatak' && p.renkler && p.renkler.length ? `
-                  <div class="flex items-center gap-2 mb-4">
-                    <span class="text-xs text-muted font-medium">Renk:</span>
-                    ${p.renkler.map(r => `
-                      <button type="button" onclick="changeCardColor('${p.id}', '${r}')" class="text-[11px] font-semibold px-2.5 py-1 rounded-lg border transition cursor-pointer ${currentColor === r ? 'border-terracotta bg-terracotta/10 text-terracotta' : 'border-line text-muted hover:text-ink'}">
-                        ${r}
-                      </button>
+                ${colorSlides.length > 0 ? `
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    <span class="text-[11px] text-muted font-medium">Renkler:</span>
+                    ${colorSlides.map(s => `
+                      <span class="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-linen border border-line text-ink">${s.renk}</span>
                     `).join('')}
                   </div>
                 ` : ''}
@@ -1152,24 +1346,24 @@
                 <span class="text-lg sm:text-xl font-extrabold text-ink">${formatPrice(priceInfo.finalPrice)}</span>
                 <span class="text-[10px] text-muted block">${userLocation ? userLocation.il + ' teslimat dahil' : 'Bölge fiyatı'}</span>
               </div>
-              <button type="button" onclick="openProductModal('${p.id}')" class="bg-terracotta hover:bg-terracottaDark text-white font-bold text-xs sm:text-sm px-4 py-2.5 rounded-xl transition cursor-pointer">
-                İncele & Seç
-              </button>
+              <span class="bg-terracotta group-hover:bg-terracottaDark text-white font-bold text-xs sm:text-sm px-4 py-2.5 rounded-xl transition">
+                Renkleri Gör & Seç
+              </span>
             </div>
           </div>
         `;
       }).join('');
     }
 
-    // ÜRÜN ÖZELLEŞTİRME MODALI (Ranza seçerken yanına yatak ekleme dahil)
-    let modalState = { product: null, color: '', sizeIdx: 0, moduleIdx: 0, bundledMattressId: '', bundledMattressQty: 1 };
+    // ÜRÜN ÖZELLEŞTİRME & KAYDIRMALI RENK GALERİSİ MODALI
+    let modalState = { product: null, slideIdx: 0, sizeIdx: 0, moduleIdx: 0, bundledMattressId: '', bundledMattressQty: 2 };
 
     function openProductModal(productId) {
       const p = products.find(item => item.id === productId);
       if (!p) return;
       modalState = {
         product: p,
-        color: selectedProductColor[p.id] || (p.renkler && p.renkler[0]) || 'Saf Beyaz',
+        slideIdx: 0,
         sizeIdx: 0,
         moduleIdx: 0,
         bundledMattressId: '',
@@ -1188,15 +1382,58 @@
       renderModalContent();
     }
 
+    // Kaydırmalı Renk Galerisi Kontrolü
+    function goToColorSlide(idx) {
+      const p = modalState.product;
+      const slides = (p && p.renkGorselleri) || [];
+      if (slides.length === 0) return;
+      const safeIdx = (idx + slides.length) % slides.length;
+      modalState.slideIdx = safeIdx;
+      renderModalContent();
+
+      const track = document.getElementById('color-carousel-track');
+      if (track) {
+        track.scrollTo({ left: track.clientWidth * safeIdx, behavior: 'smooth' });
+      }
+    }
+
+    function onCarouselScroll() {
+      const track = document.getElementById('color-carousel-track');
+      if (!track || !track.clientWidth) return;
+      const newIdx = Math.round(track.scrollLeft / track.clientWidth);
+      if (newIdx !== modalState.slideIdx) {
+        modalState.slideIdx = newIdx;
+        const p = modalState.product;
+        const slides = (p && p.renkGorselleri) || [];
+        const activeSlide = slides[newIdx];
+        const labelEl = document.getElementById('active-slide-color-name');
+        if (labelEl && activeSlide) labelEl.textContent = activeSlide.renk;
+
+        document.querySelectorAll('.color-pill-btn').forEach((btn, i) => {
+          if (i === newIdx) {
+            btn.classList.add('border-terracotta', 'bg-terracotta', 'text-white');
+            btn.classList.remove('border-line', 'bg-cream/40', 'text-ink');
+          } else {
+            btn.classList.remove('border-terracotta', 'bg-terracotta', 'text-white');
+            btn.classList.add('border-line', 'bg-cream/40', 'text-ink');
+          }
+        });
+      }
+    }
+
     function renderModalContent() {
       const p = modalState.product;
+      const slides = (p.renkGorselleri && p.renkGorselleri.length)
+        ? p.renkGorselleri
+        : [{ renk: 'Saf Beyaz', gorsel: p.gorsel || '' }];
+
+      const activeSlide = slides[modalState.slideIdx] || slides[0];
       const sizeObj = (p.olculer && p.olculer[modalState.sizeIdx]) || { ad: 'Standart Ölçü', fark: 0 };
       const modObj = (p.moduller && p.moduller[modalState.moduleIdx]) || { ad: 'Standart Modül', fark: 0 };
       const regionInfo = getRegionPricingInfo();
       const extraDiff = Number(sizeObj.fark || 0) + Number(modObj.fark || 0);
       const priceInfo = getProductPriceDetails(p, extraDiff);
 
-      // Ranza ise yanına eklenebilecek yatak listesini hazırla
       const mattresses = products.filter(item => item.tip === 'yatak');
       let bundledMattressTotal = 0;
       if (p.tip !== 'yatak' && modalState.bundledMattressId) {
@@ -1211,9 +1448,47 @@
 
       document.getElementById('modal-content').innerHTML = `
         <div class="space-y-5">
-          <div class="aspect-[16/9] bg-cream rounded-2xl overflow-hidden">
-            ${getProductVisual(p, modalState.color)}
+          <!-- KAYDIRMALI RENK FOTOĞRAF GALERİSİ (CAROUSEL) -->
+          <div class="relative rounded-2xl overflow-hidden bg-cream border border-line">
+            <div id="color-carousel-track" onscroll="onCarouselScroll()" class="flex overflow-x-auto snap-x snap-mandatory scroll-smooth no-scrollbar aspect-[16/10]">
+              ${slides.map((s) => `
+                <div class="w-full h-full shrink-0 snap-center relative flex items-center justify-center">
+                  ${renderVisualFromUrlOrSvg(s.gorsel, p.tip === 'yatak', s.renk, `${p.ad} - ${s.renk}`)}
+                  <span class="absolute bottom-3 left-3 bg-ink/85 text-white text-xs font-bold px-3 py-1 rounded-full">
+                    Renk: ${s.renk}
+                  </span>
+                </div>
+              `).join('')}
+            </div>
+
+            ${slides.length > 1 ? `
+              <button type="button" onclick="goToColorSlide(${modalState.slideIdx - 1})" class="absolute left-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-white/95 hover:bg-white border border-line shadow-md flex items-center justify-center font-extrabold text-ink cursor-pointer">
+                ‹
+              </button>
+              <button type="button" onclick="goToColorSlide(${modalState.slideIdx + 1})" class="absolute right-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-white/95 hover:bg-white border border-line shadow-md flex items-center justify-center font-extrabold text-ink cursor-pointer">
+                ›
+              </button>
+              <div class="absolute bottom-3 right-3 bg-white/90 px-2.5 py-1 rounded-full text-[11px] font-bold text-ink border border-line">
+                ${modalState.slideIdx + 1} / ${slides.length}
+              </div>
+            ` : ''}
           </div>
+
+          ${slides.length > 1 ? `
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <label class="text-xs font-bold text-ink">1. Renk Seçimi (Fotoğrafları sağa-sola kaydırabilir veya renge dokunabilirsiniz)</label>
+                <span id="active-slide-color-name" class="text-xs font-extrabold text-terracotta">${activeSlide.renk}</span>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                ${slides.map((s, idx) => `
+                  <button type="button" onclick="goToColorSlide(${idx})" class="color-pill-btn px-3.5 py-2 rounded-xl text-xs font-bold border transition cursor-pointer ${modalState.slideIdx === idx ? 'border-terracotta bg-terracotta text-white' : 'border-line bg-cream/40 text-ink'}">
+                    ${s.renk}
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+          ` : ''}
 
           <div>
             <div class="flex items-center justify-between">
@@ -1224,22 +1499,9 @@
             <p class="text-sm text-muted mt-2 leading-relaxed">${p.aciklama}</p>
           </div>
 
-          ${p.tip !== 'yatak' && p.renkler && p.renkler.length ? `
-            <div>
-              <label class="block text-xs font-bold text-ink mb-2">1. Renk Seçimi</label>
-              <div class="flex flex-wrap gap-2">
-                ${p.renkler.map(r => `
-                  <button type="button" onclick="updateModalOption('color', '${r}')" class="px-3.5 py-2 rounded-xl text-xs font-bold border transition cursor-pointer ${modalState.color === r ? 'border-terracotta bg-terracotta text-white' : 'border-line bg-cream/40 text-ink'}">
-                    ${r}
-                  </button>
-                `).join('')}
-              </div>
-            </div>
-          ` : ''}
-
           ${p.olculer && p.olculer.length ? `
             <div>
-              <label class="block text-xs font-bold text-ink mb-2">${p.tip === 'yatak' ? '1. Yatak Ölçüsü' : '2. İç Yatak Ölçüsü'}</label>
+              <label class="block text-xs font-bold text-ink mb-2">${slides.length > 1 ? '2.' : '1.'} ${p.tip === 'yatak' ? 'Yatak Ölçüsü' : 'İç Yatak Ölçüsü'}</label>
               <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
                 ${p.olculer.map((o, idx) => `
                   <button type="button" onclick="updateModalOption('sizeIdx', ${idx})" class="p-3 rounded-xl text-xs font-bold border text-left transition cursor-pointer ${modalState.sizeIdx === idx ? 'border-terracotta bg-terracotta/10 text-terracotta' : 'border-line text-ink'}">
@@ -1253,7 +1515,7 @@
 
           ${p.tip !== 'yatak' && p.moduller && p.moduller.length ? `
             <div>
-              <label class="block text-xs font-bold text-ink mb-2">3. Alt Modül Seçimi</label>
+              <label class="block text-xs font-bold text-ink mb-2">${slides.length > 1 ? '3.' : '2.'} Alt Modül Seçimi</label>
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                 ${p.moduller.map((m, idx) => `
                   <button type="button" onclick="updateModalOption('moduleIdx', ${idx})" class="p-3 rounded-xl text-xs font-bold border text-left transition cursor-pointer ${modalState.moduleIdx === idx ? 'border-terracotta bg-terracotta/10 text-terracotta' : 'border-line text-ink'}">
@@ -1268,7 +1530,7 @@
           ${p.tip !== 'yatak' && mattresses.length > 0 ? `
             <div class="bg-cream/70 border border-terracotta/30 rounded-2xl p-4 space-y-3">
               <div class="flex items-center justify-between">
-                <label class="text-xs font-extrabold text-ink">4. Ranzaya Uyumlu Yatak Ekle (Opsiyonel)</label>
+                <label class="text-xs font-extrabold text-ink">Ranzaya Uyumlu Yatak Ekle (Opsiyonel)</label>
                 <span class="text-[11px] font-bold text-terracotta">Sepette Ek İndirim Kazandırır</span>
               </div>
               <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
@@ -1294,22 +1556,29 @@
               ${priceInfo.itemDiscount > 0 ? `<span class="text-xs text-muted line-through mr-2">${formatPrice(priceInfo.normalPrice)}</span>` : ''}
               <span class="text-2xl font-extrabold text-ink">${formatPrice(grandTotal)}</span>
             </div>
-            <button type="button" onclick="addToCartFromModal('${p.id}', ${Number(p.fiyat) + extraDiff}, '${sizeObj.ad}', '${modObj.ad}')" class="bg-terracotta hover:bg-terracottaDark text-white font-bold px-6 py-3.5 rounded-xl transition cursor-pointer">
+            <button type="button" onclick="addToCartFromModal('${p.id}', ${Number(p.fiyat) + extraDiff}, '${sizeObj.ad}', '${modObj.ad}', '${activeSlide.renk}')" class="bg-terracotta hover:bg-terracottaDark text-white font-bold px-6 py-3.5 rounded-xl transition cursor-pointer">
               Sepete Ekle
             </button>
           </div>
         </div>
       `;
+
+      setTimeout(() => {
+        const track = document.getElementById('color-carousel-track');
+        if (track && modalState.slideIdx > 0) {
+          track.scrollLeft = track.clientWidth * modalState.slideIdx;
+        }
+      }, 0);
     }
 
-    function addToCartFromModal(prodId, baseConfiguredPrice, sizeName, modName) {
+    function addToCartFromModal(prodId, baseConfiguredPrice, sizeName, modName, selectedColorName) {
       const p = modalState.product;
       cart.push({
         uid: Date.now(),
         prodId: prodId,
         tip: p.tip || 'ranza',
         ad: p.ad,
-        renk: p.tip === 'yatak' ? 'Ortopedik' : modalState.color,
+        renk: selectedColorName || 'Saf Beyaz',
         olcu: sizeName,
         modul: modName,
         bazFiyat: baseConfiguredPrice,
@@ -1317,7 +1586,6 @@
         adet: 1
       });
 
-      // Ranza ile birlikte yatak seçildiyse sepete onu da ekle
       if (p.tip !== 'yatak' && modalState.bundledMattressId) {
         const mProd = products.find(m => m.id === modalState.bundledMattressId);
         if (mProd) {
@@ -1354,7 +1622,7 @@
       const discountBox = document.getElementById('cart-discount-box');
 
       if (cart.length === 0) {
-        itemsContainer.innerHTML = `<div class="text-center py-10 text-sm text-muted">Sepetiniz şu an boş. Ranza ve yatak modelleri arasından seçim yapabilirsiniz.</div>`;
+        itemsContainer.innerHTML = `<div class="text-center py-10 text-sm text-muted">Sepetiniz şu an boş. Kategorilerden ranza ve yatak seçebilirsiniz.</div>`;
         discountBox.innerHTML = `<div class="text-muted text-center">10.000 TL üzeri sepetlerde otomatik sepet indirimi uygulanır.</div>`;
         document.getElementById('cart-total').textContent = '0 TL';
         return;
@@ -1445,7 +1713,7 @@
         const unitPrice = Math.max(0, Number(item.bazFiyat || 0) + regDiff - Number(item.urunIndirimi || 0));
         subtotal += unitPrice * item.adet;
         lines.push(`${i + 1}. *${item.ad}* (${item.adet} Adet)`);
-        lines.push(`   - Özellik: ${item.renk} | Ölçü: ${item.olcu}${item.tip !== 'yatak' ? ' | ' + item.modul : ''}`);
+        lines.push(`   - Renk/Özellik: ${item.renk} | Ölçü: ${item.olcu}${item.tip !== 'yatak' ? ' | ' + item.modul : ''}`);
         lines.push(`   - Tutar: ${formatPrice(unitPrice * item.adet)}`);
       });
 
@@ -1471,7 +1739,268 @@
       window.open(`https://wa.me/${settings.whatsappNumara}?text=${encodeURIComponent(msg)}`, '_blank');
     }
 
-    // YÖNETİM PANELİ: EL İLE İL SEÇİM MATRİSİ VE KAYIT
+    // YÖNETİM PANELİ: KATEGORİ YÖNETİMİ
+    function handleCategoryImageUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        document.getElementById('cat-img-url').value = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function resetCategoryForm() {
+      document.getElementById('admin-category-form').reset();
+      document.getElementById('cat-id').value = '';
+    }
+
+    function saveCategoryFromAdmin(e) {
+      e.preventDefault();
+      const id = document.getElementById('cat-id').value || 'kat-' + Date.now();
+      const oldCat = categories.find(c => c.id === id);
+      const newName = document.getElementById('cat-name').value.trim();
+
+      const catData = {
+        id: id,
+        ad: newName,
+        etiket: document.getElementById('cat-tag').value.trim(),
+        gorsel: document.getElementById('cat-img-url').value.trim(),
+        aciklama: document.getElementById('cat-desc').value.trim()
+      };
+
+      const idx = categories.findIndex(c => c.id === id);
+      if (idx > -1) {
+        if (oldCat && oldCat.ad !== newName) {
+          products.forEach(p => { if (p.kategori === oldCat.ad) p.kategori = newName; });
+          localStorage.setItem('rf_products', JSON.stringify(products));
+        }
+        categories[idx] = catData;
+      } else {
+        categories.push(catData);
+      }
+
+      localStorage.setItem('rf_categories', JSON.stringify(categories));
+      resetCategoryForm();
+      renderAdminCategoryList();
+      populateProductCategoryDropdown();
+      renderHomeCategories();
+      alert('Kategori kaydedildi!');
+    }
+
+    function editAdminCategory(id) {
+      const c = categories.find(item => item.id === id);
+      if (!c) return;
+      document.getElementById('cat-id').value = c.id;
+      document.getElementById('cat-name').value = c.ad;
+      document.getElementById('cat-tag').value = c.etiket || '';
+      document.getElementById('cat-img-url').value = c.gorsel || '';
+      document.getElementById('cat-desc').value = c.aciklama || '';
+    }
+
+    function deleteAdminCategory(id) {
+      if (!confirm('Bu kategoriyi silmek istediğinize emin misiniz?')) return;
+      categories = categories.filter(c => c.id !== id);
+      localStorage.setItem('rf_categories', JSON.stringify(categories));
+      renderAdminCategoryList();
+      populateProductCategoryDropdown();
+      renderHomeCategories();
+    }
+
+    function renderAdminCategoryList() {
+      const list = document.getElementById('admin-category-list');
+      list.innerHTML = categories.map(c => `
+        <div class="py-3 flex items-center justify-between gap-4">
+          <div class="flex items-center gap-3">
+            <div class="w-12 h-12 rounded-xl bg-cream overflow-hidden shrink-0 border border-line">
+              ${renderVisualFromUrlOrSvg(c.gorsel, c.ad.toLowerCase().includes('yatak'), 'Saf Beyaz', c.ad)}
+            </div>
+            <div>
+              <div class="font-bold text-sm text-ink">${c.ad} ${c.etiket ? `<span class="text-[10px] bg-cream px-2 py-0.5 rounded text-terracotta ml-1">${c.etiket}</span>` : ''}</div>
+              <div class="text-xs text-muted line-clamp-1">${c.aciklama || ''}</div>
+            </div>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <button type="button" onclick="editAdminCategory('${c.id}')" class="text-xs font-bold bg-cream px-3 py-1.5 rounded-lg cursor-pointer">Düzenle</button>
+            <button type="button" onclick="deleteAdminCategory('${c.id}')" class="text-xs font-bold text-red-600 bg-red-50 px-3 py-1.5 rounded-lg cursor-pointer">Sil</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function populateProductCategoryDropdown() {
+      const sel = document.getElementById('prod-cat');
+      if (!sel) return;
+      sel.innerHTML = categories.map(c => `<option value="${c.ad}">${c.ad}</option>`).join('');
+    }
+
+    // YÖNETİM PANELİ: RENK BAZLI FOTOĞRAF SATIRLARI
+    function addColorPhotoRow(renk = '', gorsel = '') {
+      const container = document.getElementById('color-photo-rows');
+      const rowId = 'cprow-' + Date.now() + '-' + Math.floor(Math.random() * 1000);
+      const row = document.createElement('div');
+      row.id = rowId;
+      row.className = 'grid grid-cols-1 sm:grid-cols-12 gap-2 items-center bg-linen/70 p-2.5 rounded-xl border border-line';
+      row.innerHTML = `
+        <div class="sm:col-span-4">
+          <input type="text" class="cp-color-name w-full border border-line rounded-lg px-2.5 py-1.5 text-xs font-semibold bg-white" placeholder="Renk Adı (Örn: Saf Beyaz)" value="${renk}">
+        </div>
+        <div class="sm:col-span-6 flex gap-1.5">
+          <input type="text" class="cp-color-img w-full border border-line rounded-lg px-2.5 py-1.5 text-xs bg-white" placeholder="Foto dosya adı veya seç" value="${gorsel}">
+          <label class="shrink-0 cursor-pointer bg-white border border-line hover:bg-cream px-2.5 py-1.5 rounded-lg text-[11px] font-bold flex items-center">
+            Foto Seç
+            <input type="file" accept="image/*" onchange="handleRowImageUpload(event, '${rowId}')" class="hidden">
+          </label>
+        </div>
+        <div class="sm:col-span-2 text-right">
+          <button type="button" onclick="document.getElementById('${rowId}').remove()" class="text-xs font-bold text-red-600 hover:underline px-2 py-1 cursor-pointer">Kaldır</button>
+        </div>
+      `;
+      container.appendChild(row);
+    }
+
+    function handleRowImageUpload(event, rowId) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const row = document.getElementById(rowId);
+        if (row) row.querySelector('.cp-color-img').value = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function resetProductForm() {
+      document.getElementById('admin-product-form').reset();
+      document.getElementById('prod-id').value = '';
+      const container = document.getElementById('color-photo-rows');
+      container.innerHTML = '';
+      addColorPhotoRow('Saf Beyaz', '');
+      addColorPhotoRow('Antrasit Gri', '');
+    }
+
+    function saveProductFromAdmin(e) {
+      e.preventDefault();
+      const id = document.getElementById('prod-id').value || 'rf-' + Date.now();
+      const prodType = document.getElementById('prod-type').value;
+      const specsRaw = document.getElementById('prod-specs').value.trim();
+
+      const colorRows = document.querySelectorAll('#color-photo-rows > div');
+      const renkGorselleri = [];
+      colorRows.forEach(row => {
+        const renkAdi = row.querySelector('.cp-color-name').value.trim();
+        const imgVal = row.querySelector('.cp-color-img').value.trim();
+        if (renkAdi) {
+          renkGorselleri.push({ renk: renkAdi, gorsel: imgVal });
+        }
+      });
+
+      if (renkGorselleri.length === 0) {
+        renkGorselleri.push({ renk: prodType === 'yatak' ? 'Standart Beyaz' : 'Saf Beyaz', gorsel: '' });
+      }
+
+      const newProd = {
+        id: id,
+        tip: prodType,
+        ad: document.getElementById('prod-name').value.trim(),
+        kategori: document.getElementById('prod-cat').value,
+        fiyat: Number(document.getElementById('prod-price').value),
+        indirimTutari: Number(document.getElementById('prod-discount').value) || 0,
+        etiket: document.getElementById('prod-tag').value.trim(),
+        gorsel: renkGorselleri[0].gorsel || '',
+        renkGorselleri: renkGorselleri,
+        renkler: renkGorselleri.map(r => r.renk),
+        aciklama: document.getElementById('prod-desc').value.trim(),
+        ozellikler: specsRaw ? specsRaw.split('\n').map(s => s.trim()).filter(Boolean) : [],
+        olculer: prodType === 'yatak'
+          ? [
+              { ad: "90x190 cm Tek Kişilik", fark: 0 },
+              { ad: "90x200 cm Tek Kişilik", fark: 300 },
+              { ad: "100x200 cm Tek Kişilik", fark: 600 }
+            ]
+          : [
+              { ad: "90x190 cm İç Yatak", fark: 0 },
+              { ad: "90x200 cm İç Yatak", fark: 750 },
+              { ad: "100x200 cm İç Yatak", fark: 1500 }
+            ],
+        moduller: prodType === 'yatak'
+          ? [{ ad: "1 Adet Yatak", fark: 0 }]
+          : [
+              { ad: "Tekerlekli Yavru Yatak Dahil", fark: 0 },
+              { ad: "Çift Çekmeceli Alt Modül", fark: -500 }
+            ]
+      };
+
+      const existingIdx = products.findIndex(p => p.id === id);
+      if (existingIdx > -1) {
+        products[existingIdx] = { ...products[existingIdx], ...newProd };
+      } else {
+        products.push(newProd);
+      }
+
+      localStorage.setItem('rf_products', JSON.stringify(products));
+      resetProductForm();
+      renderAdminProductList();
+      renderHomeCategories();
+      if (currentCategoryName) renderCategoryProducts(currentCategoryName);
+      applySettings();
+      alert('Ürün ve renk fotoğrafları kaydedildi!');
+    }
+
+    function editAdminProduct(id) {
+      const p = products.find(item => item.id === id);
+      if (!p) return;
+      document.getElementById('prod-id').value = p.id;
+      document.getElementById('prod-type').value = p.tip || 'ranza';
+      document.getElementById('prod-name').value = p.ad;
+      populateProductCategoryDropdown();
+      document.getElementById('prod-cat').value = p.kategori;
+      document.getElementById('prod-price').value = p.fiyat;
+      document.getElementById('prod-discount').value = p.indirimTutari || 0;
+      document.getElementById('prod-tag').value = p.etiket || '';
+      document.getElementById('prod-desc').value = p.aciklama;
+      document.getElementById('prod-specs').value = (p.ozellikler || []).join('\n');
+
+      const container = document.getElementById('color-photo-rows');
+      container.innerHTML = '';
+      const slides = p.renkGorselleri && p.renkGorselleri.length
+        ? p.renkGorselleri
+        : [{ renk: 'Saf Beyaz', gorsel: p.gorsel || '' }];
+      slides.forEach(s => addColorPhotoRow(s.renk, s.gorsel));
+    }
+
+    function deleteAdminProduct(id) {
+      if (!confirm('Bu ürünü silmek istediğinize emin misiniz?')) return;
+      products = products.filter(p => p.id !== id);
+      localStorage.setItem('rf_products', JSON.stringify(products));
+      renderAdminProductList();
+      renderHomeCategories();
+      if (currentCategoryName) renderCategoryProducts(currentCategoryName);
+      applySettings();
+    }
+
+    function renderAdminProductList() {
+      const list = document.getElementById('admin-product-list');
+      list.innerHTML = products.map(p => `
+        <div class="py-3 flex items-center justify-between gap-4">
+          <div>
+            <div class="font-bold text-sm text-ink">
+              <span class="text-[10px] uppercase px-2 py-0.5 rounded bg-cream text-terracotta mr-1.5">${p.tip === 'yatak' ? 'Yatak' : 'Ranza'}</span>
+              ${p.ad}
+            </div>
+            <div class="text-xs text-muted mt-0.5">
+              Kategori: <strong>${p.kategori}</strong> • Fiyat: ${formatPrice(p.fiyat)} • ${(p.renkGorselleri || []).length} Renk
+            </div>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <button type="button" onclick="editAdminProduct('${p.id}')" class="text-xs font-bold bg-cream px-3 py-1.5 rounded-lg cursor-pointer">Düzenle</button>
+            <button type="button" onclick="deleteAdminProduct('${p.id}')" class="text-xs font-bold text-red-600 bg-red-50 px-3 py-1.5 rounded-lg cursor-pointer">Sil</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // YÖNETİM PANELİ: BÖLGE VE MAĞAZA AYARLARI
     function renderCityZoneMatrix() {
       const tbody = document.getElementById('city-zone-matrix');
       if (!tbody) return;
@@ -1521,8 +2050,11 @@
       document.getElementById('cfg-uzak-diff').value = r.uzakBolgeFark;
       document.getElementById('cfg-uzak-yatak-diff').value = r.uzakBolgeYatakFark || 0;
 
-      renderCityZoneMatrix();
+      renderAdminCategoryList();
+      populateProductCategoryDropdown();
+      resetProductForm();
       renderAdminProductList();
+      renderCityZoneMatrix();
       document.getElementById('admin-modal').classList.remove('hidden');
     }
 
@@ -1571,124 +2103,10 @@
       localStorage.setItem('rf_settings', JSON.stringify(settings));
       applySettings();
       applyLocationToUI();
-      renderProducts();
+      if (currentCategoryName) renderCategoryProducts(currentCategoryName);
+      else renderHomeCategories();
       updateCartUI();
-      alert('Tüm bölge, yatak ve indirim ayarlarınız kaydedildi!');
-    }
-
-    function handleImageUpload(event) {
-      const file = event.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = function(e) {
-        document.getElementById('prod-img-url').value = e.target.result;
-      };
-      reader.readAsDataURL(file);
-    }
-
-    function resetProductForm() {
-      document.getElementById('admin-product-form').reset();
-      document.getElementById('prod-id').value = '';
-    }
-
-    function saveProductFromAdmin(e) {
-      e.preventDefault();
-      const id = document.getElementById('prod-id').value || 'rf-' + Date.now();
-      const prodType = document.getElementById('prod-type').value;
-      const specsRaw = document.getElementById('prod-specs').value.trim();
-
-      const newProd = {
-        id: id,
-        tip: prodType,
-        ad: document.getElementById('prod-name').value.trim(),
-        kategori: document.getElementById('prod-cat').value.trim(),
-        fiyat: Number(document.getElementById('prod-price').value),
-        indirimTutari: Number(document.getElementById('prod-discount').value) || 0,
-        etiket: document.getElementById('prod-tag').value.trim(),
-        gorsel: document.getElementById('prod-img-url').value.trim(),
-        aciklama: document.getElementById('prod-desc').value.trim(),
-        ozellikler: specsRaw ? specsRaw.split('\n').map(s => s.trim()).filter(Boolean) : [],
-        renkler: prodType === 'yatak' ? ["Standart Beyaz"] : ["Saf Beyaz", "Antrasit Gri", "Doğal Meşe"],
-        olculer: prodType === 'yatak'
-          ? [
-              { ad: "90x190 cm Tek Kişilik", fark: 0 },
-              { ad: "90x200 cm Tek Kişilik", fark: 300 },
-              { ad: "100x200 cm Tek Kişilik", fark: 600 }
-            ]
-          : [
-              { ad: "90x190 cm İç Yatak", fark: 0 },
-              { ad: "90x200 cm İç Yatak", fark: 750 },
-              { ad: "100x200 cm İç Yatak", fark: 1500 }
-            ],
-        moduller: prodType === 'yatak'
-          ? [{ ad: "1 Adet Yatak", fark: 0 }]
-          : [
-              { ad: "Tekerlekli Yavru Yatak Dahil", fark: 0 },
-              { ad: "Çift Çekmeceli Alt Modül", fark: -500 }
-            ]
-      };
-
-      const existingIdx = products.findIndex(p => p.id === id);
-      if (existingIdx > -1) {
-        products[existingIdx] = { ...products[existingIdx], ...newProd };
-      } else {
-        products.push(newProd);
-      }
-
-      localStorage.setItem('rf_products', JSON.stringify(products));
-      resetProductForm();
-      renderAdminProductList();
-      renderCategories();
-      renderProducts();
-      applySettings();
-      alert('Ürün kataloğa kaydedildi!');
-    }
-
-    function editAdminProduct(id) {
-      const p = products.find(item => item.id === id);
-      if (!p) return;
-      document.getElementById('prod-id').value = p.id;
-      document.getElementById('prod-type').value = p.tip || 'ranza';
-      document.getElementById('prod-name').value = p.ad;
-      document.getElementById('prod-cat').value = p.kategori;
-      document.getElementById('prod-price').value = p.fiyat;
-      document.getElementById('prod-discount').value = p.indirimTutari || 0;
-      document.getElementById('prod-tag').value = p.etiket || '';
-      document.getElementById('prod-img-url').value = p.gorsel || '';
-      document.getElementById('prod-desc').value = p.aciklama;
-      document.getElementById('prod-specs').value = (p.ozellikler || []).join('\n');
-    }
-
-    function deleteAdminProduct(id) {
-      if (!confirm('Bu ürünü silmek istediğinize emin misiniz?')) return;
-      products = products.filter(p => p.id !== id);
-      localStorage.setItem('rf_products', JSON.stringify(products));
-      renderAdminProductList();
-      renderCategories();
-      renderProducts();
-      applySettings();
-    }
-
-    function renderAdminProductList() {
-      const list = document.getElementById('admin-product-list');
-      list.innerHTML = products.map(p => `
-        <div class="py-3 flex items-center justify-between gap-4">
-          <div>
-            <div class="font-bold text-sm text-ink">
-              <span class="text-[10px] uppercase px-2 py-0.5 rounded bg-cream text-terracotta mr-1.5">${p.tip === 'yatak' ? 'Yatak' : 'Ranza'}</span>
-              ${p.ad}
-            </div>
-            <div class="text-xs text-muted mt-0.5">
-              ${p.kategori} • Normal Fiyat: ${formatPrice(p.fiyat)}
-              ${p.indirimTutari > 0 ? `• İndirim: -${formatPrice(p.indirimTutari)} (Net: ${formatPrice(p.fiyat - p.indirimTutari)})` : ''}
-            </div>
-          </div>
-          <div class="flex items-center gap-2">
-            <button type="button" onclick="editAdminProduct('${p.id}')" class="text-xs font-bold bg-cream px-3 py-1.5 rounded-lg cursor-pointer">Düzenle</button>
-            <button type="button" onclick="deleteAdminProduct('${p.id}')" class="text-xs font-bold text-red-600 bg-red-50 px-3 py-1.5 rounded-lg cursor-pointer">Sil</button>
-          </div>
-        </div>
-      `).join('');
+      alert('Tüm bölge & indirim ayarlarınız kaydedildi!');
     }
 
     function exportForGitHub() {
@@ -1697,11 +2115,14 @@
       cloneDoc.querySelector('#product-modal').classList.add('hidden');
       cloneDoc.querySelector('#cart-drawer').classList.add('hidden');
       cloneDoc.querySelector('#location-gate-modal').classList.remove('hidden');
+      cloneDoc.querySelector('#home-view').classList.remove('hidden');
+      cloneDoc.querySelector('#category-page-view').classList.add('hidden');
 
       const configScript = cloneDoc.querySelector('#magaza-ayarlari-script');
       configScript.textContent = `
     const SURUM_KODU = "${SURUM_KODU}";
     const VARSAYILAN_AYARLAR = ${JSON.stringify(settings, null, 2)};
+    const VARSAYILAN_KATEGORILER = ${JSON.stringify(categories, null, 2)};
     const VARSAYILAN_URUNLER = ${JSON.stringify(products, null, 2)};
       `;
 
@@ -1716,8 +2137,7 @@
     document.addEventListener('DOMContentLoaded', function() {
       applySettings();
       initLocationGate();
-      renderCategories();
-      renderProducts();
+      renderHomeCategories();
       updateCartUI();
     });
   </script>
