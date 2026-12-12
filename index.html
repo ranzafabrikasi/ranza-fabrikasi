@@ -55,6 +55,50 @@
   #product-modal > div { width: calc(100vw - 24px) !important; max-width: 540px !important; padding: 16px !important; }
   #color-carousel-track { scroll-snap-type: none !important; }
 </style>
+<style id="compact-grid-style">
+  /* Kategori ve urun izgara sutunlarini sikilastir (Masaustu 4, Tablet 3, Mobil 2 sutun) */
+  #category-grid, #catalog-grid, #product-grid, main section .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 12px !important;
+  }
+  @media (min-width: 768px) {
+    #category-grid, #catalog-grid, #product-grid, main section .grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+      gap: 16px !important;
+    }
+  }
+  @media (min-width: 1024px) {
+    #category-grid, #catalog-grid, #product-grid, main section .grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+      gap: 18px !important;
+    }
+  }
+
+  /* Kart gorsellerinin asiri buyuk dikey yuksekligini normal boyuta indir */
+  #category-grid img, #catalog-grid img, #product-grid img, main section .grid > div img {
+    height: 230px !important;
+    max-height: 230px !important;
+    width: 100% !important;
+    object-fit: cover !important;
+  }
+  #category-grid > div > div:first-child,
+  #catalog-grid > div > div:first-child,
+  #product-grid > div > div:first-child,
+  main section .grid > div > div:first-child {
+    height: 230px !important;
+    max-height: 230px !important;
+    aspect-ratio: auto !important;
+  }
+
+  /* Kart ic bosluklarini ve baslik boyutlarini kompakt yap */
+  main section .grid > div .p-5, main section .grid > div .p-6 {
+    padding: 12px !important;
+  }
+  main section .grid > div h3 {
+    font-size: 1rem !important;
+    line-height: 1.3 !important;
+  }
+</style>
 </head>
 <body class="min-h-screen flex flex-col">
 
@@ -200,11 +244,11 @@
       },
       {
         "ad": "90x200 cm İç Yatak",
-        "fark": 750
+        "fark": 0
       },
       {
         "ad": "100x200 cm İç Yatak",
-        "fark": 1500
+        "fark": 0
       }
     ],
     "indirimTipi": "standart",
@@ -245,11 +289,11 @@
       },
       {
         "ad": "90x200 cm İç Yatak",
-        "fark": 750
+        "fark": 0
       },
       {
         "ad": "100x200 cm İç Yatak",
-        "fark": 1500
+        "fark": 0
       }
     ]
   }
@@ -3348,40 +3392,80 @@
     };
   })();
 </script>
+
 <script id="clean-product-cards-script">
   (function() {
-    function cleanProductCards() {
-      // Sadece urun kartlarini hedefle (modal icini etkilemez)
-      const cards = document.querySelectorAll('#catalog-grid > div, #product-grid > div, .grid > div');
-      cards.forEach(card => {
+    function cleanCards() {
+      document.querySelectorAll('main section .grid > div').forEach(card => {
         if (card.closest('#product-modal') || card.closest('#admin-panel')) return;
-        const title = card.querySelector('h3');
-        if (!title) return;
 
-        // 1. Karttaki aciklama paragrafini gizle/kaldir
+        // Aciklama paragrafini gizle
         card.querySelectorAll('p').forEach(p => {
-          const txt = p.textContent.trim();
-          if (txt.length > 25 && !txt.includes('teslimat dahil')) {
+          const t = p.textContent.trim();
+          if (t.length > 20 && !t.includes('teslimat') && !t.includes('Model')) {
             p.style.display = 'none';
           }
         });
 
-        // 2. "Renkler: Saf Beyaz, Gorsel 4..." bolumunu tamamen kaldir
+        // "Renkler: ..." alanini gizle
         card.querySelectorAll('div').forEach(div => {
-          const firstText = div.childNodes[0] && div.childNodes[0].textContent ? div.childNodes[0].textContent.trim() : '';
-          if (firstText.startsWith('Renkler:') || (div.textContent.trim().startsWith('Renkler:') && div.querySelectorAll('span').length > 0)) {
+          if (div.textContent.trim().startsWith('Renkler:')) {
             div.style.display = 'none';
           }
         });
       });
     }
+    window.addEventListener('DOMContentLoaded', cleanCards);
+    setInterval(cleanCards, 400);
+  })();
+</script>
+<script id="modal-clean-script">
+  (function() {
+    function cleanProductModal() {
+      const modal = document.getElementById('product-modal');
+      if (!modal) return;
 
-    window.addEventListener('DOMContentLoaded', cleanProductCards);
-    const observer = new MutationObserver(cleanProductCards);
-    window.addEventListener('DOMContentLoaded', () => {
-      observer.observe(document.body, { childList: true, subtree: true });
-    });
-    setInterval(cleanProductCards, 500);
+      // Fotografin sol altindaki "Renk: Gorsel 28" etiketini gizle
+      const activeLabel = document.getElementById('active-slide-color-name');
+      if (activeLabel && activeLabel.parentElement) {
+        activeLabel.parentElement.style.display = 'none';
+      }
+
+      // "1. Renk Secimi..." basligini ve altindaki renk butonlari kutusunu gizle
+      modal.querySelectorAll('div, p, label, h4').forEach(el => {
+        const txt = el.textContent.trim();
+        if (txt.startsWith('1. Renk Seçimi')) {
+          el.style.display = 'none';
+          if (el.nextElementSibling && el.nextElementSibling.querySelector('.color-pill-btn')) {
+            el.nextElementSibling.style.display = 'none';
+          }
+        }
+      });
+      modal.querySelectorAll('.color-pill-btn').forEach(btn => {
+        if (btn.parentElement) btn.parentElement.style.display = 'none';
+      });
+
+      // "2. Ic Yatak Olcusu" basligini "İç Yatak Ölçüsü" yap ve varsa +TL farklarini "Fiyat Farkı Yok" yap
+      modal.querySelectorAll('div, p, span').forEach(el => {
+        const t = el.textContent.trim();
+        if (t === '2. İç Yatak Ölçüsü') el.textContent = 'İç Yatak Ölçüsü';
+        if (t.startsWith('+') && t.endsWith('TL') && !el.closest('select')) {
+          el.textContent = 'Fiyat Farkı Yok';
+        }
+      });
+
+      // Veri nesnesindeki yatak olcusu farklarini da 0'a esitle (sepete eklerken fiyat artmasin)
+      if (typeof state !== 'undefined' && Array.isArray(state.products)) {
+        state.products.forEach(p => {
+          if (Array.isArray(p.yatakOlculeri)) {
+            p.yatakOlculeri.forEach(y => { y.fark = 0; });
+          }
+        });
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', cleanProductModal);
+    setInterval(cleanProductModal, 300);
   })();
 </script>
 </body></html>
