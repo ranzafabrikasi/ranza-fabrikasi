@@ -3175,30 +3175,43 @@
   </script>
 
 
+
 <script id="slider-fix-script">
   window.goToColorSlide = function(idx) {
-    if (!window.modalState || !modalState.product) return;
-    const slides = modalState.product.renkGorselleri || [];
-    if (!slides.length) return;
-    const safeIdx = (idx + slides.length) % slides.length;
-    modalState.slideIdx = safeIdx;
     const track = document.getElementById('color-carousel-track');
-    if (track) {
-      track.style.scrollSnapType = 'none';
-      track.scrollTo({ left: track.clientWidth * safeIdx, behavior: 'smooth' });
-    }
+    if (!track) return;
+    const slides = track.children;
+    const total = slides.length;
+    if (!total) return;
+
+    const safeIdx = ((idx % total) + total) % total;
+    track.style.scrollSnapType = 'none';
+    track.scrollTo({ left: track.clientWidth * safeIdx, behavior: 'smooth' });
+
+    const pillBtns = document.querySelectorAll('.color-pill-btn');
+    const activeColorName = pillBtns[safeIdx] ? pillBtns[safeIdx].textContent.trim() : '';
+
     const labelEl = document.getElementById('active-slide-color-name');
-    if (labelEl && slides[safeIdx]) labelEl.textContent = slides[safeIdx].renk;
+    if (labelEl && activeColorName) {
+      labelEl.textContent = activeColorName;
+    }
+
     const badges = document.querySelectorAll('#product-modal .absolute.bottom-3.right-3');
-    badges.forEach(b => { b.textContent = (safeIdx + 1) + ' / ' + slides.length; });
-    document.querySelectorAll('.color-pill-btn').forEach((btn, i) => {
-      btn.classList.toggle('border-terracotta', i === safeIdx);
-      btn.classList.toggle('bg-terracotta', i === safeIdx);
-      btn.classList.toggle('text-white', i === safeIdx);
-      btn.classList.toggle('border-line', i !== safeIdx);
-      btn.classList.toggle('bg-cream/40', i !== safeIdx);
-      btn.classList.toggle('text-ink', i !== safeIdx);
+    badges.forEach(b => { b.textContent = (safeIdx + 1) + ' / ' + total; });
+
+    pillBtns.forEach((btn, i) => {
+      const isSelected = (i === safeIdx);
+      btn.classList.toggle('border-terracotta', isSelected);
+      btn.classList.toggle('bg-terracotta', isSelected);
+      btn.classList.toggle('text-white', isSelected);
+      btn.classList.toggle('border-line', !isSelected);
+      btn.classList.toggle('bg-cream/40', !isSelected);
+      btn.classList.toggle('text-ink', !isSelected);
     });
+
+    if (typeof modalState !== 'undefined') {
+      modalState.slideIdx = safeIdx;
+    }
   };
 </script>
 </body></html>
