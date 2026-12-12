@@ -3176,15 +3176,30 @@
 
 
 
+
 <script id="slider-fix-script">
-  window.goToColorSlide = function(idx) {
+  window.goToColorSlide = function(requestedIdx) {
     const track = document.getElementById('color-carousel-track');
     if (!track) return;
-    const slides = track.children;
-    const total = slides.length;
+    const total = track.children.length;
     if (!total) return;
 
-    const safeIdx = ((idx % total) + total) % total;
+    let currentIdx = parseInt(track.dataset.activeIdx || '0', 10);
+    let targetIdx = requestedIdx;
+
+    // Eger tiklanan eleman galeri icindeki sag veya sol ok butonuysa yone gore ilerle
+    const clickedBtn = (typeof event !== 'undefined' && event && event.currentTarget) ? event.currentTarget : null;
+    if (clickedBtn && clickedBtn.closest('#color-carousel-track') === null && clickedBtn.closest('.relative')) {
+      const btnText = clickedBtn.textContent || '';
+      if (btnText.includes('›') || btnText.includes('>') || clickedBtn.className.includes('right-')) {
+        targetIdx = currentIdx + 1;
+      } else if (btnText.includes('‹') || btnText.includes('<') || clickedBtn.className.includes('left-')) {
+        targetIdx = currentIdx - 1;
+      }
+    }
+
+    const safeIdx = ((targetIdx % total) + total) % total;
+    track.dataset.activeIdx = String(safeIdx);
     track.style.scrollSnapType = 'none';
     track.scrollTo({ left: track.clientWidth * safeIdx, behavior: 'smooth' });
 
@@ -3208,10 +3223,6 @@
       btn.classList.toggle('bg-cream/40', !isSelected);
       btn.classList.toggle('text-ink', !isSelected);
     });
-
-    if (typeof modalState !== 'undefined') {
-      modalState.slideIdx = safeIdx;
-    }
   };
 </script>
 </body></html>
