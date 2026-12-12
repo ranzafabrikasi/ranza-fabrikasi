@@ -3225,4 +3225,115 @@
     });
   };
 </script>
+<script id="bulk-image-dropzone-script">
+  (function() {
+    function setupBulkDropzone() {
+      const addBtn = Array.from(document.querySelectorAll('button')).find(b => b.textContent.includes('Yeni Renk & Fotoğraf Ekle'));
+      if (!addBtn || document.getElementById('bulk-photo-dropzone')) return;
+
+      const headerRow = addBtn.parentElement;
+      const container = headerRow ? headerRow.parentElement : null;
+      if (!container) return;
+
+      const dropzone = document.createElement('div');
+      dropzone.id = 'bulk-photo-dropzone';
+      dropzone.className = 'mt-3 mb-3 border-2 border-dashed border-terracotta/50 bg-cream/60 hover:bg-cream rounded-xl p-4 text-center cursor-pointer transition';
+      dropzone.innerHTML = '<div class="font-semibold text-sm text-ink">📸 Fotoğrafları Buraya Sürükleyip Bırakın veya Tıklayıp Seçin (Tek Seferde 10-20 Resim)</div><div class="text-xs text-muted mt-1">Renk yazmanıza gerek yoktur; seçilen tüm görseller otomatik sıkıştırılıp sırayla eklenir.</div><input type="file" id="bulk-photo-input" multiple accept="image/*" class="hidden">';
+
+      headerRow.insertAdjacentElement('afterend', dropzone);
+
+      const fileInput = dropzone.querySelector('#bulk-photo-input');
+      dropzone.addEventListener('click', () => fileInput.click());
+
+      dropzone.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        dropzone.classList.add('border-terracotta', 'bg-terracotta/10');
+      });
+      dropzone.addEventListener('dragleave', () => {
+        dropzone.classList.remove('border-terracotta', 'bg-terracotta/10');
+      });
+      dropzone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        dropzone.classList.remove('border-terracotta', 'bg-terracotta/10');
+        if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length) {
+          handleBulkFiles(Array.from(e.dataTransfer.files));
+        }
+      });
+
+      fileInput.addEventListener('change', (e) => {
+        if (e.target.files && e.target.files.length) {
+          handleBulkFiles(Array.from(e.target.files));
+          fileInput.value = '';
+        }
+      });
+    }
+
+    function compressFile(file) {
+      return new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onload = () => {
+            const maxDim = 800;
+            let w = img.width, h = img.height;
+            if (w > maxDim || h > maxDim) {
+              if (w > h) { h = Math.round(h * maxDim / w); w = maxDim; }
+              else { w = Math.round(w * maxDim / h); h = maxDim; }
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = w; canvas.height = h;
+            canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+            resolve(canvas.toDataURL('image/webp', 0.72));
+          };
+          img.onerror = () => resolve(e.target.result);
+          img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function handleBulkFiles(files) {
+      const imageFiles = files.filter(f => f.type && f.type.startsWith('image/'));
+      if (!imageFiles.length) return;
+
+      const addBtn = Array.from(document.querySelectorAll('button')).find(b => b.textContent.includes('Yeni Renk & Fotoğraf Ekle'));
+      const container = addBtn ? addBtn.parentElement.parentElement : null;
+      if (!container) return;
+
+      // Mevcut bos satirlari bul veya yeni satir ekle
+      for (let i = 0; i < imageFiles.length; i++) {
+        const file = imageFiles[i];
+        const dataUrl = await compressFile(file);
+
+        let rows = Array.from(container.querySelectorAll('div')).filter(d => d.querySelector('input[type="text"]') && d.querySelector('button') && d.textContent.includes('Kaldır'));
+        let targetRow = rows.find(r => {
+          const inputs = r.querySelectorAll('input[type="text"]');
+          return inputs.length >= 2 && !inputs[1].value.trim();
+        });
+
+        if (!targetRow && addBtn) {
+          addBtn.click();
+          rows = Array.from(container.querySelectorAll('div')).filter(d => d.querySelector('input[type="text"]') && d.querySelector('button') && d.textContent.includes('Kaldır'));
+          targetRow = rows[rows.length - 1];
+        }
+
+        if (targetRow) {
+          const inputs = targetRow.querySelectorAll('input[type="text"]');
+          if (inputs[0] && !inputs[0].value.trim()) {
+            inputs[0].value = 'Görsel ' + (rows.indexOf(targetRow) + 1);
+            inputs[0].dispatchEvent(new Event('input', { bubbles: true }));
+          }
+          if (inputs[1]) {
+            inputs[1].value = dataUrl;
+            inputs[1].dispatchEvent(new Event('input', { bubbles: true }));
+            inputs[1].dispatchEvent(new Event('change', { bubbles: true }));
+          }
+        }
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', setupBulkDropzone);
+    setInterval(setupBulkDropzone, 1000);
+  })();
+</script>
 </body></html>
