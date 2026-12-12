@@ -3274,7 +3274,7 @@
         reader.onload = (e) => {
           const img = new Image();
           img.onload = () => {
-            const maxDim = 600;
+            const maxDim = 1200;
             let w = img.width, h = img.height;
             if (w > maxDim || h > maxDim) {
               if (w > h) { h = Math.round(h * maxDim / w); w = maxDim; }
@@ -3283,7 +3283,7 @@
             const canvas = document.createElement('canvas');
             canvas.width = w; canvas.height = h;
             canvas.getContext('2d').drawImage(img, 0, 0, w, h);
-            resolve(canvas.toDataURL('image/webp', 0.60));
+            resolve(canvas.toDataURL('image/webp', 0.85));
           };
           img.onerror = () => resolve(e.target.result);
           img.src = e.target.result;
@@ -3346,6 +3346,42 @@
       }
       return origAlert.apply(this, arguments);
     };
+  })();
+</script>
+<script id="clean-product-cards-script">
+  (function() {
+    function cleanProductCards() {
+      // Sadece urun kartlarini hedefle (modal icini etkilemez)
+      const cards = document.querySelectorAll('#catalog-grid > div, #product-grid > div, .grid > div');
+      cards.forEach(card => {
+        if (card.closest('#product-modal') || card.closest('#admin-panel')) return;
+        const title = card.querySelector('h3');
+        if (!title) return;
+
+        // 1. Karttaki aciklama paragrafini gizle/kaldir
+        card.querySelectorAll('p').forEach(p => {
+          const txt = p.textContent.trim();
+          if (txt.length > 25 && !txt.includes('teslimat dahil')) {
+            p.style.display = 'none';
+          }
+        });
+
+        // 2. "Renkler: Saf Beyaz, Gorsel 4..." bolumunu tamamen kaldir
+        card.querySelectorAll('div').forEach(div => {
+          const firstText = div.childNodes[0] && div.childNodes[0].textContent ? div.childNodes[0].textContent.trim() : '';
+          if (firstText.startsWith('Renkler:') || (div.textContent.trim().startsWith('Renkler:') && div.querySelectorAll('span').length > 0)) {
+            div.style.display = 'none';
+          }
+        });
+      });
+    }
+
+    window.addEventListener('DOMContentLoaded', cleanProductCards);
+    const observer = new MutationObserver(cleanProductCards);
+    window.addEventListener('DOMContentLoaded', () => {
+      observer.observe(document.body, { childList: true, subtree: true });
+    });
+    setInterval(cleanProductCards, 500);
   })();
 </script>
 </body></html>
