@@ -65,14 +65,15 @@
   .rf-banner-slide { flex: 0 0 100%; width: 100%; scroll-snap-align: start; position: relative; }
   .rf-banner-slide img { width: 100%; display: block; object-fit: cover; }
   @media (min-width: 768px) {
-    .rf-banner-pc { display: block; }
-    .rf-banner-mobile { display: none; }
-    .rf-banner-pc img { aspect-ratio: 1920 / 680; max-height: 620px; }
+    .rf-banner-pc { display: block !important; }
+    .rf-banner-mobile { display: none !important; }
+    .rf-banner-pc img { width: 100% !important; aspect-ratio: 1920 / 680 !important; max-height: 620px !important; object-fit: cover !important; }
   }
   @media (max-width: 767px) {
-    .rf-banner-pc { display: none; }
-    .rf-banner-mobile { display: block; }
-    .rf-banner-mobile img { aspect-ratio: 2 / 3; max-height: 82vh; }
+    .rf-banner-pc { display: none !important; }
+    .rf-banner-mobile { display: block !important; }
+    .rf-banner-mobile .rf-banner-slide { max-width: 100vw !important; aspect-ratio: 2 / 3 !important; max-height: 76vh !important; overflow: hidden !important; }
+    .rf-banner-mobile img { width: 100% !important; height: 100% !important; aspect-ratio: 2 / 3 !important; max-height: 76vh !important; object-fit: cover !important; }
   }
   .rf-slider-btn { position: absolute; top: 50%; transform: translateY(-50%); background: rgba(255,255,255,0.88); color: #1c1917; border: none; width: 38px; height: 38px; border-radius: 9999px; font-weight: bold; cursor: pointer; z-index: 10; box-shadow: 0 2px 8px rgba(0,0,0,0.15); display: flex; align-items: center; justify-content: center; }
   .rf-slider-btn.prev { left: 12px; }
@@ -4656,26 +4657,15 @@
                 <div class="w-full h-full group-hover:scale-105 transition duration-300">
                   ${getProductCoverVisual(p)}
                 </div>
-                ${colorSlides.length > 1 ? `
-                  <span class="absolute bottom-3 right-3 bg-white/95 backdrop-blur border border-line text-ink text-[11px] font-bold px-2.5 py-1 rounded-full shadow-sm">
-                    ${colorSlides.length} Renk Seçeneği →
-                  </span>
-                ` : ''}
+                
               </div>
 
               <div class="p-6">
                 <div class="text-xs font-bold text-terracotta mb-1">${p.kategori}</div>
                 <h3 class="font-extrabold text-lg text-ink group-hover:text-terracotta transition leading-snug mb-2">${p.ad}</h3>
-                <p class="text-xs sm:text-sm text-muted line-clamp-2 mb-3">${p.aciklama}</p>
+                <p class="hidden">${p.aciklama}</p>
 
-                ${colorSlides.length > 0 ? `
-                  <div class="flex flex-wrap items-center gap-1.5">
-                    <span class="text-[11px] text-muted font-medium">Renkler:</span>
-                    ${colorSlides.map(s => `
-                      <span class="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-linen border border-line text-ink">${s.renk}</span>
-                    `).join('')}
-                  </div>
-                ` : ''}
+                
               </div>
             </div>
 
@@ -5723,6 +5713,20 @@
     const VARSAYILAN_URUNLER = ${JSON.stringify(products, null, 2)};
       `;
 
+      try {
+        const latestExtra = localStorage.getItem('rf_extra_site_data_v1');
+        let embNode = cloneDoc.querySelector('#rf-embedded-extra-data');
+        if (latestExtra) {
+          if (!embNode) {
+            embNode = cloneDoc.createElement('script');
+            embNode.id = 'rf-embedded-extra-data';
+            embNode.type = 'application/json';
+            cloneDoc.body.appendChild(embNode);
+          }
+          embNode.textContent = latestExtra;
+        }
+      } catch (e) {}
+
       const htmlContent = "<!DOCTYPE html>\n" + cloneDoc.outerHTML;
       const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
       const link = document.createElement('a');
@@ -5928,7 +5932,13 @@
       }
       let local = null;
       try { local = JSON.parse(localStorage.getItem(EXTRA_KEY)); } catch(e) {}
-      const data = local || embedded || {};
+      const hasLocalContent = local && (
+        (Array.isArray(local.reviews) && local.reviews.length > 0) ||
+        (Array.isArray(local.instaVideos) && local.instaVideos.length > 0) ||
+        (Array.isArray(local.pcBanners) && local.pcBanners.length > 0) ||
+        (Array.isArray(local.mobileBanners) && local.mobileBanners.length > 0)
+      );
+      const data = hasLocalContent ? local : (embedded || local || {});
       return {
         pcBanners: Array.isArray(data.pcBanners) ? data.pcBanners : [],
         mobileBanners: Array.isArray(data.mobileBanners) ? data.mobileBanners : [],
