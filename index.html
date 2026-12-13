@@ -55,8 +55,35 @@
   #product-modal > div { width: calc(100vw - 24px) !important; max-width: 540px !important; padding: 16px !important; }
   #color-carousel-track { scroll-snap-type: none !important; }
 </style>
-<style id="compact-grid-style">
-  /* Kategori ve urun izgara sutunlarini sikilastir (Masaustu 4, Tablet 3, Mobil 2 sutun) */
+
+<style id="rf-master-style">
+  /* Banner Slider */
+  #rf-hero-banner-wrap { width: 100%; overflow: hidden; position: relative; background: #f8f5f0; }
+  .rf-banner-track { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+  .rf-banner-track::-webkit-scrollbar { display: none; }
+  .rf-banner-slide { flex: 0 0 100%; width: 100%; scroll-snap-align: start; position: relative; }
+  .rf-banner-slide img { width: 100%; display: block; object-fit: cover; }
+  @media (min-width: 768px) {
+    .rf-banner-pc { display: block; }
+    .rf-banner-mobile { display: none; }
+    .rf-banner-pc img { aspect-ratio: 1920 / 680; max-height: 620px; }
+  }
+  @media (max-width: 767px) {
+    .rf-banner-pc { display: none; }
+    .rf-banner-mobile { display: block; }
+    .rf-banner-mobile img { aspect-ratio: 2 / 3; max-height: 82vh; }
+  }
+  .rf-slider-btn { position: absolute; top: 50%; transform: translateY(-50%); background: rgba(255,255,255,0.88); color: #1c1917; border: none; width: 38px; height: 38px; border-radius: 9999px; font-weight: bold; cursor: pointer; z-index: 10; box-shadow: 0 2px 8px rgba(0,0,0,0.15); display: flex; align-items: center; justify-content: center; }
+  .rf-slider-btn.prev { left: 12px; }
+  .rf-slider-btn.next { right: 12px; }
+
+  /* Banner Alti 4 Maddelik Kompakt Guven Seridi */
+  #rf-trust-strip { background: #ffffff; border-bottom: 1px solid #e7e2d8; padding: 14px 16px; }
+  .rf-trust-grid { max-width: 1200px; margin: 0 auto; display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  @media (min-width: 768px) { .rf-trust-grid { grid-template-columns: repeat(4, 1fr); gap: 16px; } }
+  .rf-trust-item { display: flex; align-items: center; justify-content: center; gap: 8px; background: #fbf9f5; border: 1px solid #ece6dc; border-radius: 12px; padding: 10px 12px; font-size: 13px; font-weight: 600; color: #1c1917; text-align: center; }
+
+  /* PC ve Mobil Kare (1:1) Kategori & Kompakt 4 Sutunlu Urun Izgarasi */
   #category-grid, #catalog-grid, #product-grid, main section .grid {
     grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
     gap: 12px !important;
@@ -74,29 +101,46 @@
     }
   }
 
-  /* Kart gorsellerinin asiri buyuk dikey yuksekligini normal boyuta indir */
-  #category-grid img, #catalog-grid img, #product-grid img, main section .grid > div img {
-    height: 230px !important;
-    max-height: 230px !important;
-    width: 100% !important;
-    object-fit: cover !important;
-  }
+  /* Kategori ve urun gorsellerini kare (1:1) yap, kesilmeden tam sigdir */
   #category-grid > div > div:first-child,
   #catalog-grid > div > div:first-child,
   #product-grid > div > div:first-child,
   main section .grid > div > div:first-child {
-    height: 230px !important;
-    max-height: 230px !important;
-    aspect-ratio: auto !important;
+    aspect-ratio: 1 / 1 !important;
+    height: auto !important;
+    max-height: none !important;
+    overflow: hidden !important;
+    background: #f5f2eb !important;
+  }
+  #category-grid img, #catalog-grid img, #product-grid img, main section .grid > div img {
+    width: 100% !important;
+    height: 100% !important;
+    max-height: none !important;
+    object-fit: cover !important;
   }
 
-  /* Kart ic bosluklarini ve baslik boyutlarini kompakt yap */
-  main section .grid > div .p-5, main section .grid > div .p-6 {
-    padding: 12px !important;
-  }
-  main section .grid > div h3 {
-    font-size: 1rem !important;
-    line-height: 1.3 !important;
+  /* Kart ic bosluklarini kompakt yap, basliklari koru */
+  main section .grid > div .p-5, main section .grid > div .p-6 { padding: 12px !important; }
+  main section .grid > div h3 { display: block !important; font-size: 15px !important; line-height: 1.35 !important; margin-bottom: 4px !important; }
+
+  /* Yatay Kaydirmali Musteri Yorumlari & Instagram Video Kartlari */
+  .rf-h-scroll { display: flex; gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 8px; scrollbar-width: thin; }
+  .rf-review-card { flex: 0 0 270px; scroll-snap-align: start; background: #fff; border: 1px solid #e7e2d8; border-radius: 16px; overflow: hidden; display: flex; flex-direction: column; }
+  @media (min-width: 768px) { .rf-review-card { flex: 0 0 300px; } }
+  .rf-video-card { flex: 0 0 280px; scroll-snap-align: start; background: #fff; border: 1px solid #e7e2d8; border-radius: 16px; overflow: hidden; }
+  @media (min-width: 768px) { .rf-video-card { flex: 0 0 320px; } }
+
+  /* Modal icinde renk secimlerini ve sol alt etiketi gizle + Mobil Sepete Ekle butonu duzeltmesi */
+  #product-modal .color-pill-btn,
+  #active-slide-color-name { display: none !important; }
+  #product-modal button { white-space: nowrap !important; }
+  @media (max-width: 640px) {
+    #product-modal .sticky.bottom-0 button,
+    #product-modal [class*="bottom-0"] button {
+      padding-left: 14px !important;
+      padding-right: 14px !important;
+      font-size: 13px !important;
+    }
   }
 </style>
 </head>
@@ -3393,79 +3437,466 @@
   })();
 </script>
 
-<script id="clean-product-cards-script">
+
+
+<script id="rf-master-script">
   (function() {
-    function cleanCards() {
+    // Varsayilan ekstra site ayarlari (localStorage veya gömülü JSON ile senkron)
+    const EXTRA_KEY = 'rf_extra_site_data_v1';
+    function loadExtraData() {
+      const embeddedEl = document.getElementById('rf-embedded-extra-data');
+      let embedded = null;
+      if (embeddedEl && embeddedEl.textContent.trim()) {
+        try { embedded = JSON.parse(embeddedEl.textContent); } catch(e) {}
+      }
+      let local = null;
+      try { local = JSON.parse(localStorage.getItem(EXTRA_KEY)); } catch(e) {}
+      const data = local || embedded || {};
+      return {
+        pcBanners: Array.isArray(data.pcBanners) ? data.pcBanners : [],
+        mobileBanners: Array.isArray(data.mobileBanners) ? data.mobileBanners : [],
+        whyTitle: data.whyTitle || 'Neden Ranza Fabrikası?',
+        whyText: data.whyText || 'Üreticiden doğrudan evinize; tamamı 1. sınıf malzemeden üretilen, yatak altları 5 adet yuvarlak çelik destek barlı, 150 kg taşıma kapasiteli ve 2 yıl garantili ranzalarımızla çocuklarınız için uzun ömürlü ve güvenli yaşam alanları tasarlıyoruz.',
+        reviews: Array.isArray(data.reviews) ? data.reviews : [],
+        instagramUrl: data.instagramUrl || 'https://www.instagram.com/',
+        instaVideos: Array.isArray(data.instaVideos) ? data.instaVideos : []
+      };
+    }
+
+    let extraData = loadExtraData();
+    function saveExtraData() {
+      try { localStorage.setItem(EXTRA_KEY, JSON.stringify(extraData)); } catch(e) {}
+      let el = document.getElementById('rf-embedded-extra-data');
+      if (!el) {
+        el = document.createElement('script');
+        el.id = 'rf-embedded-extra-data';
+        el.type = 'application/json';
+        document.body.appendChild(el);
+      }
+      el.textContent = JSON.stringify(extraData);
+      renderCustomHomepageSections();
+    }
+
+    function compressImg(file, maxW, quality) {
+      return new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onload = () => {
+            let w = img.width, h = img.height;
+            if (w > maxW) { h = Math.round(h * maxW / w); w = maxW; }
+            const canvas = document.createElement('canvas');
+            canvas.width = w; canvas.height = h;
+            canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+            resolve(canvas.toDataURL('image/webp', quality));
+          };
+          img.onerror = () => resolve(e.target.result);
+          img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    // MADDE 1 & 2: Eski Hero alani kaldir + PC/Mobil Slider Banner + 4 Maddelik Guven Seridi
+    function setupHeroAndTrustStrip() {
+      const main = document.querySelector('main');
+      if (!main) return;
+
+      // Ilk hero section'i bul ve gizle
+      const firstSection = main.querySelector('section');
+      if (firstSection && (firstSection.textContent.includes('Sağlam Çelik Destekli') || firstSection.textContent.includes('Sepet Avantajı') || firstSection.textContent.includes('Kategorileri İncele'))) {
+        firstSection.style.display = 'none';
+      }
+
+      if (!document.getElementById('rf-hero-banner-wrap')) {
+        const bannerWrap = document.createElement('div');
+        bannerWrap.id = 'rf-hero-banner-wrap';
+        main.insertAdjacentElement('afterbegin', bannerWrap);
+
+        const trustStrip = document.createElement('div');
+        trustStrip.id = 'rf-trust-strip';
+        trustStrip.innerHTML =
+          '<div class="rf-trust-grid">' +
+            '<div class="rf-trust-item"><span>🛡️</span><span>150 Kilo Taşıma Kapasitesi</span></div>' +
+            '<div class="rf-trust-item"><span>✅</span><span>2 Yıl Garanti</span></div>' +
+            '<div class="rf-trust-item"><span>🔩</span><span>Yatak Altlarımız Çelik Destekli</span></div>' +
+            '<div class="rf-trust-item"><span>💳</span><span>Kapıda Ödeme</span></div>' +
+          '</div>';
+        bannerWrap.insertAdjacentElement('afterend', trustStrip);
+      }
+
+      renderBannerSlides();
+    }
+
+    function renderBannerSlides() {
+      const wrap = document.getElementById('rf-hero-banner-wrap');
+      if (!wrap) return;
+
+      // Eger henuz banner yuklenmemisse mevcut ilk urun gorselini gecici kapak yap
+      let fallbackImg = '';
+      const anyImg = document.querySelector('#category-grid img, main img');
+      if (anyImg) fallbackImg = anyImg.src;
+
+      const pcList = extraData.pcBanners.length ? extraData.pcBanners : (fallbackImg ? [fallbackImg] : []);
+      const mobList = extraData.mobileBanners.length ? extraData.mobileBanners : (fallbackImg ? [fallbackImg] : []);
+
+      if (!pcList.length && !mobList.length) {
+        wrap.style.display = 'none';
+        return;
+      }
+      wrap.style.display = 'block';
+
+      const buildTrack = (list, cls, id) => {
+        const slides = list.map((src, i) => '<div class="rf-banner-slide"><img src="' + src + '" alt="Banner ' + (i+1) + '"></div>').join('');
+        const arrows = list.length > 1
+          ? '<button type="button" class="rf-slider-btn prev" onclick="document.getElementById(\'' + id + '\').scrollBy({left: -window.innerWidth, behavior: \'smooth\'})">‹</button>' +
+            '<button type="button" class="rf-slider-btn next" onclick="document.getElementById(\'' + id + '\').scrollBy({left: window.innerWidth, behavior: \'smooth\'})">›</button>'
+          : '';
+        return '<div class="' + cls + ' relative">' + arrows + '<div id="' + id + '" class="rf-banner-track">' + slides + '</div></div>';
+      };
+
+      wrap.innerHTML = buildTrack(pcList, 'rf-banner-pc', 'rf-pc-track') + buildTrack(mobList, 'rf-banner-mobile', 'rf-mob-track');
+    }
+
+    // MADDE 3, 4 & 7: Neden Ranza Fabrikasi + Musteri Yorumlari + Instagram Reels Videolari
+    function renderCustomHomepageSections() {
+      renderBannerSlides();
+
+      // Eski "Neden Ranza Fabrikasi?" bolumunu bul
+      const sections = Array.from(document.querySelectorAll('main section'));
+      const oldWhy = sections.find(s => s.textContent.includes('Neden Ranza Fabrikası?') && s.id !== 'rf-custom-sections');
+      if (oldWhy) oldWhy.style.display = 'none';
+
+      let customSec = document.getElementById('rf-custom-sections');
+      if (!customSec) {
+        customSec = document.createElement('section');
+        customSec.id = 'rf-custom-sections';
+        customSec.className = 'max-w-6xl mx-auto px-4 py-8 space-y-10';
+        if (oldWhy && oldWhy.parentElement) {
+          oldWhy.insertAdjacentElement('afterend', customSec);
+        } else {
+          const main = document.querySelector('main');
+          if (main) main.appendChild(customSec);
+        }
+      }
+
+      // 1) Neden Ranza Fabrikasi Blogu
+      const formattedWhy = (extraData.whyText || '').replace(/\n/g, '<br>');
+      let html =
+        '<div class="bg-white border border-stone-200/80 rounded-2xl p-6 md:p-8 shadow-sm">' +
+          '<h2 class="text-xl md:text-2xl font-bold text-stone-900 mb-3">' + extraData.whyTitle + '</h2>' +
+          '<div class="text-sm md:text-base text-stone-700 leading-relaxed">' + formattedWhy + '</div>' +
+        '</div>';
+
+      // 2) Musteri Gorselleri ve Yorumlari (Kaydirmali)
+      if (extraData.reviews.length > 0) {
+        const revCards = extraData.reviews.map(r =>
+          '<div class="rf-review-card shadow-sm">' +
+            (r.image ? '<div class="aspect-square w-full bg-stone-100 overflow-hidden"><img src="' + r.image + '" class="w-full h-full object-cover" alt="Müşteri Kurulumu"></div>' : '') +
+            '<div class="p-4 flex-1 flex flex-col justify-between">' +
+              '<p class="text-sm text-stone-700 leading-relaxed mb-3">“' + r.comment + '”</p>' +
+              '<div class="text-xs font-bold text-stone-900">' + r.name + (r.city ? ' <span class="font-normal text-stone-500">• ' + r.city + '</span>' : '') + '</div>' +
+            '</div>' +
+          '</div>'
+        ).join('');
+
+        html +=
+          '<div>' +
+            '<div class="flex items-center justify-between mb-4">' +
+              '<h3 class="text-lg md:text-xl font-bold text-stone-900">Müşteri Memnuniyeti & Kurulum Fotoğrafları</h3>' +
+              '<span class="text-xs text-stone-500">Sağa kaydırın →</span>' +
+            '</div>' +
+            '<div class="rf-h-scroll">' + revCards + '</div>' +
+          '</div>';
+      }
+
+      // 3) Instagram Hesabi & Musteri Videolari (Reels/Gonderi Embed)
+      const vidCards = extraData.instaVideos.map(url => {
+        const cleanUrl = url.split('?')[0].replace(/\/$/, '');
+        const embedUrl = cleanUrl + '/embed/';
+        return '<div class="rf-video-card shadow-sm">' +
+          '<iframe src="' + embedUrl + '" class="w-full h-[460px] border-0" scrolling="no" allowtransparency="true" allow="encrypted-media"></iframe>' +
+        '</div>';
+      }).join('');
+
+      html +=
+        '<div class="bg-white border border-stone-200/80 rounded-2xl p-5 md:p-6 shadow-sm">' +
+          '<div class="flex flex-wrap items-center justify-between gap-3 mb-4">' +
+            '<div>' +
+              '<h3 class="text-lg md:text-xl font-bold text-stone-900">Instagram’da Sizden Gelen Videolar</h3>' +
+              '<p class="text-xs text-stone-500 mt-0.5">Müşterilerimizin paylaştığı kurulum ve kullanım videoları</p>' +
+            '</div>' +
+            '<a href="' + extraData.instagramUrl + '" target="_blank" rel="noopener" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-stone-900 text-white text-xs font-semibold hover:bg-stone-800 transition">📸 Instagram Sayfamızı Ziyaret Et</a>' +
+          '</div>' +
+          (vidCards ? '<div class="rf-h-scroll">' + vidCards + '</div>' : '<p class="text-xs text-stone-500">Henüz Instagram videosu eklenmedi. Yönetim panelinden müşteri video linkleri ekleyebilirsiniz.</p>') +
+        '</div>';
+
+      customSec.innerHTML = html;
+    }
+
+    // MADDE 6: Kategoriye girince kaydirma konumunu kaydet, "Tum Kategorilere Don" deyince ayni yere don
+    let savedCategoryScrollY = 0;
+    let wasInCategoryView = false;
+    document.addEventListener('click', (e) => {
+      const target = e.target.closest('button, a, div[onclick], [data-category]');
+      if (!target) return;
+      const txt = (target.textContent || '').trim();
+
+      // Kategori kartina tiklandiginda mevcut scroll konumunu kaydet
+      if (target.closest('#category-grid')) {
+        savedCategoryScrollY = window.scrollY;
+        wasInCategoryView = true;
+      }
+
+      // "Tum Kategorilere Don" butonuna tiklandiginda en uste cikmak yerine kaydedilen konuma don
+      if (txt.includes('Tüm Kategorilere Dön')) {
+        const y = savedCategoryScrollY;
+        setTimeout(() => window.scrollTo({ top: y, behavior: 'instant' }), 20);
+        setTimeout(() => window.scrollTo({ top: y, behavior: 'instant' }), 120);
+      }
+    }, true);
+
+    // MADDE 5, 8 & 9: Urun kartlarini ve detay modalini temizle, yatak olcusu secilince galeri indeksini koru
+    let lastActiveSlideIndex = 0;
+    function maintainCleanUI() {
+      // 1. Kartlardaki aciklama ve "Renkler: ..." listesini kesin gizle (kategori basliklarini koru)
       document.querySelectorAll('main section .grid > div').forEach(card => {
         if (card.closest('#product-modal') || card.closest('#admin-panel')) return;
+        const isProductCard = card.textContent.includes('TL') || card.textContent.includes('Renkleri Gör');
 
-        // Aciklama paragrafini gizle
         card.querySelectorAll('p').forEach(p => {
           const t = p.textContent.trim();
-          if (t.length > 20 && !t.includes('teslimat') && !t.includes('Model')) {
+          if (isProductCard && t.length > 15 && !t.includes('teslimat') && !t.includes('Kurulum')) {
             p.style.display = 'none';
           }
         });
 
-        // "Renkler: ..." alanini gizle
         card.querySelectorAll('div').forEach(div => {
-          if (div.textContent.trim().startsWith('Renkler:')) {
+          const t = div.textContent.trim();
+          if (t.startsWith('Renkler:')) {
             div.style.display = 'none';
           }
         });
       });
-    }
-    window.addEventListener('DOMContentLoaded', cleanCards);
-    setInterval(cleanCards, 400);
-  })();
-</script>
-<script id="modal-clean-script">
-  (function() {
-    function cleanProductModal() {
+
+      // 2. Detay penceresi (Modal) icindeki renk secimlerini gizle ve yatak farklarini 0 yap
       const modal = document.getElementById('product-modal');
-      if (!modal) return;
+      if (modal && !modal.classList.contains('hidden')) {
+        // Aktif slayt indeksini takip et
+        const track = modal.querySelector('[id*="slider"], [class*="overflow-x-auto"]');
+        if (track && track.clientWidth > 0) {
+          const idx = Math.round(track.scrollLeft / track.clientWidth);
+          if (!isNaN(idx)) lastActiveSlideIndex = idx;
+        }
 
-      // Fotografin sol altindaki "Renk: Gorsel 28" etiketini gizle
-      const activeLabel = document.getElementById('active-slide-color-name');
-      if (activeLabel && activeLabel.parentElement) {
-        activeLabel.parentElement.style.display = 'none';
-      }
+        const activeLabel = document.getElementById('active-slide-color-name');
+        if (activeLabel && activeLabel.parentElement) activeLabel.parentElement.style.display = 'none';
 
-      // "1. Renk Secimi..." basligini ve altindaki renk butonlari kutusunu gizle
-      modal.querySelectorAll('div, p, label, h4').forEach(el => {
-        const txt = el.textContent.trim();
-        if (txt.startsWith('1. Renk Seçimi')) {
-          el.style.display = 'none';
-          if (el.nextElementSibling && el.nextElementSibling.querySelector('.color-pill-btn')) {
-            el.nextElementSibling.style.display = 'none';
+        modal.querySelectorAll('div, p, label, h4').forEach(el => {
+          const txt = el.textContent.trim();
+          if (txt.startsWith('1. Renk Seçimi')) {
+            el.style.display = 'none';
+            if (el.nextElementSibling) el.nextElementSibling.style.display = 'none';
           }
-        }
-      });
-      modal.querySelectorAll('.color-pill-btn').forEach(btn => {
-        if (btn.parentElement) btn.parentElement.style.display = 'none';
-      });
-
-      // "2. Ic Yatak Olcusu" basligini "İç Yatak Ölçüsü" yap ve varsa +TL farklarini "Fiyat Farkı Yok" yap
-      modal.querySelectorAll('div, p, span').forEach(el => {
-        const t = el.textContent.trim();
-        if (t === '2. İç Yatak Ölçüsü') el.textContent = 'İç Yatak Ölçüsü';
-        if (t.startsWith('+') && t.endsWith('TL') && !el.closest('select')) {
-          el.textContent = 'Fiyat Farkı Yok';
-        }
-      });
-
-      // Veri nesnesindeki yatak olcusu farklarini da 0'a esitle (sepete eklerken fiyat artmasin)
-      if (typeof state !== 'undefined' && Array.isArray(state.products)) {
-        state.products.forEach(p => {
-          if (Array.isArray(p.yatakOlculeri)) {
-            p.yatakOlculeri.forEach(y => { y.fark = 0; });
+          if (txt === '2. İç Yatak Ölçüsü') el.textContent = 'İç Yatak Ölçüsü';
+          if (txt.startsWith('+') && txt.endsWith('TL') && !el.closest('select')) {
+            el.textContent = 'Fiyat Farkı Yok';
           }
         });
+
+        if (typeof state !== 'undefined' && Array.isArray(state.products)) {
+          state.products.forEach(p => {
+            if (Array.isArray(p.yatakOlculeri)) p.yatakOlculeri.forEach(y => { y.fark = 0; });
+          });
+        }
       }
     }
 
-    window.addEventListener('DOMContentLoaded', cleanProductModal);
-    setInterval(cleanProductModal, 300);
+    // Modal icinde yatak olcusu butonuna tiklandiginda galeri kaymasini engelle
+    document.addEventListener('click', (e) => {
+      const btn = e.target.closest('#product-modal button, #product-modal [onclick]');
+      if (!btn) return;
+      const t = btn.textContent || '';
+      if (t.includes('İç Yatak') || t.includes('90×') || t.includes('100×') || t.includes('90x') || t.includes('100x')) {
+        const keepIdx = lastActiveSlideIndex;
+        const restoreSlide = () => {
+          const modal = document.getElementById('product-modal');
+          if (!modal) return;
+          const track = modal.querySelector('[id*="slider"], [class*="overflow-x-auto"]');
+          if (track && track.clientWidth > 0) {
+            track.scrollTo({ left: keepIdx * track.clientWidth, behavior: 'instant' });
+          }
+          const counter = Array.from(modal.querySelectorAll('span, div')).find(el => /^\d+\s*\/\s*\d+$/.test(el.textContent.trim()));
+          if (counter) {
+            const total = counter.textContent.split('/')[1].trim();
+            counter.textContent = (keepIdx + 1) + ' / ' + total;
+          }
+        };
+        setTimeout(restoreSlide, 10);
+        setTimeout(restoreSlide, 60);
+      }
+    }, true);
+
+    // YONETIM PANELI EKLEMELERI (PC/Mobil Banner, Neden Ranza Fabrikasi, Musteri Yorumlari, Instagram Videolari)
+    function injectAdminControls() {
+      const adminPanel = document.getElementById('admin-panel');
+      if (!adminPanel || document.getElementById('rf-admin-extra-box')) return;
+
+      const box = document.createElement('div');
+      box.id = 'rf-admin-extra-box';
+      box.className = 'bg-white border border-stone-200 rounded-2xl p-5 md:p-6 mt-6 space-y-6 shadow-sm';
+      box.innerHTML =
+        '<div class="border-b border-stone-200 pb-3">' +
+          '<h3 class="text-lg font-bold text-stone-900">🎨 Ana Sayfa Bannerları, Neden Biz?, Müşteri Yorumları & Instagram</h3>' +
+          '<p class="text-xs text-stone-500 mt-1">Burada yaptığınız değişiklikler anında uygulanır; kalıcı olması için yukarıdan "GitHub İçin index.html İndir" butonuna basmayı unutmayın.</p>' +
+        '</div>' +
+
+        '<!-- 1. PC & Mobil Bannerlar -->' +
+        '<div class="grid md:grid-cols-2 gap-4">' +
+          '<div class="p-4 rounded-xl bg-stone-50 border border-stone-200">' +
+            '<div class="font-bold text-sm text-stone-900 mb-1">🖥️ PC Bannerları (1920 × 680 px)</div>' +
+            '<p class="text-xs text-stone-500 mb-2">2-3 adet yatay banner seçerseniz ana sayfada yan yana kaydırmalı görünür.</p>' +
+            '<input type="file" id="rf-pc-banner-input" multiple accept="image/*" class="text-xs mb-2 block w-full">' +
+            '<div id="rf-pc-banner-list" class="flex flex-wrap gap-2"></div>' +
+          '</div>' +
+          '<div class="p-4 rounded-xl bg-stone-50 border border-stone-200">' +
+            '<div class="font-bold text-sm text-stone-900 mb-1">📱 Mobil Bannerları (2:3 Dikey Format)</div>' +
+            '<p class="text-xs text-stone-500 mb-2">Telefon ekranları için 2:3 oranında dikey görseller seçin (kaydırmalı).</p>' +
+            '<input type="file" id="rf-mob-banner-input" multiple accept="image/*" class="text-xs mb-2 block w-full">' +
+            '<div id="rf-mob-banner-list" class="flex flex-wrap gap-2"></div>' +
+          '</div>' +
+        '</div>' +
+
+        '<!-- 2. Neden Ranza Fabrikasi Yazisi -->' +
+        '<div class="p-4 rounded-xl bg-stone-50 border border-stone-200 space-y-2">' +
+          '<div class="font-bold text-sm text-stone-900">🏭 "Neden Ranza Fabrikası?" Bölümü Yazısı</div>' +
+          '<input type="text" id="rf-why-title-input" class="w-full px-3 py-2 rounded-lg border border-stone-300 text-sm" placeholder="Başlık">' +
+          '<textarea id="rf-why-text-input" rows="4" class="w-full px-3 py-2 rounded-lg border border-stone-300 text-sm" placeholder="Neden Ranza Fabrikası açıklama yazınızı buraya yazın..."></textarea>' +
+          '<button type="button" id="rf-save-why-btn" class="px-4 py-2 rounded-lg bg-stone-900 text-white text-xs font-semibold">Yazıyı Kaydet</button>' +
+        '</div>' +
+
+        '<!-- 3. Musteri Gorseli & Yorumu Ekle -->' +
+        '<div class="p-4 rounded-xl bg-stone-50 border border-stone-200 space-y-3">' +
+          '<div class="font-bold text-sm text-stone-900">⭐ Müşteri Kurulum Görseli & Yorumu Ekle</div>' +
+          '<div class="grid md:grid-cols-3 gap-2">' +
+            '<input type="text" id="rf-rev-name" class="px-3 py-2 rounded-lg border border-stone-300 text-sm" placeholder="Müşteri Adı (Örn: Ayşe K.)">' +
+            '<input type="text" id="rf-rev-city" class="px-3 py-2 rounded-lg border border-stone-300 text-sm" placeholder="Şehir (Örn: İstanbul)">' +
+            '<input type="file" id="rf-rev-img" accept="image/*" class="text-xs py-1.5">' +
+          '</div>' +
+          '<textarea id="rf-rev-comment" rows="2" class="w-full px-3 py-2 rounded-lg border border-stone-300 text-sm" placeholder="Müşteri yorumunu yazın..."></textarea>' +
+          '<button type="button" id="rf-add-rev-btn" class="px-4 py-2 rounded-lg bg-amber-700 text-white text-xs font-semibold">+ Müşteri Yorumu Ekle</button>' +
+          '<div id="rf-rev-admin-list" class="space-y-2 pt-2"></div>' +
+        '</div>' +
+
+        '<!-- 4. Instagram Hesabi & Musteri Video Linkleri -->' +
+        '<div class="p-4 rounded-xl bg-stone-50 border border-stone-200 space-y-3">' +
+          '<div class="font-bold text-sm text-stone-900">🎬 Instagram Hesabı & Müşteri Video Linkleri</div>' +
+          '<div class="flex gap-2">' +
+            '<input type="text" id="rf-insta-profile-input" class="flex-1 px-3 py-2 rounded-lg border border-stone-300 text-sm" placeholder="Instagram Profil Linkiniz (https://www.instagram.com/kullaniciadi)">' +
+            '<button type="button" id="rf-save-insta-profile" class="px-4 py-2 rounded-lg bg-stone-900 text-white text-xs font-semibold">Profili Kaydet</button>' +
+          '</div>' +
+          '<div class="flex gap-2">' +
+            '<input type="text" id="rf-insta-video-input" class="flex-1 px-3 py-2 rounded-lg border border-stone-300 text-sm" placeholder="Müşteri Instagram Reels / Gönderi Linki Yapıştırın">' +
+            '<button type="button" id="rf-add-insta-video" class="px-4 py-2 rounded-lg bg-amber-700 text-white text-xs font-semibold">+ Video Ekle</button>' +
+          '</div>' +
+          '<div id="rf-insta-video-admin-list" class="space-y-1.5"></div>' +
+        '</div>';
+
+      adminPanel.appendChild(box);
+
+      // Mevcut verileri doldur
+      document.getElementById('rf-why-title-input').value = extraData.whyTitle;
+      document.getElementById('rf-why-text-input').value = extraData.whyText;
+      document.getElementById('rf-insta-profile-input').value = extraData.instagramUrl;
+
+      function refreshAdminLists() {
+        document.getElementById('rf-pc-banner-list').innerHTML = extraData.pcBanners.map((src, idx) =>
+          '<div class="relative w-24 h-12 rounded overflow-hidden border"><img src="' + src + '" class="w-full h-full object-cover"><button type="button" onclick="window._rfDelPcBanner(' + idx + ')" class="absolute top-0 right-0 bg-red-600 text-white text-xs px-1">×</button></div>'
+        ).join('');
+
+        document.getElementById('rf-mob-banner-list').innerHTML = extraData.mobileBanners.map((src, idx) =>
+          '<div class="relative w-12 h-16 rounded overflow-hidden border"><img src="' + src + '" class="w-full h-full object-cover"><button type="button" onclick="window._rfDelMobBanner(' + idx + ')" class="absolute top-0 right-0 bg-red-600 text-white text-xs px-1">×</button></div>'
+        ).join('');
+
+        document.getElementById('rf-rev-admin-list').innerHTML = extraData.reviews.map((r, idx) =>
+          '<div class="flex items-center justify-between bg-white p-2 rounded border text-xs"><span><b>' + r.name + '</b>: ' + r.comment.slice(0, 50) + '...</span><button type="button" onclick="window._rfDelRev(' + idx + ')" class="text-red-600 font-bold px-2">Sil</button></div>'
+        ).join('');
+
+        document.getElementById('rf-insta-video-admin-list').innerHTML = extraData.instaVideos.map((u, idx) =>
+          '<div class="flex items-center justify-between bg-white p-2 rounded border text-xs"><span class="truncate max-w-md">' + u + '</span><button type="button" onclick="window._rfDelVid(' + idx + ')" class="text-red-600 font-bold px-2">Sil</button></div>'
+        ).join('');
+      }
+
+      window._rfDelPcBanner = (i) => { extraData.pcBanners.splice(i, 1); saveExtraData(); refreshAdminLists(); };
+      window._rfDelMobBanner = (i) => { extraData.mobileBanners.splice(i, 1); saveExtraData(); refreshAdminLists(); };
+      window._rfDelRev = (i) => { extraData.reviews.splice(i, 1); saveExtraData(); refreshAdminLists(); };
+      window._rfDelVid = (i) => { extraData.instaVideos.splice(i, 1); saveExtraData(); refreshAdminLists(); };
+
+      document.getElementById('rf-pc-banner-input').addEventListener('change', async (e) => {
+        for (const f of Array.from(e.target.files || [])) {
+          extraData.pcBanners.push(await compressImg(f, 1600, 0.84));
+        }
+        saveExtraData(); refreshAdminLists(); e.target.value = '';
+      });
+
+      document.getElementById('rf-mob-banner-input').addEventListener('change', async (e) => {
+        for (const f of Array.from(e.target.files || [])) {
+          extraData.mobileBanners.push(await compressImg(f, 900, 0.84));
+        }
+        saveExtraData(); refreshAdminLists(); e.target.value = '';
+      });
+
+      document.getElementById('rf-save-why-btn').addEventListener('click', () => {
+        extraData.whyTitle = document.getElementById('rf-why-title-input').value.trim() || 'Neden Ranza Fabrikası?';
+        extraData.whyText = document.getElementById('rf-why-text-input').value.trim();
+        saveExtraData();
+        alert('Neden Ranza Fabrikası yazısı güncellendi!');
+      });
+
+      document.getElementById('rf-add-rev-btn').addEventListener('click', async () => {
+        const name = document.getElementById('rf-rev-name').value.trim();
+        const city = document.getElementById('rf-rev-city').value.trim();
+        const comment = document.getElementById('rf-rev-comment').value.trim();
+        const file = document.getElementById('rf-rev-img').files[0];
+        if (!name || !comment) { alert('Lütfen müşteri adı ve yorumunu yazın.'); return; }
+        const image = file ? await compressImg(file, 800, 0.82) : '';
+        extraData.reviews.push({ name, city, comment, image });
+        saveExtraData(); refreshAdminLists();
+        document.getElementById('rf-rev-name').value = '';
+        document.getElementById('rf-rev-city').value = '';
+        document.getElementById('rf-rev-comment').value = '';
+        document.getElementById('rf-rev-img').value = '';
+      });
+
+      document.getElementById('rf-save-insta-profile').addEventListener('click', () => {
+        extraData.instagramUrl = document.getElementById('rf-insta-profile-input').value.trim() || 'https://www.instagram.com/';
+        saveExtraData();
+        alert('Instagram profil linki kaydedildi!');
+      });
+
+      document.getElementById('rf-add-insta-video').addEventListener('click', () => {
+        const url = document.getElementById('rf-insta-video-input').value.trim();
+        if (!url.includes('instagram.com')) { alert('Lütfen geçerli bir Instagram Reels veya gönderi linki yapıştırın.'); return; }
+        extraData.instaVideos.push(url);
+        saveExtraData(); refreshAdminLists();
+        document.getElementById('rf-insta-video-input').value = '';
+      });
+
+      refreshAdminLists();
+    }
+
+    function initAll() {
+      setupHeroAndTrustStrip();
+      renderCustomHomepageSections();
+      injectAdminControls();
+      maintainCleanUI();
+    }
+
+    window.addEventListener('DOMContentLoaded', initAll);
+    setInterval(() => {
+      injectAdminControls();
+      maintainCleanUI();
+    }, 350);
   })();
 </script>
 </body></html>
