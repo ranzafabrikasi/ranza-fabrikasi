@@ -4762,4 +4762,85 @@
     setInterval(safeRun, 500);
   })();
 </script>
+<script id="rf-prod-sync-fix">
+  (function() {
+    function showToast(msg) {
+      let t = document.getElementById('rf-save-toast');
+      if (!t) {
+        t = document.createElement('div');
+        t.id = 'rf-save-toast';
+        t.style.cssText = 'position:fixed;bottom:24px;right:24px;z-index:99999;background:#16a34a;color:#fff;padding:12px 20px;border-radius:12px;font-weight:700;font-size:14px;box-shadow:0 10px 25px rgba(0,0,0,0.2);transition:opacity 0.3s;';
+        document.body.appendChild(t);
+      }
+      t.textContent = msg;
+      t.style.opacity = '1';
+      setTimeout(() => { t.style.opacity = '0'; }, 2500);
+    }
+
+    function syncAllStorageToCatalog() {
+      // 1. Tum localStorage anahtarlarindaki guncel urun gorsellerini topla
+      const productImageMap = {};
+      for (let i = 0; i < localStorage.length; i++) {
+        const raw = localStorage.getItem(localStorage.key(i));
+        if (!raw || !raw.startsWith('{') && !raw.startsWith('[')) continue;
+        try {
+          const parsed = JSON.parse(raw);
+          const list = Array.isArray(parsed) ? parsed : (parsed && Array.isArray(parsed.products) ? parsed.products : null);
+          if (list) {
+            list.forEach(p => {
+              const title = (p.name || p.title || '').trim();
+              const img = p.cover || p.image || (Array.isArray(p.images) && p.images[0]) || (Array.isArray(p.colors) && p.colors[0] && (p.colors[0].image || p.colors[0].img));
+              if (title && img && !img.startsWith('data:image/svg')) {
+                productImageMap[title] = img;
+              }
+            });
+          }
+        } catch(e) {}
+      }
+
+      // 2. Sayfadaki tum urun kartlarinin kapak gorsellerini dogrudan guncelle
+      document.querySelectorAll('button').forEach(btn => {
+        if (!btn.textContent.includes('Renkleri Gör')) return;
+        let card = btn.parentElement;
+        while (card && card.parentElement && !card.parentElement.classList.contains('grid')) {
+          card = card.parentElement;
+        }
+        if (!card || card.closest('#product-modal') || card.closest('#admin-panel')) return;
+
+        const heading = card.querySelector('h3, h4');
+        const title = heading ? heading.textContent.trim() : '';
+        if (title && productImageMap[title]) {
+          const imgEl = card.querySelector('img');
+          if (imgEl && imgEl.getAttribute('src') !== productImageMap[title]) {
+            imgEl.src = productImageMap[title];
+          }
+        }
+      });
+    }
+
+    function bindSaveFeedback() {
+      const saveProdBtn = Array.from(document.querySelectorAll('button')).find(b =>
+        b.textContent.trim() === 'Ürünü Kaydet' || b.textContent.trim() === 'Ürünü Güncelle'
+      );
+      if (!saveProdBtn || saveProdBtn.dataset.rfToastBound === '1') return;
+      saveProdBtn.dataset.rfToastBound = '1';
+
+      saveProdBtn.addEventListener('click', () => {
+        setTimeout(() => {
+          syncAllStorageToCatalog();
+          showToast('✓ Ürün ve görseller kaydedildi!');
+        }, 250);
+      });
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      syncAllStorageToCatalog();
+      bindSaveFeedback();
+    });
+    setInterval(() => {
+      syncAllStorageToCatalog();
+      bindSaveFeedback();
+    }, 600);
+  })();
+</script>
 </body></html>
