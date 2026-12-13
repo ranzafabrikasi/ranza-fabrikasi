@@ -195,6 +195,7 @@
   .rf-mq-desc { font-size: 12px; color: #57534e; line-height: 1.35; }
   .rf-mq-diff { font-size: 11.5px; font-weight: 600; color: #78716c; }
 </style>
+
 <style id="rf-clean-cards-css">
   .rf-card-hidden { display: none !important; }
   #active-slide-color-name { display: none !important; }
@@ -4246,67 +4247,7 @@
     setInterval(tick, 250);
   })();
 </script>
-<script id="rf-clean-cards-js">
-  (function() {
-    function hideDescAndColors() {
-      // 1. Kategori ici urun kartlarindaki aciklama, "Renkler:" ve "X Renk Secenegi" alanlarini gizle
-      document.querySelectorAll('button').forEach(btn => {
-        if (!btn.textContent.includes('Renkleri Gör')) return;
-        let card = btn.parentElement;
-        while (card && card.parentElement && !card.parentElement.classList.contains('grid')) {
-          card = card.parentElement;
-        }
-        if (!card || card.closest('#product-modal') || card.closest('#admin-panel')) return;
 
-        card.querySelectorAll('div, p, span').forEach(el => {
-          const t = (el.textContent || '').trim();
-          if (t.startsWith('Renkler:') || t === 'Renkler:' || t.includes('Renk Seçeneği')) {
-            el.classList.add('rf-card-hidden');
-            if (t === 'Renkler:' && el.parentElement) {
-              el.parentElement.classList.add('rf-card-hidden');
-            }
-          }
-        });
-
-        card.querySelectorAll('p').forEach(p => {
-          const t = (p.textContent || '').trim();
-          if (t && !t.includes('teslimat') && !t.includes('Kurulum') && !t.includes('Ranza') && !t.includes('Dolap') && !t.includes('Masa')) {
-            p.classList.add('rf-card-hidden');
-          }
-        });
-      });
-
-      // 2. Urun detay penceresindeki (modal) aciklama ve "Renk: ..." rozetini gizle
-      const modal = document.getElementById('product-modal');
-      if (modal) {
-        const badge = document.getElementById('active-slide-color-name');
-        if (badge) {
-          badge.classList.add('rf-card-hidden');
-          if (badge.parentElement && badge.parentElement.textContent.trim().startsWith('Renk:')) {
-            badge.parentElement.classList.add('rf-card-hidden');
-          }
-        }
-        modal.querySelectorAll('p').forEach(p => {
-          const t = (p.textContent || '').trim();
-          if (!p.closest('#rf-material-quality-box') && !t.includes('teslimat') && !t.includes('Kurulum') && !t.includes('uyumlu') && !t.includes('indirim')) {
-            p.classList.add('rf-card-hidden');
-          }
-        });
-      }
-    }
-
-    const obs = new MutationObserver(hideDescAndColors);
-    if (document.body) {
-      hideDescAndColors();
-      obs.observe(document.body, { childList: true, subtree: true });
-    } else {
-      window.addEventListener('DOMContentLoaded', () => {
-        hideDescAndColors();
-        obs.observe(document.body, { childList: true, subtree: true });
-      });
-    }
-  })();
-</script>
 <script id="rf-cat-edit-fix">
   (function() {
     let activeEditRow = null;
@@ -4512,6 +4453,315 @@
 
     window.addEventListener('DOMContentLoaded', fixProductForm);
     setInterval(fixProductForm, 300);
+  })();
+</script>
+<script id="rf-prod-media-fix">
+  (function() {
+    let pendingImages = []; // Secilen tum gorseller (0. eleman kapak fotosu)
+    let editingProductTitle = '';
+
+    // Gorseli hizlica 2:3 uyumlu hafif JPEG dataURL'e cevir (kota dolmaz, hizli kaydeder)
+    function compressImageFile(file) {
+      return new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onload = () => {
+            const maxW = 900;
+            let w = img.width, h = img.height;
+            if (w > maxW) { h = Math.round(h * (maxW / w)); w = maxW; }
+            const canvas = document.createElement('canvas');
+            canvas.width = w; canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, w, h);
+            resolve(canvas.toDataURL('image/jpeg', 0.82));
+          };
+          img.onerror = () => resolve(ev.target.result);
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function hideDescAndColors() {
+      // 1. Kategori ici urun kartlarindaki aciklama, "Renkler:" ve "X Renk Secenegi" alanlarini gizle
+      document.querySelectorAll('button').forEach(btn => {
+        if (!btn.textContent.includes('Renkleri Gör')) return;
+        let card = btn.parentElement;
+        while (card && card.parentElement && !card.parentElement.classList.contains('grid')) {
+          card = card.parentElement;
+        }
+        if (!card || card.closest('#product-modal') || card.closest('#admin-panel')) return;
+
+        card.querySelectorAll('div, p, span').forEach(el => {
+          const t = (el.textContent || '').trim();
+          if (t.startsWith('Renkler:') || t === 'Renkler:' || t.includes('Renk Seçeneği')) {
+            el.classList.add('rf-card-hidden');
+            if (t === 'Renkler:' && el.parentElement) el.parentElement.classList.add('rf-card-hidden');
+          }
+        });
+
+        card.querySelectorAll('p').forEach(p => {
+          const t = (p.textContent || '').trim();
+          if (t && !t.includes('teslimat') && !t.includes('Kurulum') && !t.includes('Ranza') && !t.includes('Dolap') && !t.includes('Masa')) {
+            p.classList.add('rf-card-hidden');
+          }
+        });
+      });
+
+      // 2. Modal icinde "Renk: ..." rozetini ve aciklamayi gizle
+      const modal = document.getElementById('product-modal');
+      if (modal) {
+        const badge = document.getElementById('active-slide-color-name');
+        if (badge) {
+          badge.classList.add('rf-card-hidden');
+          if (badge.parentElement && badge.parentElement.textContent.trim().startsWith('Renk:')) {
+            badge.parentElement.classList.add('rf-card-hidden');
+          }
+        }
+        modal.querySelectorAll('p').forEach(p => {
+          const t = (p.textContent || '').trim();
+          if (!p.closest('#rf-material-quality-box') && !t.includes('teslimat') && !t.includes('Kurulum') && !t.includes('uyumlu') && !t.includes('indirim')) {
+            p.classList.add('rf-card-hidden');
+          }
+        });
+      }
+    }
+
+    function enhanceProductForm() {
+      const saveProdBtn = Array.from(document.querySelectorAll('button')).find(b =>
+        b.textContent.trim() === 'Ürünü Kaydet' || b.textContent.trim() === 'Ürünü Güncelle'
+      );
+      if (!saveProdBtn) return;
+
+      const formBox = saveProdBtn.closest('form, div.rounded-2xl, div.border') || saveProdBtn.parentElement.parentElement;
+      if (!formBox) return;
+
+      // Aciklama zorunlulugunu kaldir
+      formBox.querySelectorAll('textarea').forEach(ta => ta.removeAttribute('required'));
+      formBox.querySelectorAll('label, div, span').forEach(lbl => {
+        if (lbl.children.length === 0 && lbl.textContent.includes('Ürün Açıklaması')) {
+          lbl.textContent = 'Ürün Açıklaması (Opsiyonel)';
+        }
+      });
+
+      // Kapak Fotoğrafı + Galeri Önizleme Kutusunu Enjekte Et
+      const dropZone = Array.from(formBox.querySelectorAll('div')).find(d =>
+        d.textContent.includes('Fotoğrafları Buraya Sürükleyip Bırakın')
+      );
+      if (dropZone && !document.getElementById('rf-cover-and-gallery-box')) {
+        const wrapper = document.createElement('div');
+        wrapper.id = 'rf-cover-and-gallery-box';
+        wrapper.className = 'mb-3 p-3.5 rounded-xl bg-amber-50/70 border border-amber-200 space-y-3';
+        wrapper.innerHTML =
+          '<div class="flex flex-wrap items-center justify-between gap-2">' +
+            '<div>' +
+              '<div class="text-xs font-bold text-stone-900">🖼️ 1. Kapak Fotoğrafı (Vitrin Görseli)</div>' +
+              '<div class="text-[11px] text-stone-500">Kategori listesinde ürünün ana kapağı olarak görünür.</div>' +
+            '</div>' +
+            '<label class="px-3 py-1.5 rounded-lg bg-stone-900 text-white text-xs font-semibold cursor-pointer hover:bg-stone-800">' +
+              'Kapak Fotoğrafı Seç' +
+              '<input type="file" id="rf-cover-file-inp" accept="image/*" class="hidden">' +
+            '</label>' +
+          '</div>' +
+          '<div id="rf-gallery-thumbs" class="flex flex-wrap gap-2 pt-1"></div>';
+
+        dropZone.parentElement.insertBefore(wrapper, dropZone);
+
+        document.getElementById('rf-cover-file-inp').addEventListener('change', async (ev) => {
+          const f = ev.target.files && ev.target.files[0];
+          if (!f) return;
+          const dataUrl = await compressImageFile(f);
+          if (pendingImages.length > 0) pendingImages[0] = dataUrl;
+          else pendingImages.push(dataUrl);
+          syncImagesToOriginalInputs(formBox);
+          renderGalleryThumbs();
+        });
+      }
+
+      // DropZone icindeki gizli file inputunu da yakala
+      if (dropZone) {
+        const multiInp = dropZone.querySelector('input[type="file"]') || dropZone.parentElement.querySelector('input[type="file"]:not(#rf-cover-file-inp)');
+        if (multiInp && multiInp.dataset.rfHooked !== '1') {
+          multiInp.dataset.rfHooked = '1';
+          multiInp.addEventListener('change', async (ev) => {
+            const files = Array.from(ev.target.files || []);
+            if (!files.length) return;
+            for (const f of files) {
+              const url = await compressImageFile(f);
+              pendingImages.push(url);
+            }
+            syncImagesToOriginalInputs(formBox);
+            renderGalleryThumbs();
+          }, true);
+        }
+      }
+
+      // Urun listesindeki "Duzenle" butonlarina basildiginda mevcut gorselleri forma geri yukle
+      const sectionWrap = formBox.parentElement;
+      if (sectionWrap) {
+        Array.from(sectionWrap.querySelectorAll('button')).forEach(btn => {
+          if (btn.textContent.trim() !== 'Düzenle' || btn.dataset.rfProdEditBound === '1') return;
+          btn.dataset.rfProdEditBound = '1';
+          btn.addEventListener('click', () => {
+            let row = btn.parentElement;
+            while (row && row.parentElement !== sectionWrap && !row.querySelector('img')) row = row.parentElement;
+            const titleEl = row ? Array.from(row.querySelectorAll('div, span, p, h4')).find(el =>
+              el.children.length === 0 && el.textContent.trim().length > 1 && el.textContent.trim() !== 'Düzenle' && el.textContent.trim() !== 'Sil'
+            ) : null;
+            editingProductTitle = titleEl ? titleEl.textContent.trim() : '';
+
+            setTimeout(() => {
+              const found = findProductInStorage(editingProductTitle);
+              if (found) {
+                const imgs = extractProductImages(found);
+                pendingImages = imgs.slice();
+                syncImagesToOriginalInputs(formBox);
+                renderGalleryThumbs();
+              }
+            }, 80);
+          }, true);
+        });
+      }
+
+      // Urunu Kaydet butonuna basildiginda gorselleri kesin olarak urune yaz
+      if (saveProdBtn.dataset.rfSaveMediaBound !== '1') {
+        saveProdBtn.dataset.rfSaveMediaBound = '1';
+        saveProdBtn.addEventListener('click', () => {
+          const textareas = formBox.querySelectorAll('textarea');
+          if (textareas[0] && !textareas[0].value.trim()) {
+            textareas[0].value = '-';
+            textareas[0].dispatchEvent(new Event('input', { bubbles: true }));
+          }
+          syncImagesToOriginalInputs(formBox);
+
+          const modelInput = Array.from(formBox.querySelectorAll('input[type="text"], input:not([type])'))
+            .find(inp => inp.value.trim().length > 0 && !inp.value.startsWith('data:image') && inp.value !== 'Saf Beyaz');
+          const savedName = modelInput ? modelInput.value.trim() : editingProductTitle;
+          const snapshot = pendingImages.slice();
+
+          setTimeout(() => {
+            if (savedName && snapshot.length > 0) {
+              writeImagesToProductStorage(savedName, snapshot);
+            }
+            pendingImages = [];
+            editingProductTitle = '';
+            renderGalleryThumbs();
+          }, 120);
+        }, true);
+      }
+    }
+
+    function syncImagesToOriginalInputs(formBox) {
+      if (!pendingImages.length) return;
+      const addColorBtn = Array.from(formBox.querySelectorAll('button')).find(b => b.textContent.includes('Yeni Renk'));
+      let photoInputs = Array.from(formBox.querySelectorAll('input[placeholder*="Foto dosya"], input[placeholder*="dosya adı"]'));
+
+      while (addColorBtn && photoInputs.length < pendingImages.length && photoInputs.length < 30) {
+        addColorBtn.click();
+        photoInputs = Array.from(formBox.querySelectorAll('input[placeholder*="Foto dosya"], input[placeholder*="dosya adı"]'));
+      }
+
+      pendingImages.forEach((imgUrl, idx) => {
+        if (photoInputs[idx]) {
+          photoInputs[idx].value = imgUrl;
+          photoInputs[idx].dispatchEvent(new Event('input', { bubbles: true }));
+          photoInputs[idx].dispatchEvent(new Event('change', { bubbles: true }));
+        }
+      });
+    }
+
+    function renderGalleryThumbs() {
+      const box = document.getElementById('rf-gallery-thumbs');
+      if (!box) return;
+      if (!pendingImages.length) {
+        box.innerHTML = '<span class="text-[11px] text-stone-400">Henüz görsel seçilmedi.</span>';
+        return;
+      }
+      box.innerHTML = pendingImages.map((src, idx) =>
+        '<div class="relative w-14 h-20 rounded-lg overflow-hidden border ' + (idx === 0 ? 'border-amber-600 ring-2 ring-amber-400' : 'border-stone-300') + '">' +
+          '<img src="' + src + '" class="w-full h-full object-cover">' +
+          (idx === 0 ? '<span class="absolute bottom-0 inset-x-0 bg-amber-600 text-white text-[9px] text-center font-bold">KAPAK</span>' : '') +
+          '<button type="button" onclick="window._rfRemovePendingImg(' + idx + ')" class="absolute top-0.5 right-0.5 bg-red-600 text-white rounded-full w-4 h-4 text-[10px] leading-none flex items-center justify-center">×</button>' +
+        '</div>'
+      ).join('');
+    }
+
+    window._rfRemovePendingImg = (idx) => {
+      pendingImages.splice(idx, 1);
+      renderGalleryThumbs();
+    };
+
+    function findProductInStorage(title) {
+      if (!title) return null;
+      for (let i = 0; i < localStorage.length; i++) {
+        const raw = localStorage.getItem(localStorage.key(i));
+        if (!raw || !raw.includes(title)) continue;
+        try {
+          const parsed = JSON.parse(raw);
+          const list = Array.isArray(parsed) ? parsed : (parsed && Array.isArray(parsed.products) ? parsed.products : null);
+          if (list) {
+            const p = list.find(item => (item.name || item.title || '').trim() === title);
+            if (p) return p;
+          }
+        } catch(e) {}
+      }
+      return null;
+    }
+
+    function extractProductImages(p) {
+      const out = [];
+      if (p.cover) out.push(p.cover);
+      if (p.image && !out.includes(p.image)) out.push(p.image);
+      if (Array.isArray(p.images)) p.images.forEach(u => { if (u && !out.includes(u)) out.push(u); });
+      if (Array.isArray(p.colors)) {
+        p.colors.forEach(c => {
+          const u = typeof c === 'string' ? c : (c.image || c.img || c.url);
+          if (u && !out.includes(u)) out.push(u);
+        });
+      }
+      return out;
+    }
+
+    function writeImagesToProductStorage(title, imgs) {
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        const raw = localStorage.getItem(k);
+        if (!raw || !raw.includes(title)) continue;
+        try {
+          const parsed = JSON.parse(raw);
+          const list = Array.isArray(parsed) ? parsed : (parsed && Array.isArray(parsed.products) ? parsed.products : null);
+          if (list) {
+            const p = list.find(item => (item.name || item.title || '').trim() === title);
+            if (p) {
+              p.cover = imgs[0];
+              p.image = imgs[0];
+              p.images = imgs.slice();
+              p.colors = imgs.map((u, idx) => ({ name: 'Görsel ' + (idx + 1), image: u }));
+              localStorage.setItem(k, JSON.stringify(parsed));
+              location.reload();
+              return;
+            }
+          }
+        } catch(e) {}
+      }
+    }
+
+    const obs = new MutationObserver(() => {
+      hideDescAndColors();
+      enhanceProductForm();
+    });
+    if (document.body) {
+      hideDescAndColors();
+      enhanceProductForm();
+      obs.observe(document.body, { childList: true, subtree: true });
+    } else {
+      window.addEventListener('DOMContentLoaded', () => {
+        hideDescAndColors();
+        enhanceProductForm();
+        obs.observe(document.body, { childList: true, subtree: true });
+      });
+    }
   })();
 </script>
 </body></html>
