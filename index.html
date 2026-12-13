@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="tr"><head>
 
   <meta charset="UTF-8">
@@ -6200,9 +6200,7 @@
 
         card.querySelectorAll('div').forEach(div => {
           const t = div.textContent.trim();
-          if (t.startsWith('Renkler:')) {
-            div.style.display = 'none';
-          }
+          if (t.startsWith('Renkler:')) { div.style.display = ''; }
         });
       });
 
@@ -6458,17 +6456,10 @@
 
         // 2. "Renkler: Saf Beyaz, Antrasit Gri, Gorsel 4..." satirini ve rozetlerini gizle
         card.querySelectorAll('div, span, p').forEach(el => {
-          if (el.children.length > 0 && el.textContent.trim().startsWith('Renkler:')) {
-            el.style.display = 'none';
-          }
-          if (el.textContent.trim() === 'Renkler:') {
-            if (el.parentElement) el.parentElement.style.display = 'none';
-            el.style.display = 'none';
-          }
+          if (el.children.length > 0 && el.textContent.trim().startsWith('Renkler:')) { el.style.display = ''; }
+          if (el.textContent.trim() === 'Renkler:') { if (el.parentElement) el.parentElement.style.display = ''; el.style.display = ''; }
           // Fotografin sag altindaki "27 Renk Seçeneği ->" rozetini de gizle
-          if (el.textContent.includes('Renk Seçeneği')) {
-            el.style.display = 'none';
-          }
+          if (el.textContent.includes('Renk Seçeneği')) { el.style.display = ''; }
         });
       });
     }
@@ -6541,10 +6532,7 @@
 
         card.querySelectorAll('div, p, span').forEach(el => {
           const t = (el.textContent || '').trim();
-          if (t.startsWith('Renkler:') || t === 'Renkler:' || t.includes('Renk Seçeneği')) {
-            el.style.display = 'none';
-            if (t === 'Renkler:' && el.parentElement) el.parentElement.style.display = 'none';
-          }
+          if (t.startsWith('Renkler:') || t === 'Renkler:' || t.includes('Renk Seçeneği')) { el.style.display = ''; if (t === 'Renkler:' && el.parentElement) el.parentElement.style.display = ''; }
         });
         card.querySelectorAll('p').forEach(p => {
           const t = (p.textContent || '').trim();
@@ -7308,4 +7296,26 @@
     }
   }, 400);
 })();
-</script></body></html>
+</script><script id="rf-export-extra-fix">
+(function(){
+  const origExport = window.exportForGitHub;
+  window.exportForGitHub = function(){
+    let extraObj = {};
+    try {
+      extraObj = JSON.parse(localStorage.getItem("rf_extra_site_data_v1") || "{}");
+    } catch(e) {}
+    let emb = document.getElementById("rf-embedded-extra-data");
+    if (!emb) {
+      emb = document.createElement("script");
+      emb.id = "rf-embedded-extra-data";
+      emb.type = "application/json";
+      document.body.appendChild(emb);
+    }
+    emb.textContent = JSON.stringify(extraObj);
+    if (typeof origExport === "function") {
+      return origExport.apply(this, arguments);
+    }
+  };
+})();
+</script>
+</body></html>
