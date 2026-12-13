@@ -7384,7 +7384,8 @@
             const safeJson = extraRaw.replace(/<\/script>/gi, "<\\/script>");
             const tag = '<script id="rf-embedded-extra-data" type="application/json">' + safeJson + '<\/script>';
             let updated = txt.replace(/<script id="rf-embedded-extra-data"[^>]*>[\s\S]*?<\/script>/gi, "");
-            updated = updated.replace(/<\/body>/i, tag + "\n</body>");
+            updated = updated.replace(/<\/body>/i, tag + "\n
+</body>");
             const blob = new Blob([updated], { type: "text/html;charset=utf-8" });
             lastLink.href = URL.createObjectURL(blob);
             lastLink.click();
@@ -7396,4 +7397,5 @@
   }
 })();
 </script>
+
 </body></html>
