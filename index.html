@@ -4528,6 +4528,7 @@
 
     // 3. Tum sayfadaki ve yonetim panelindeki urun listelerini aninda guncelle
     function getStorageKeyAndData() {
+      // 1. Once localStorage icindeki tum anahtarlari tara (products veya urunler dizisi ara)
       for (let i = 0; i < localStorage.length; i++) {
         const k = localStorage.key(i);
         const raw = localStorage.getItem(k);
@@ -4535,20 +4536,30 @@
         try {
           const parsed = JSON.parse(raw);
           if (parsed && Array.isArray(parsed.products)) return { key: k, data: parsed, list: parsed.products };
-          if (Array.isArray(parsed) && parsed.length > 0 && ('price' in parsed[0] || 'category' in parsed[0])) {
-            return { key: k, data: parsed, list: parsed };
-          }
+          if (parsed && Array.isArray(parsed.urunler)) return { key: k, data: parsed, list: parsed.urunler };
+          if (Array.isArray(parsed)) return { key: k, data: parsed, list: parsed };
         } catch(e) {}
       }
-      // Hic kayit yoksa gomulu script etiketinden oku
-      const emb = document.querySelector('script[type="application/json"]:not(#rf-embedded-materials)');
-      if (emb && emb.textContent.trim()) {
-        try {
-          const parsed = JSON.parse(emb.textContent);
-          if (parsed && Array.isArray(parsed.products)) return { key: 'ranza_fabrikasi_state', data: parsed, list: parsed.products };
-        } catch(e) {}
+      // 2. Sayfa icindeki script etiketlerinde gomulu products dizisi varsa cikar ve localStorage'a yaz
+      const scripts = Array.from(document.querySelectorAll('script'));
+      for (const s of scripts) {
+        const txt = s.textContent || '';
+        const m = txt.match(/(?:products|urunler)\s*[:=]\s*(\[\s*\{[\s\S]*?\}\s*\])/);
+        if (m) {
+          try {
+            const arr = Function('return ' + m[1])();
+            if (Array.isArray(arr) && arr.length > 0) {
+              const obj = { products: arr };
+              localStorage.setItem('rf_catalog_data_v1', JSON.stringify(obj));
+              return { key: 'rf_catalog_data_v1', data: obj, list: obj.products };
+            }
+          } catch(e) {}
+        }
       }
-      return null;
+      // 3. Hicbiri yoksa yeni depo olustur ve kaydet
+      const fallback = { products: [] };
+      localStorage.setItem('rf_catalog_data_v1', JSON.stringify(fallback));
+      return { key: 'rf_catalog_data_v1', data: fallback, list: fallback.products };
     }
 
     function hideDescAndColors() {
