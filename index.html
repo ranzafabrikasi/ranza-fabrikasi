@@ -7385,6 +7385,214 @@
             const tag = '<script id="rf-embedded-extra-data" type="application/json">' + safeJson + '<\/script>';
             let updated = txt.replace(/<script id="rf-embedded-extra-data"[^>]*>[\s\S]*?<\/script>/gi, "");
             updated = updated.replace(/<\/body>/i, tag + "\n
+<script id="rf-location-gate-and-export-fix">
+(function(){
+  const EXTRA_KEY = "rf_extra_site_data_v1";
+
+  function getBestExtraData() {
+    let localObj = null;
+    try {
+      const rawLocal = localStorage.getItem(EXTRA_KEY);
+      if (rawLocal && rawLocal.trim() && rawLocal.trim() !== "{}") {
+        localObj = JSON.parse(rawLocal);
+      }
+    } catch(e) {}
+
+    let embObj = null;
+    try {
+      const embEl = document.getElementById("rf-embedded-extra-data");
+      if (embEl && embEl.textContent && embEl.textContent.trim() && embEl.textContent.trim() !== "{}") {
+        embObj = JSON.parse(embEl.textContent);
+      }
+    } catch(e) {}
+
+    const hasContent = (o) => o && (
+      (Array.isArray(o.reviews) && o.reviews.length > 0) ||
+      (Array.isArray(o.instaVideos) && o.instaVideos.length > 0) ||
+      (Array.isArray(o.pcBanners) && o.pcBanners.length > 0) ||
+      (Array.isArray(o.mobileBanners) && o.mobileBanners.length > 0) ||
+      (typeof o.whyText === "string" && o.whyText.trim().length > 0)
+    );
+
+    if (hasContent(localObj)) return localObj;
+    if (hasContent(embObj)) {
+      try { localStorage.setItem(EXTRA_KEY, JSON.stringify(embObj)); } catch(e) {}
+      return embObj;
+    }
+    return localObj || embObj || {};
+  }
+
+  function syncEmbeddedExtraTag(targetDoc) {
+    const d = getBestExtraData();
+    if (!d || Object.keys(d).length === 0) return;
+    const doc = targetDoc || document;
+    let emb = doc.getElementById("rf-embedded-extra-data");
+    if (!emb) {
+      emb = doc.createElement("script");
+      emb.id = "rf-embedded-extra-data";
+      emb.type = "application/json";
+      doc.body.appendChild(emb);
+    }
+    emb.textContent = JSON.stringify(d);
+  }
+
+  function buildCustomSectionsHtml(data) {
+    const whyTitle = data.whyTitle || "Neden Ranza Fabrikası?";
+    const whyText = (data.whyText || "").replace(/\n/g, "<br>");
+    const reviews = Array.isArray(data.reviews) ? data.reviews : [];
+    const instaUrl = data.instagramUrl || "https://www.instagram.com/";
+    const instaVideos = Array.isArray(data.instaVideos) ? data.instaVideos : [];
+
+    let html =
+      '<div class="bg-white border border-stone-200/80 rounded-2xl p-6 md:p-8 shadow-sm">' +
+        '<h2 class="text-xl md:text-2xl font-bold text-stone-900 mb-3">' + whyTitle + '</h2>' +
+        '<div class="text-sm md:text-base text-stone-700 leading-relaxed">' + whyText + '</div>' +
+      '</div>';
+
+    if (reviews.length > 0) {
+      const revCards = reviews.map(r =>
+        '<div class="rf-review-card shadow-sm">' +
+          (r.image ? '<div class="aspect-square w-full bg-stone-100 overflow-hidden"><img src="' + r.image + '" class="w-full h-full object-cover" alt="Müşteri Kurulumu"></div>' : '') +
+          '<div class="p-4 flex-1 flex flex-col justify-between">' +
+            '<p class="text-sm text-stone-700 leading-relaxed mb-3">“' + (r.comment || '') + '”</p>' +
+            '<div class="text-xs font-bold text-stone-900">' + (r.name || '') + (r.city ? ' <span class="font-normal text-stone-500">• ' + r.city + '</span>' : '') + '</div>' +
+          '</div>' +
+        '</div>'
+      ).join('');
+
+      html +=
+        '<div>' +
+          '<div class="flex items-center justify-between mb-4">' +
+            '<h3 class="text-lg md:text-xl font-bold text-stone-900">Müşteri Memnuniyeti & Kurulum Fotoğrafları</h3>' +
+            '<span class="text-xs text-stone-500">Sağa kaydırın →</span>' +
+          '</div>' +
+          '<div class="rf-h-scroll">' + revCards + '</div>' +
+        '</div>';
+    }
+
+    const vidCards = instaVideos.map(url => {
+      const cleanUrl = String(url || '').split('?')[0].replace(/\/$/, '');
+      const embedUrl = cleanUrl + '/embed/';
+      return '<div class="rf-video-card shadow-sm">' +
+        '<iframe src="' + embedUrl + '" class="w-full h-[460px] border-0" scrolling="no" allowtransparency="true" allow="encrypted-media"></iframe>' +
+      '</div>';
+    }).join('');
+
+    html +=
+      '<div class="bg-white border border-stone-200/80 rounded-2xl p-5 md:p-6 shadow-sm">' +
+        '<div class="flex flex-wrap items-center justify-between gap-3 mb-4">' +
+          '<div>' +
+            '<h3 class="text-lg md:text-xl font-bold text-stone-900">Instagram’da Sizden Gelen Videolar</h3>' +
+            '<p class="text-xs text-stone-500 mt-0.5">Müşterilerimizin paylaştığı kurulum ve kullanım videoları</p>' +
+          '</div>' +
+          '<a href="' + instaUrl + '" target="_blank" rel="noopener" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-stone-900 text-white text-xs font-semibold hover:bg-stone-800 transition">📸 Instagram Sayfamızı Ziyaret Et</a>' +
+        '</div>' +
+        (vidCards ? '<div class="rf-h-scroll">' + vidCards + '</div>' : '<p class="text-xs text-stone-500">Henüz Instagram videosu eklenmedi.</p>') +
+      '</div>';
+
+    return html;
+  }
+
+  function restoreHomepageBlocksAfterGate() {
+    const homeView = document.getElementById("home-view");
+    const catView = document.getElementById("category-page-view");
+    if (!homeView) return;
+
+    const inCategory = catView && !catView.classList.contains("hidden");
+    if (inCategory) return;
+
+    const data = getBestExtraData();
+
+    const firstSec = homeView.querySelector("section");
+    if (firstSec && (firstSec.textContent.includes("Sağlam Çelik Destekli") || firstSec.textContent.includes("Sepet Avantajı"))) {
+      firstSec.style.setProperty("display", "none", "important");
+    }
+    const oldWhy = document.getElementById("neden-biz");
+    if (oldWhy) oldWhy.style.setProperty("display", "none", "important");
+
+    let bannerWrap = document.getElementById("rf-hero-banner-wrap");
+    if (!bannerWrap) {
+      bannerWrap = document.createElement("div");
+      bannerWrap.id = "rf-hero-banner-wrap";
+      homeView.insertAdjacentElement("afterbegin", bannerWrap);
+    }
+    bannerWrap.style.setProperty("display", "block", "important");
+
+    let trustStrip = document.getElementById("rf-trust-strip");
+    if (!trustStrip) {
+      trustStrip = document.createElement("div");
+      trustStrip.id = "rf-trust-strip";
+      trustStrip.innerHTML =
+        '<div class="rf-trust-grid">' +
+          '<div class="rf-trust-item"><span>🛡️</span><span>150 Kilo Taşıma Kapasitesi</span></div>' +
+          '<div class="rf-trust-item"><span>✅</span><span>2 Yıl Garanti</span></div>' +
+          '<div class="rf-trust-item"><span>🔩</span><span>Yatak Altlarımız Çelik Destekli</span></div>' +
+          '<div class="rf-trust-item"><span>💳</span><span>Kapıda Ödeme</span></div>' +
+        '</div>';
+      bannerWrap.insertAdjacentElement("afterend", trustStrip);
+    }
+    trustStrip.style.setProperty("display", "block", "important");
+
+    let customSec = document.getElementById("rf-custom-sections");
+    if (!customSec) {
+      customSec = document.createElement("section");
+      customSec.id = "rf-custom-sections";
+      customSec.className = "max-w-6xl mx-auto px-4 py-8 space-y-10";
+      homeView.appendChild(customSec);
+    }
+    if (customSec.parentElement !== homeView) {
+      homeView.appendChild(customSec);
+    }
+    if (!customSec.innerHTML || customSec.innerHTML.trim().length < 20) {
+      customSec.innerHTML = buildCustomSectionsHtml(data);
+    }
+    customSec.style.setProperty("display", "block", "important");
+    customSec.style.setProperty("visibility", "visible", "important");
+    customSec.style.setProperty("opacity", "1", "important");
+  }
+
+  const origConfirm = window.confirmLocationSelection;
+  if (typeof origConfirm === "function") {
+    window.confirmLocationSelection = function() {
+      const r = origConfirm.apply(this, arguments);
+      setTimeout(restoreHomepageBlocksAfterGate, 30);
+      setTimeout(restoreHomepageBlocksAfterGate, 180);
+      setTimeout(restoreHomepageBlocksAfterGate, 500);
+      return r;
+    };
+  }
+
+  const origShowHome = window.showHomePage;
+  if (typeof origShowHome === "function") {
+    window.showHomePage = function() {
+      const r = origShowHome.apply(this, arguments);
+      setTimeout(restoreHomepageBlocksAfterGate, 30);
+      setTimeout(restoreHomepageBlocksAfterGate, 180);
+      return r;
+    };
+  }
+
+  const origExport = window.exportForGitHub;
+  if (typeof origExport === "function") {
+    window.exportForGitHub = function() {
+      syncEmbeddedExtraTag(document);
+      return origExport.apply(this, arguments);
+    };
+  }
+
+  document.addEventListener("DOMContentLoaded", function() {
+    syncEmbeddedExtraTag(document);
+    restoreHomepageBlocksAfterGate();
+    setTimeout(restoreHomepageBlocksAfterGate, 250);
+    setTimeout(restoreHomepageBlocksAfterGate, 800);
+  });
+
+  setInterval(function() {
+    syncEmbeddedExtraTag(document);
+    restoreHomepageBlocksAfterGate();
+  }, 400);
+})();
+</script>
 </body>");
             const blob = new Blob([updated], { type: "text/html;charset=utf-8" });
             lastLink.href = URL.createObjectURL(blob);
@@ -7398,4 +7606,212 @@
 })();
 </script>
 
+<script id="rf-location-gate-and-export-fix">
+(function(){
+  const EXTRA_KEY = "rf_extra_site_data_v1";
+
+  function getBestExtraData() {
+    let localObj = null;
+    try {
+      const rawLocal = localStorage.getItem(EXTRA_KEY);
+      if (rawLocal && rawLocal.trim() && rawLocal.trim() !== "{}") {
+        localObj = JSON.parse(rawLocal);
+      }
+    } catch(e) {}
+
+    let embObj = null;
+    try {
+      const embEl = document.getElementById("rf-embedded-extra-data");
+      if (embEl && embEl.textContent && embEl.textContent.trim() && embEl.textContent.trim() !== "{}") {
+        embObj = JSON.parse(embEl.textContent);
+      }
+    } catch(e) {}
+
+    const hasContent = (o) => o && (
+      (Array.isArray(o.reviews) && o.reviews.length > 0) ||
+      (Array.isArray(o.instaVideos) && o.instaVideos.length > 0) ||
+      (Array.isArray(o.pcBanners) && o.pcBanners.length > 0) ||
+      (Array.isArray(o.mobileBanners) && o.mobileBanners.length > 0) ||
+      (typeof o.whyText === "string" && o.whyText.trim().length > 0)
+    );
+
+    if (hasContent(localObj)) return localObj;
+    if (hasContent(embObj)) {
+      try { localStorage.setItem(EXTRA_KEY, JSON.stringify(embObj)); } catch(e) {}
+      return embObj;
+    }
+    return localObj || embObj || {};
+  }
+
+  function syncEmbeddedExtraTag(targetDoc) {
+    const d = getBestExtraData();
+    if (!d || Object.keys(d).length === 0) return;
+    const doc = targetDoc || document;
+    let emb = doc.getElementById("rf-embedded-extra-data");
+    if (!emb) {
+      emb = doc.createElement("script");
+      emb.id = "rf-embedded-extra-data";
+      emb.type = "application/json";
+      doc.body.appendChild(emb);
+    }
+    emb.textContent = JSON.stringify(d);
+  }
+
+  function buildCustomSectionsHtml(data) {
+    const whyTitle = data.whyTitle || "Neden Ranza Fabrikası?";
+    const whyText = (data.whyText || "").replace(/\n/g, "<br>");
+    const reviews = Array.isArray(data.reviews) ? data.reviews : [];
+    const instaUrl = data.instagramUrl || "https://www.instagram.com/";
+    const instaVideos = Array.isArray(data.instaVideos) ? data.instaVideos : [];
+
+    let html =
+      '<div class="bg-white border border-stone-200/80 rounded-2xl p-6 md:p-8 shadow-sm">' +
+        '<h2 class="text-xl md:text-2xl font-bold text-stone-900 mb-3">' + whyTitle + '</h2>' +
+        '<div class="text-sm md:text-base text-stone-700 leading-relaxed">' + whyText + '</div>' +
+      '</div>';
+
+    if (reviews.length > 0) {
+      const revCards = reviews.map(r =>
+        '<div class="rf-review-card shadow-sm">' +
+          (r.image ? '<div class="aspect-square w-full bg-stone-100 overflow-hidden"><img src="' + r.image + '" class="w-full h-full object-cover" alt="Müşteri Kurulumu"></div>' : '') +
+          '<div class="p-4 flex-1 flex flex-col justify-between">' +
+            '<p class="text-sm text-stone-700 leading-relaxed mb-3">“' + (r.comment || '') + '”</p>' +
+            '<div class="text-xs font-bold text-stone-900">' + (r.name || '') + (r.city ? ' <span class="font-normal text-stone-500">• ' + r.city + '</span>' : '') + '</div>' +
+          '</div>' +
+        '</div>'
+      ).join('');
+
+      html +=
+        '<div>' +
+          '<div class="flex items-center justify-between mb-4">' +
+            '<h3 class="text-lg md:text-xl font-bold text-stone-900">Müşteri Memnuniyeti & Kurulum Fotoğrafları</h3>' +
+            '<span class="text-xs text-stone-500">Sağa kaydırın →</span>' +
+          '</div>' +
+          '<div class="rf-h-scroll">' + revCards + '</div>' +
+        '</div>';
+    }
+
+    const vidCards = instaVideos.map(url => {
+      const cleanUrl = String(url || '').split('?')[0].replace(/\/$/, '');
+      const embedUrl = cleanUrl + '/embed/';
+      return '<div class="rf-video-card shadow-sm">' +
+        '<iframe src="' + embedUrl + '" class="w-full h-[460px] border-0" scrolling="no" allowtransparency="true" allow="encrypted-media"></iframe>' +
+      '</div>';
+    }).join('');
+
+    html +=
+      '<div class="bg-white border border-stone-200/80 rounded-2xl p-5 md:p-6 shadow-sm">' +
+        '<div class="flex flex-wrap items-center justify-between gap-3 mb-4">' +
+          '<div>' +
+            '<h3 class="text-lg md:text-xl font-bold text-stone-900">Instagram’da Sizden Gelen Videolar</h3>' +
+            '<p class="text-xs text-stone-500 mt-0.5">Müşterilerimizin paylaştığı kurulum ve kullanım videoları</p>' +
+          '</div>' +
+          '<a href="' + instaUrl + '" target="_blank" rel="noopener" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-stone-900 text-white text-xs font-semibold hover:bg-stone-800 transition">📸 Instagram Sayfamızı Ziyaret Et</a>' +
+        '</div>' +
+        (vidCards ? '<div class="rf-h-scroll">' + vidCards + '</div>' : '<p class="text-xs text-stone-500">Henüz Instagram videosu eklenmedi.</p>') +
+      '</div>';
+
+    return html;
+  }
+
+  function restoreHomepageBlocksAfterGate() {
+    const homeView = document.getElementById("home-view");
+    const catView = document.getElementById("category-page-view");
+    if (!homeView) return;
+
+    const inCategory = catView && !catView.classList.contains("hidden");
+    if (inCategory) return;
+
+    const data = getBestExtraData();
+
+    const firstSec = homeView.querySelector("section");
+    if (firstSec && (firstSec.textContent.includes("Sağlam Çelik Destekli") || firstSec.textContent.includes("Sepet Avantajı"))) {
+      firstSec.style.setProperty("display", "none", "important");
+    }
+    const oldWhy = document.getElementById("neden-biz");
+    if (oldWhy) oldWhy.style.setProperty("display", "none", "important");
+
+    let bannerWrap = document.getElementById("rf-hero-banner-wrap");
+    if (!bannerWrap) {
+      bannerWrap = document.createElement("div");
+      bannerWrap.id = "rf-hero-banner-wrap";
+      homeView.insertAdjacentElement("afterbegin", bannerWrap);
+    }
+    bannerWrap.style.setProperty("display", "block", "important");
+
+    let trustStrip = document.getElementById("rf-trust-strip");
+    if (!trustStrip) {
+      trustStrip = document.createElement("div");
+      trustStrip.id = "rf-trust-strip";
+      trustStrip.innerHTML =
+        '<div class="rf-trust-grid">' +
+          '<div class="rf-trust-item"><span>🛡️</span><span>150 Kilo Taşıma Kapasitesi</span></div>' +
+          '<div class="rf-trust-item"><span>✅</span><span>2 Yıl Garanti</span></div>' +
+          '<div class="rf-trust-item"><span>🔩</span><span>Yatak Altlarımız Çelik Destekli</span></div>' +
+          '<div class="rf-trust-item"><span>💳</span><span>Kapıda Ödeme</span></div>' +
+        '</div>';
+      bannerWrap.insertAdjacentElement("afterend", trustStrip);
+    }
+    trustStrip.style.setProperty("display", "block", "important");
+
+    let customSec = document.getElementById("rf-custom-sections");
+    if (!customSec) {
+      customSec = document.createElement("section");
+      customSec.id = "rf-custom-sections";
+      customSec.className = "max-w-6xl mx-auto px-4 py-8 space-y-10";
+      homeView.appendChild(customSec);
+    }
+    if (customSec.parentElement !== homeView) {
+      homeView.appendChild(customSec);
+    }
+    if (!customSec.innerHTML || customSec.innerHTML.trim().length < 20) {
+      customSec.innerHTML = buildCustomSectionsHtml(data);
+    }
+    customSec.style.setProperty("display", "block", "important");
+    customSec.style.setProperty("visibility", "visible", "important");
+    customSec.style.setProperty("opacity", "1", "important");
+  }
+
+  const origConfirm = window.confirmLocationSelection;
+  if (typeof origConfirm === "function") {
+    window.confirmLocationSelection = function() {
+      const r = origConfirm.apply(this, arguments);
+      setTimeout(restoreHomepageBlocksAfterGate, 30);
+      setTimeout(restoreHomepageBlocksAfterGate, 180);
+      setTimeout(restoreHomepageBlocksAfterGate, 500);
+      return r;
+    };
+  }
+
+  const origShowHome = window.showHomePage;
+  if (typeof origShowHome === "function") {
+    window.showHomePage = function() {
+      const r = origShowHome.apply(this, arguments);
+      setTimeout(restoreHomepageBlocksAfterGate, 30);
+      setTimeout(restoreHomepageBlocksAfterGate, 180);
+      return r;
+    };
+  }
+
+  const origExport = window.exportForGitHub;
+  if (typeof origExport === "function") {
+    window.exportForGitHub = function() {
+      syncEmbeddedExtraTag(document);
+      return origExport.apply(this, arguments);
+    };
+  }
+
+  document.addEventListener("DOMContentLoaded", function() {
+    syncEmbeddedExtraTag(document);
+    restoreHomepageBlocksAfterGate();
+    setTimeout(restoreHomepageBlocksAfterGate, 250);
+    setTimeout(restoreHomepageBlocksAfterGate, 800);
+  });
+
+  setInterval(function() {
+    syncEmbeddedExtraTag(document);
+    restoreHomepageBlocksAfterGate();
+  }, 400);
+})();
+</script>
 </body></html>
