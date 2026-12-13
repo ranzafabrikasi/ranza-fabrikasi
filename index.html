@@ -3989,4 +3989,43 @@
     setInterval(cleanAllProductCards, 250);
   })();
 </script>
+<script id="rf-category-label-script">
+  (function() {
+    function updateCategoryCardLabels() {
+      const catGrid = document.getElementById('category-grid');
+      if (!catGrid) return;
+
+      const cards = Array.from(catGrid.children);
+      cards.forEach((card, idx) => {
+        // Karta ait kategori adini bul (h3 basligindan veya state.categories dizisinden)
+        let catName = '';
+        const h3 = card.querySelector('h3');
+        if (h3 && h3.textContent.trim()) {
+          catName = h3.textContent.trim();
+          // Ustteki gizli/kucuk h3 basligini tek satirda kalabalik yapmamasi icin gizle
+          if (h3.parentElement && h3.parentElement.querySelector('p')) {
+            h3.style.display = 'none';
+          }
+        } else if (typeof state !== 'undefined' && Array.isArray(state.categories) && state.categories[idx]) {
+          catName = state.categories[idx].name || state.categories[idx].title || '';
+        }
+
+        if (!catName) return;
+
+        // "Modelleri ve Renkleri Gör" yazisini bulup kategori adiyla degistir
+        card.querySelectorAll('span, div, p').forEach(el => {
+          if (el.children.length === 0 && el.textContent.trim().includes('Modelleri ve Renkleri Gör')) {
+            el.textContent = catName;
+            el.style.fontWeight = '700';
+            el.style.color = '#1c1917';
+            el.style.fontSize = '14px';
+          }
+        });
+      });
+    }
+
+    window.addEventListener('DOMContentLoaded', updateCategoryCardLabels);
+    setInterval(updateCategoryCardLabels, 250);
+  })();
+</script>
 </body></html>
