@@ -1005,8 +1005,8 @@
           </div>
 
           <div class="sm:col-span-2 lg:col-span-3">
-            <label class="block text-xs font-bold text-muted mb-1">Ürün Açıklaması *</label>
-            <textarea id="prod-desc" required="" rows="2" class="w-full border border-line rounded-xl px-3 py-2 bg-white"></textarea>
+            <label class="block text-xs font-bold text-muted mb-1">Ürün Açıklaması (Opsiyonel)</label>
+            <textarea id="prod-desc" rows="2" class="w-full border border-line rounded-xl px-3 py-2 bg-white"></textarea>
           </div>
           <div class="sm:col-span-2 lg:col-span-3">
             <label class="block text-xs font-bold text-muted mb-1">Teknik Özellikler (Her satıra bir özellik yazın)</label>
@@ -4476,6 +4476,42 @@
 
     window.addEventListener('DOMContentLoaded', bindCategoryEditDirectly);
     setInterval(bindCategoryEditDirectly, 250);
+  })();
+</script>
+<script id="rf-prod-save-fix">
+  (function() {
+    function fixProductForm() {
+      const saveProdBtn = Array.from(document.querySelectorAll('button')).find(b =>
+        b.textContent.trim() === 'Ürünü Kaydet' || b.textContent.trim() === 'Ürünü Güncelle'
+      );
+      if (!saveProdBtn) return;
+
+      const formBox = saveProdBtn.closest('form, div.rounded-2xl, div.border') || saveProdBtn.parentElement.parentElement;
+      if (!formBox) return;
+
+      // Açıklama ve teknik özellikler alanlarından required zorunluluğunu kaldır
+      formBox.querySelectorAll('textarea').forEach(ta => ta.removeAttribute('required'));
+      formBox.querySelectorAll('label, div, span').forEach(lbl => {
+        if (lbl.children.length === 0 && lbl.textContent.includes('Ürün Açıklaması')) {
+          lbl.textContent = 'Ürün Açıklaması (Opsiyonel)';
+        }
+      });
+
+      // Kaydet butonuna basıldığında açıklama boşsa otomatik "-" koy ki orijinal JS doğrulamasına takılmasın
+      if (saveProdBtn.dataset.rfProdBound !== '1') {
+        saveProdBtn.dataset.rfProdBound = '1';
+        saveProdBtn.addEventListener('click', () => {
+          const textareas = formBox.querySelectorAll('textarea');
+          if (textareas[0] && !textareas[0].value.trim()) {
+            textareas[0].value = '-';
+            textareas[0].dispatchEvent(new Event('input', { bubbles: true }));
+          }
+        }, true);
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', fixProductForm);
+    setInterval(fixProductForm, 300);
   })();
 </script>
 </body></html>
