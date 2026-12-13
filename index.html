@@ -4657,15 +4657,26 @@
                 <div class="w-full h-full group-hover:scale-105 transition duration-300">
                   ${getProductCoverVisual(p)}
                 </div>
-                
+                ${colorSlides.length > 1 ? `
+                  <span class="absolute bottom-3 right-3 bg-white/95 backdrop-blur border border-line text-ink text-[11px] font-bold px-2.5 py-1 rounded-full shadow-sm">
+                    ${colorSlides.length} Renk Seçeneği →
+                  </span>
+                ` : ''}
               </div>
 
               <div class="p-6">
                 <div class="text-xs font-bold text-terracotta mb-1">${p.kategori}</div>
                 <h3 class="font-extrabold text-lg text-ink group-hover:text-terracotta transition leading-snug mb-2">${p.ad}</h3>
-                <p class="hidden">${p.aciklama}</p>
+                <p class="text-xs sm:text-sm text-muted line-clamp-2 mb-3">${p.aciklama}</p>
 
-                
+                ${colorSlides.length > 0 ? `
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    <span class="text-[11px] text-muted font-medium">Renkler:</span>
+                    ${colorSlides.map(s => `
+                      <span class="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-linen border border-line text-ink">${s.renk}</span>
+                    `).join('')}
+                  </div>
+                ` : ''}
               </div>
             </div>
 
@@ -5727,7 +5738,7 @@
         }
       } catch (e) {}
 
-      try { const le = localStorage.getItem('rf_extra_site_data_v1'); let en = cloneDoc.querySelector('#rf-embedded-extra-data'); if (le) { if (!en) { en = cloneDoc.createElement('script'); en.id = 'rf-embedded-extra-data'; en.type = 'application/json'; cloneDoc.body.appendChild(en); } en.textContent = le; } } catch(e) {} const htmlContent = "<!DOCTYPE html>\n" + cloneDoc.outerHTML;
+      const htmlContent = "<!DOCTYPE html>\n" + cloneDoc.outerHTML;
       const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
       const link = document.createElement('a');
       link.href = URL.createObjectURL(blob);
@@ -5951,6 +5962,30 @@
     }
 
     let extraData = loadExtraData();
+    (function ensureEmbeddedHydration() {
+      const embeddedEl = document.getElementById('rf-embedded-extra-data');
+      if (!embeddedEl || !embeddedEl.textContent.trim()) return;
+      try {
+        const emb = JSON.parse(embeddedEl.textContent);
+        if (emb) {
+          if ((!Array.isArray(extraData.reviews) || !extraData.reviews.length) && Array.isArray(emb.reviews) && emb.reviews.length) {
+            extraData.reviews = emb.reviews;
+          }
+          if ((!Array.isArray(extraData.instaVideos) || !extraData.instaVideos.length) && Array.isArray(emb.instaVideos) && emb.instaVideos.length) {
+            extraData.instaVideos = emb.instaVideos;
+          }
+          if ((!Array.isArray(extraData.pcBanners) || !extraData.pcBanners.length) && Array.isArray(emb.pcBanners) && emb.pcBanners.length) {
+            extraData.pcBanners = emb.pcBanners;
+          }
+          if ((!Array.isArray(extraData.mobileBanners) || !extraData.mobileBanners.length) && Array.isArray(emb.mobileBanners) && emb.mobileBanners.length) {
+            extraData.mobileBanners = emb.mobileBanners;
+          }
+          if (emb.instagramUrl && (!extraData.instagramUrl || extraData.instagramUrl === 'https://www.instagram.com/')) {
+            extraData.instagramUrl = emb.instagramUrl;
+          }
+        }
+      } catch (e) {}
+    })();
     function saveExtraData() {
       try { localStorage.setItem(EXTRA_KEY, JSON.stringify(extraData)); } catch(e) {}
       let el = document.getElementById('rf-embedded-extra-data');
