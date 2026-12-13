@@ -4459,25 +4459,28 @@
 </script>
 
 
-<script id="rf-prod-media-fix">
+
+
+<script id="rf-master-prod-fix">
   (function() {
     let pendingImages = [];
     let editingProductTitle = '';
     let isRunning = false;
 
+    // 1. Gorselleri 650px genisliginde ve hafif JPEG olarak sikistir (localStorage kotasini doldurmaz)
     function compressImageFile(file) {
       return new Promise((resolve) => {
         const reader = new FileReader();
         reader.onload = (ev) => {
           const img = new Image();
           img.onload = () => {
-            const maxW = 850;
+            const maxW = 650;
             let w = img.width, h = img.height;
             if (w > maxW) { h = Math.round(h * (maxW / w)); w = maxW; }
             const canvas = document.createElement('canvas');
             canvas.width = w; canvas.height = h;
             canvas.getContext('2d').drawImage(img, 0, 0, w, h);
-            resolve(canvas.toDataURL('image/jpeg', 0.80));
+            resolve(canvas.toDataURL('image/jpeg', 0.68));
           };
           img.onerror = () => resolve(ev.target.result);
           img.src = ev.target.result;
@@ -4486,13 +4489,73 @@
       });
     }
 
+    function showToast(msg, isError) {
+      let t = document.getElementById('rf-save-toast');
+      if (!t) {
+        t = document.createElement('div');
+        t.id = 'rf-save-toast';
+        t.style.cssText = 'position:fixed;bottom:24px;right:24px;z-index:99999;color:#fff;padding:12px 20px;border-radius:12px;font-weight:700;font-size:14px;box-shadow:0 10px 25px rgba(0,0,0,0.25);transition:opacity 0.3s;';
+        document.body.appendChild(t);
+      }
+      t.style.background = isError ? '#dc2626' : '#16a34a';
+      t.textContent = msg;
+      t.style.opacity = '1';
+      setTimeout(() => { t.style.opacity = '0'; }, 3200);
+    }
+
+    // 2. Hafizada yer acmak icin eski/gereksiz Base64 yedeklerini temizle ve guvenle kaydet
+    function safeSaveToStorage(key, dataObj) {
+      const jsonStr = JSON.stringify(dataObj);
+      try {
+        localStorage.setItem(key, jsonStr);
+        return true;
+      } catch (e) {
+        // Kota dolduysa diger eski anahtarlari temizleyip tekrar dene
+        for (let i = localStorage.length - 1; i >= 0; i--) {
+          const k = localStorage.key(i);
+          if (k !== key && k !== 'rf_material_qualities_v1') {
+            localStorage.removeItem(k);
+          }
+        }
+        try {
+          localStorage.setItem(key, jsonStr);
+          return true;
+        } catch (e2) {
+          return false;
+        }
+      }
+    }
+
+    // 3. Tum sayfadaki ve yonetim panelindeki urun listelerini aninda guncelle
+    function getStorageKeyAndData() {
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        const raw = localStorage.getItem(k);
+        if (!raw || (!raw.startsWith('{') && !raw.startsWith('['))) continue;
+        try {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.products)) return { key: k, data: parsed, list: parsed.products };
+          if (Array.isArray(parsed) && parsed.length > 0 && ('price' in parsed[0] || 'category' in parsed[0])) {
+            return { key: k, data: parsed, list: parsed };
+          }
+        } catch(e) {}
+      }
+      // Hic kayit yoksa gomulu script etiketinden oku
+      const emb = document.querySelector('script[type="application/json"]:not(#rf-embedded-materials)');
+      if (emb && emb.textContent.trim()) {
+        try {
+          const parsed = JSON.parse(emb.textContent);
+          if (parsed && Array.isArray(parsed.products)) return { key: 'ranza_fabrikasi_state', data: parsed, list: parsed.products };
+        } catch(e) {}
+      }
+      return null;
+    }
+
     function hideDescAndColors() {
       document.querySelectorAll('button').forEach(btn => {
         if (!btn.textContent.includes('Renkleri Gör')) return;
         let card = btn.parentElement;
-        while (card && card.parentElement && !card.parentElement.classList.contains('grid')) {
-          card = card.parentElement;
-        }
+        while (card && card.parentElement && !card.parentElement.classList.contains('grid')) card = card.parentElement;
         if (!card || card.closest('#product-modal') || card.closest('#admin-panel')) return;
 
         card.querySelectorAll('div, p, span').forEach(el => {
@@ -4503,7 +4566,6 @@
             if (t === 'Renkler:' && el.parentElement) el.parentElement.classList.add('rf-card-hidden');
           }
         });
-
         card.querySelectorAll('p').forEach(p => {
           if (p.classList.contains('rf-card-hidden')) return;
           const t = (p.textContent || '').trim();
@@ -4512,24 +4574,6 @@
           }
         });
       });
-
-      const modal = document.getElementById('product-modal');
-      if (modal && !modal.classList.contains('hidden')) {
-        const badge = document.getElementById('active-slide-color-name');
-        if (badge && !badge.classList.contains('rf-card-hidden')) {
-          badge.classList.add('rf-card-hidden');
-          if (badge.parentElement && badge.parentElement.textContent.trim().startsWith('Renk:')) {
-            badge.parentElement.classList.add('rf-card-hidden');
-          }
-        }
-        modal.querySelectorAll('p').forEach(p => {
-          if (p.classList.contains('rf-card-hidden')) return;
-          const t = (p.textContent || '').trim();
-          if (!p.closest('#rf-material-quality-box') && !t.includes('teslimat') && !t.includes('Kurulum') && !t.includes('uyumlu') && !t.includes('indirim')) {
-            p.classList.add('rf-card-hidden');
-          }
-        });
-      }
     }
 
     function enhanceProductForm() {
@@ -4576,7 +4620,6 @@
           const dataUrl = await compressImageFile(f);
           if (pendingImages.length > 0) pendingImages[0] = dataUrl;
           else pendingImages.push(dataUrl);
-          syncImagesToOriginalInputs(formBox);
           renderGalleryThumbs();
         });
       }
@@ -4592,12 +4635,12 @@
               const url = await compressImageFile(f);
               pendingImages.push(url);
             }
-            syncImagesToOriginalInputs(formBox);
             renderGalleryThumbs();
           }, true);
         }
       }
 
+      // Yonetim panelindeki urun satirlarinda "Duzenle" butonunu yakala
       const sectionWrap = formBox.parentElement;
       if (sectionWrap) {
         Array.from(sectionWrap.querySelectorAll('button')).forEach(btn => {
@@ -4612,63 +4655,101 @@
             editingProductTitle = titleEl ? titleEl.textContent.trim() : '';
 
             setTimeout(() => {
-              const found = findProductInStorage(editingProductTitle);
-              if (found) {
-                pendingImages = extractProductImages(found).slice();
-                syncImagesToOriginalInputs(formBox);
-                renderGalleryThumbs();
+              const store = getStorageKeyAndData();
+              if (store && editingProductTitle) {
+                const found = store.list.find(item => (item.name || item.title || '').trim() === editingProductTitle);
+                if (found) {
+                  const out = [];
+                  if (found.cover) out.push(found.cover);
+                  if (found.image && !out.includes(found.image)) out.push(found.image);
+                  if (Array.isArray(found.images)) found.images.forEach(u => { if (u && !out.includes(u)) out.push(u); });
+                  if (Array.isArray(found.colors)) found.colors.forEach(c => { const u = c && (c.image || c.img); if (u && !out.includes(u)) out.push(u); });
+                  pendingImages = out;
+                  renderGalleryThumbs();
+                }
               }
             }, 80);
           }, true);
         });
       }
 
-      if (saveProdBtn.dataset.rfSaveMediaBound !== '1') {
-        saveProdBtn.dataset.rfSaveMediaBound = '1';
-        saveProdBtn.addEventListener('click', () => {
+      // DOGRUDAN KAYDETME VE GUNCELLEME ISLEYICISI
+      if (saveProdBtn.dataset.rfMasterSave !== '1') {
+        saveProdBtn.dataset.rfMasterSave = '1';
+        saveProdBtn.addEventListener('click', (e) => {
+          e.preventDefault();
+          e.stopImmediatePropagation();
+
+          const selects = formBox.querySelectorAll('select');
+          const typeVal = selects[0] ? selects[0].value : 'ranza';
+          const catVal = selects[1] ? selects[1].value : '';
+          const ruleVal = selects[2] ? selects[2].value : 'standard';
+
+          const textInputs = Array.from(formBox.querySelectorAll('input[type="text"], input:not([type]), input[type="number"]'))
+            .filter(inp => inp.type !== 'file' && !inp.placeholder.includes('Foto dosya') && inp.value !== 'Saf Beyaz' && inp.value !== 'Antrasit Gri');
+
+          const modelName = textInputs[0] ? textInputs[0].value.trim() : '';
+          const basePrice = textInputs[1] ? Number(textInputs[1].value) || 0 : 0;
+          const badgeText = textInputs[2] ? textInputs[2].value.trim() : '';
+
           const textareas = formBox.querySelectorAll('textarea');
-          if (textareas[0] && !textareas[0].value.trim()) {
-            textareas[0].value = '-';
-            textareas[0].dispatchEvent(new Event('input', { bubbles: true }));
+          const descVal = textareas[0] ? textareas[0].value.trim() : '';
+          const specsRaw = textareas[1] ? textareas[1].value.trim() : '';
+          const specsArr = specsRaw ? specsRaw.split('\n').map(s => s.trim()).filter(Boolean) : [];
+
+          if (!modelName) {
+            showToast('Lütfen Model Adı girin!', true);
+            return;
           }
-          syncImagesToOriginalInputs(formBox);
 
-          const modelInput = Array.from(formBox.querySelectorAll('input[type="text"], input:not([type])'))
-            .find(inp => inp.value.trim().length > 0 && !inp.value.startsWith('data:image') && !inp.value.startsWith('gorseller/') && inp.value !== 'Saf Beyaz');
-          const savedName = modelInput ? modelInput.value.trim() : editingProductTitle;
-          const snapshot = pendingImages.slice();
+          const store = getStorageKeyAndData();
+          if (!store) {
+            showToast('Kayıt deposu bulunamadı!', true);
+            return;
+          }
 
+          const targetTitle = editingProductTitle || modelName;
+          let existing = store.list.find(item => (item.name || item.title || '').trim() === targetTitle);
+
+          const finalImages = pendingImages.length > 0
+            ? pendingImages.slice()
+            : (existing ? (existing.images || (existing.cover ? [existing.cover] : [])) : []);
+
+          const productObj = existing || { id: 'prod_' + Date.now() };
+          productObj.name = modelName;
+          productObj.title = modelName;
+          productObj.type = typeVal;
+          productObj.category = catVal || productObj.category || '3 Kişilik Yavrulu Ranza';
+          productObj.price = basePrice;
+          productObj.badge = badgeText;
+          productObj.desc = descVal;
+          productObj.description = descVal;
+          productObj.specs = specsArr;
+          productObj.discountRule = ruleVal;
+
+          if (finalImages.length > 0) {
+            productObj.cover = finalImages[0];
+            productObj.image = finalImages[0];
+            productObj.images = finalImages;
+            productObj.colors = finalImages.map((u, idx) => ({ name: 'Görsel ' + (idx + 1), image: u }));
+          }
+
+          if (!existing) {
+            store.list.push(productObj);
+          }
+
+          const ok = safeSaveToStorage(store.key, store.data);
+          if (!ok) {
+            showToast('HATA: Tarayıcı hafızası dolu! Daha az veya küçük fotoğraf seçin.', true);
+            return;
+          }
+
+          showToast('✓ Ürün ve görseller kaydedildi! Sayfa yenileniyor...', false);
           setTimeout(() => {
-            if (savedName && snapshot.length > 0) {
-              writeImagesToProductStorage(savedName, snapshot);
-            }
-            pendingImages = [];
-            editingProductTitle = '';
-            renderGalleryThumbs();
-          }, 120);
+            location.reload();
+          }, 600);
         }, true);
       }
-    }
-
-    function syncImagesToOriginalInputs(formBox) {
-      if (!pendingImages.length) return;
-      const addColorBtn = Array.from(formBox.querySelectorAll('button')).find(b => b.textContent.includes('Yeni Renk'));
-      let photoInputs = Array.from(formBox.querySelectorAll('input[placeholder*="Foto dosya"], input[placeholder*="dosya adı"]'));
-
-      let safety = 0;
-      while (addColorBtn && photoInputs.length < pendingImages.length && photoInputs.length < 30 && safety < 35) {
-        safety++;
-        addColorBtn.click();
-        photoInputs = Array.from(formBox.querySelectorAll('input[placeholder*="Foto dosya"], input[placeholder*="dosya adı"]'));
-      }
-
-      pendingImages.forEach((imgUrl, idx) => {
-        if (photoInputs[idx]) {
-          photoInputs[idx].value = imgUrl;
-          photoInputs[idx].dispatchEvent(new Event('input', { bubbles: true }));
-          photoInputs[idx].dispatchEvent(new Event('change', { bubbles: true }));
-        }
-      });
     }
 
     function renderGalleryThumbs() {
@@ -4692,61 +4773,6 @@
       renderGalleryThumbs();
     };
 
-    function findProductInStorage(title) {
-      if (!title) return null;
-      for (let i = 0; i < localStorage.length; i++) {
-        const raw = localStorage.getItem(localStorage.key(i));
-        if (!raw || !raw.includes(title)) continue;
-        try {
-          const parsed = JSON.parse(raw);
-          const list = Array.isArray(parsed) ? parsed : (parsed && Array.isArray(parsed.products) ? parsed.products : null);
-          if (list) {
-            const p = list.find(item => (item.name || item.title || '').trim() === title);
-            if (p) return p;
-          }
-        } catch(e) {}
-      }
-      return null;
-    }
-
-    function extractProductImages(p) {
-      const out = [];
-      if (p.cover) out.push(p.cover);
-      if (p.image && !out.includes(p.image)) out.push(p.image);
-      if (Array.isArray(p.images)) p.images.forEach(u => { if (u && !out.includes(u)) out.push(u); });
-      if (Array.isArray(p.colors)) {
-        p.colors.forEach(c => {
-          const u = typeof c === 'string' ? c : (c.image || c.img || c.url);
-          if (u && !out.includes(u)) out.push(u);
-        });
-      }
-      return out;
-    }
-
-    function writeImagesToProductStorage(title, imgs) {
-      for (let i = 0; i < localStorage.length; i++) {
-        const k = localStorage.key(i);
-        const raw = localStorage.getItem(k);
-        if (!raw || !raw.includes(title)) continue;
-        try {
-          const parsed = JSON.parse(raw);
-          const list = Array.isArray(parsed) ? parsed : (parsed && Array.isArray(parsed.products) ? parsed.products : null);
-          if (list) {
-            const p = list.find(item => (item.name || item.title || '').trim() === title);
-            if (p) {
-              p.cover = imgs[0];
-              p.image = imgs[0];
-              p.images = imgs.slice();
-              p.colors = imgs.map((u, idx) => ({ name: 'Görsel ' + (idx + 1), image: u }));
-              localStorage.setItem(k, JSON.stringify(parsed));
-              location.reload();
-              return;
-            }
-          }
-        } catch(e) {}
-      }
-    }
-
     function safeRun() {
       if (isRunning) return;
       isRunning = true;
@@ -4760,87 +4786,6 @@
 
     window.addEventListener('DOMContentLoaded', safeRun);
     setInterval(safeRun, 500);
-  })();
-</script>
-<script id="rf-prod-sync-fix">
-  (function() {
-    function showToast(msg) {
-      let t = document.getElementById('rf-save-toast');
-      if (!t) {
-        t = document.createElement('div');
-        t.id = 'rf-save-toast';
-        t.style.cssText = 'position:fixed;bottom:24px;right:24px;z-index:99999;background:#16a34a;color:#fff;padding:12px 20px;border-radius:12px;font-weight:700;font-size:14px;box-shadow:0 10px 25px rgba(0,0,0,0.2);transition:opacity 0.3s;';
-        document.body.appendChild(t);
-      }
-      t.textContent = msg;
-      t.style.opacity = '1';
-      setTimeout(() => { t.style.opacity = '0'; }, 2500);
-    }
-
-    function syncAllStorageToCatalog() {
-      // 1. Tum localStorage anahtarlarindaki guncel urun gorsellerini topla
-      const productImageMap = {};
-      for (let i = 0; i < localStorage.length; i++) {
-        const raw = localStorage.getItem(localStorage.key(i));
-        if (!raw || !raw.startsWith('{') && !raw.startsWith('[')) continue;
-        try {
-          const parsed = JSON.parse(raw);
-          const list = Array.isArray(parsed) ? parsed : (parsed && Array.isArray(parsed.products) ? parsed.products : null);
-          if (list) {
-            list.forEach(p => {
-              const title = (p.name || p.title || '').trim();
-              const img = p.cover || p.image || (Array.isArray(p.images) && p.images[0]) || (Array.isArray(p.colors) && p.colors[0] && (p.colors[0].image || p.colors[0].img));
-              if (title && img && !img.startsWith('data:image/svg')) {
-                productImageMap[title] = img;
-              }
-            });
-          }
-        } catch(e) {}
-      }
-
-      // 2. Sayfadaki tum urun kartlarinin kapak gorsellerini dogrudan guncelle
-      document.querySelectorAll('button').forEach(btn => {
-        if (!btn.textContent.includes('Renkleri Gör')) return;
-        let card = btn.parentElement;
-        while (card && card.parentElement && !card.parentElement.classList.contains('grid')) {
-          card = card.parentElement;
-        }
-        if (!card || card.closest('#product-modal') || card.closest('#admin-panel')) return;
-
-        const heading = card.querySelector('h3, h4');
-        const title = heading ? heading.textContent.trim() : '';
-        if (title && productImageMap[title]) {
-          const imgEl = card.querySelector('img');
-          if (imgEl && imgEl.getAttribute('src') !== productImageMap[title]) {
-            imgEl.src = productImageMap[title];
-          }
-        }
-      });
-    }
-
-    function bindSaveFeedback() {
-      const saveProdBtn = Array.from(document.querySelectorAll('button')).find(b =>
-        b.textContent.trim() === 'Ürünü Kaydet' || b.textContent.trim() === 'Ürünü Güncelle'
-      );
-      if (!saveProdBtn || saveProdBtn.dataset.rfToastBound === '1') return;
-      saveProdBtn.dataset.rfToastBound = '1';
-
-      saveProdBtn.addEventListener('click', () => {
-        setTimeout(() => {
-          syncAllStorageToCatalog();
-          showToast('✓ Ürün ve görseller kaydedildi!');
-        }, 250);
-      });
-    }
-
-    window.addEventListener('DOMContentLoaded', () => {
-      syncAllStorageToCatalog();
-      bindSaveFeedback();
-    });
-    setInterval(() => {
-      syncAllStorageToCatalog();
-      bindSaveFeedback();
-    }, 600);
   })();
 </script>
 </body></html>
