@@ -1,37 +1,6 @@
 ﻿<!DOCTYPE html>
 <html lang="tr"><head>
-<script id="rf-bridge-init">
-  (function() {
-    // Sayfa yuklenmeden once, bizim kaydettigimiz urunleri ana script'in kullandigi tum olasi localStorage anahtarlarina ve DOM'a esitle
-    const customRaw = localStorage.getItem('rf_catalog_data_v1');
-    if (customRaw) {
-      try {
-        const customObj = JSON.parse(customRaw);
-        const customProducts = customObj.products || [];
-        if (customProducts.length > 0) {
-          for (let i = 0; i < localStorage.length; i++) {
-            const k = localStorage.key(i);
-            if (k === 'rf_catalog_data_v1' || k === 'rf_material_qualities_v1') continue;
-            const raw = localStorage.getItem(k);
-            if (raw && raw.includes('"products"')) {
-              try {
-                const parsed = JSON.parse(raw);
-                if (parsed && Array.isArray(parsed.products)) {
-                  customProducts.forEach(cp => {
-                    const idx = parsed.products.findIndex(p => (p.name || p.title || '').trim() === (cp.name || '').trim());
-                    if (idx >= 0) parsed.products[idx] = Object.assign({}, parsed.products[idx], cp);
-                    else parsed.products.push(cp);
-                  });
-                  localStorage.setItem(k, JSON.stringify(parsed));
-                }
-              } catch(e) {}
-            }
-          }
-        }
-      } catch(e) {}
-    }
-  })();
-</script>
+
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Ranza Fabrikası | Üreticiden Doğrudan Evinize</title>
@@ -4493,13 +4462,13 @@
 
 
 
+
 <script id="rf-master-prod-fix">
   (function() {
     let pendingImages = [];
     let editingProductTitle = '';
     let isRunning = false;
 
-    // 1. Gorselleri 650px genisliginde ve hafif JPEG olarak sikistir (localStorage kotasini doldurmaz)
     function compressImageFile(file) {
       return new Promise((resolve) => {
         const reader = new FileReader();
@@ -4535,63 +4504,35 @@
       setTimeout(() => { t.style.opacity = '0'; }, 3200);
     }
 
-    // 2. Hafizada yer acmak icin eski/gereksiz Base64 yedeklerini temizle ve guvenle kaydet
-    function safeSaveToStorage(key, dataObj) {
-      const jsonStr = JSON.stringify(dataObj);
+    function getRealProducts() {
       try {
-        localStorage.setItem(key, jsonStr);
-        return true;
-      } catch (e) {
-        // Kota dolduysa diger eski anahtarlari temizleyip tekrar dene
-        for (let i = localStorage.length - 1; i >= 0; i--) {
-          const k = localStorage.key(i);
-          if (k !== key && k !== 'rf_material_qualities_v1') {
-            localStorage.removeItem(k);
-          }
+        const raw = localStorage.getItem('rf_products');
+        if (raw) {
+          const arr = JSON.parse(raw);
+          if (Array.isArray(arr) && arr.length > 0) return arr;
         }
+      } catch(e) {}
+      if (typeof VARSAYILAN_URUNLER !== 'undefined' && Array.isArray(VARSAYILAN_URUNLER)) {
+        return JSON.parse(JSON.stringify(VARSAYILAN_URUNLER));
+      }
+      return [];
+    }
+
+    function saveRealProducts(arr) {
+      const jsonStr = JSON.stringify(arr);
+      try {
+        localStorage.setItem('rf_products', jsonStr);
+        localStorage.removeItem('rf_catalog_data_v1');
+        return true;
+      } catch(e) {
+        localStorage.removeItem('rf_catalog_data_v1');
         try {
-          localStorage.setItem(key, jsonStr);
+          localStorage.setItem('rf_products', jsonStr);
           return true;
-        } catch (e2) {
+        } catch(e2) {
           return false;
         }
       }
-    }
-
-    // 3. Tum sayfadaki ve yonetim panelindeki urun listelerini aninda guncelle
-    function getStorageKeyAndData() {
-      // 1. Once localStorage icindeki tum anahtarlari tara (products veya urunler dizisi ara)
-      for (let i = 0; i < localStorage.length; i++) {
-        const k = localStorage.key(i);
-        const raw = localStorage.getItem(k);
-        if (!raw || (!raw.startsWith('{') && !raw.startsWith('['))) continue;
-        try {
-          const parsed = JSON.parse(raw);
-          if (parsed && Array.isArray(parsed.products)) return { key: k, data: parsed, list: parsed.products };
-          if (parsed && Array.isArray(parsed.urunler)) return { key: k, data: parsed, list: parsed.urunler };
-          if (Array.isArray(parsed)) return { key: k, data: parsed, list: parsed };
-        } catch(e) {}
-      }
-      // 2. Sayfa icindeki script etiketlerinde gomulu products dizisi varsa cikar ve localStorage'a yaz
-      const scripts = Array.from(document.querySelectorAll('script'));
-      for (const s of scripts) {
-        const txt = s.textContent || '';
-        const m = txt.match(/(?:products|urunler)\s*[:=]\s*(\[\s*\{[\s\S]*?\}\s*\])/);
-        if (m) {
-          try {
-            const arr = Function('return ' + m[1])();
-            if (Array.isArray(arr) && arr.length > 0) {
-              const obj = { products: arr };
-              localStorage.setItem('rf_catalog_data_v1', JSON.stringify(obj));
-              return { key: 'rf_catalog_data_v1', data: obj, list: obj.products };
-            }
-          } catch(e) {}
-        }
-      }
-      // 3. Hicbiri yoksa yeni depo olustur ve kaydet
-      const fallback = { products: [] };
-      localStorage.setItem('rf_catalog_data_v1', JSON.stringify(fallback));
-      return { key: 'rf_catalog_data_v1', data: fallback, list: fallback.products };
     }
 
     function hideDescAndColors() {
@@ -4698,25 +4639,25 @@
             editingProductTitle = titleEl ? titleEl.textContent.trim() : '';
 
             setTimeout(() => {
-              const store = getStorageKeyAndData();
-              if (store && editingProductTitle) {
-                const found = store.list.find(item => (item.name || item.title || '').trim() === editingProductTitle);
-                if (found) {
-                  const out = [];
-                  if (found.cover) out.push(found.cover);
-                  if (found.image && !out.includes(found.image)) out.push(found.image);
-                  if (Array.isArray(found.images)) found.images.forEach(u => { if (u && !out.includes(u)) out.push(u); });
-                  if (Array.isArray(found.colors)) found.colors.forEach(c => { const u = c && (c.image || c.img); if (u && !out.includes(u)) out.push(u); });
-                  pendingImages = out;
-                  renderGalleryThumbs();
+              const list = getRealProducts();
+              const found = list.find(item => (item.ad || item.name || '').trim() === editingProductTitle);
+              if (found) {
+                const out = [];
+                if (found.gorsel) out.push(found.gorsel);
+                if (Array.isArray(found.renkGorselleri)) {
+                  found.renkGorselleri.forEach(rg => {
+                    if (rg && rg.gorsel && !out.includes(rg.gorsel)) out.push(rg.gorsel);
+                  });
                 }
+                pendingImages = out;
+                renderGalleryThumbs();
               }
             }, 80);
           }, true);
         });
       }
 
-      // DOGRUDAN KAYDETME VE GUNCELLEME ISLEYICISI
+      // ORIJINAL rf_products DIZISINE KAYDET
       if (saveProdBtn.dataset.rfMasterSave !== '1') {
         saveProdBtn.dataset.rfMasterSave = '1';
         saveProdBtn.addEventListener('click', (e) => {
@@ -4724,96 +4665,69 @@
           e.stopImmediatePropagation();
 
           const selects = formBox.querySelectorAll('select');
-          const typeVal = selects[0] ? selects[0].value : 'ranza';
-          const catVal = selects[1] ? selects[1].value : '';
-          const ruleVal = selects[2] ? selects[2].value : 'standard';
+          const turVal = selects[0] ? selects[0].value : 'ranza';
+          const kategoriVal = selects[1] ? selects[1].value : '';
+          const indirimVal = selects[2] ? selects[2].value : 'standart';
 
           const textInputs = Array.from(formBox.querySelectorAll('input[type="text"], input:not([type]), input[type="number"]'))
             .filter(inp => inp.type !== 'file' && !inp.placeholder.includes('Foto dosya') && inp.value !== 'Saf Beyaz' && inp.value !== 'Antrasit Gri');
 
-          const modelName = textInputs[0] ? textInputs[0].value.trim() : '';
-          const basePrice = textInputs[1] ? Number(textInputs[1].value) || 0 : 0;
-          const badgeText = textInputs[2] ? textInputs[2].value.trim() : '';
+          const modelAd = textInputs[0] ? textInputs[0].value.trim() : '';
+          const bazFiyat = textInputs[1] ? Number(textInputs[1].value) || 0 : 0;
+          const etiketText = textInputs[2] ? textInputs[2].value.trim() : '';
 
           const textareas = formBox.querySelectorAll('textarea');
-          const descVal = textareas[0] ? textareas[0].value.trim() : '';
-          const specsRaw = textareas[1] ? textareas[1].value.trim() : '';
-          const specsArr = specsRaw ? specsRaw.split('\n').map(s => s.trim()).filter(Boolean) : [];
+          const aciklamaVal = textareas[0] ? textareas[0].value.trim() : '-';
+          const ozellikRaw = textareas[1] ? textareas[1].value.trim() : '';
+          const ozellikArr = ozellikRaw ? ozellikRaw.split('\n').map(s => s.trim()).filter(Boolean) : [];
 
-          if (!modelName) {
+          if (!modelAd) {
             showToast('Lütfen Model Adı girin!', true);
             return;
           }
 
-          const store = getStorageKeyAndData();
-          if (!store) {
-            showToast('Kayıt deposu bulunamadı!', true);
-            return;
-          }
-
-          const targetTitle = editingProductTitle || modelName;
-          let existing = store.list.find(item => (item.name || item.title || '').trim() === targetTitle);
+          const list = getRealProducts();
+          const targetTitle = editingProductTitle || modelAd;
+          let existing = list.find(item => (item.ad || item.name || '').trim() === targetTitle);
 
           const finalImages = pendingImages.length > 0
             ? pendingImages.slice()
-            : (existing ? (existing.images || (existing.cover ? [existing.cover] : [])) : []);
+            : (existing ? [existing.gorsel].concat((existing.renkGorselleri || []).map(r => r.gorsel)).filter(Boolean) : []);
 
-          const productObj = existing || { id: 'prod_' + Date.now() };
-          productObj.name = modelName;
-          productObj.title = modelName;
-          productObj.type = typeVal;
-          productObj.category = catVal || productObj.category || '3 Kişilik Yavrulu Ranza';
-          productObj.price = basePrice;
-          productObj.badge = badgeText;
-          productObj.desc = descVal;
-          productObj.description = descVal;
-          productObj.specs = specsArr;
-          productObj.discountRule = ruleVal;
+          const productObj = existing || { id: String(Date.now()) };
+          productObj.ad = modelAd;
+          productObj.tur = turVal;
+          productObj.kategori = kategoriVal || productObj.kategori || '3 Kişilik Yavrulu Ranza';
+          productObj.fiyat = bazFiyat;
+          productObj.etiket = etiketText;
+          productObj.aciklama = aciklamaVal || '-';
+          productObj.ozellikler = ozellikArr;
+          productObj.indirimTipi = indirimVal || 'standart';
+          if (productObj.ozelIndirimTutari === undefined) productObj.ozelIndirimTutari = 0;
 
           if (finalImages.length > 0) {
-            productObj.cover = finalImages[0];
-            productObj.image = finalImages[0];
-            productObj.images = finalImages;
-            productObj.colors = finalImages.map((u, idx) => ({ name: 'Görsel ' + (idx + 1), image: u }));
+            productObj.gorsel = finalImages[0];
+            productObj.renkler = finalImages.map((_, idx) => 'Görsel ' + (idx + 1));
+            productObj.renkGorselleri = finalImages.map((u, idx) => ({
+              renk: 'Görsel ' + (idx + 1),
+              gorsel: u
+            }));
           }
 
           if (!existing) {
-            store.list.push(productObj);
+            list.push(productObj);
           }
 
-          const ok = safeSaveToStorage(store.key, store.data);
+          const ok = saveRealProducts(list);
           if (!ok) {
-            showToast('HATA: Tarayıcı hafızası dolu! Daha az veya küçük fotoğraf seçin.', true);
+            showToast('HATA: Tarayıcı hafızası dolu! Daha az fotoğraf seçip tekrar deneyin.', true);
             return;
           }
 
-          showToast('✓ Ürün ve görseller kaydedildi! Sayfa yenileniyor...', false);
+          showToast('✓ Ürün ve görseller kalıcı olarak kaydedildi!', false);
           setTimeout(() => {
-            // Sayfa yenilenmeden once tum localStorage anahtarlarini senkronize et
-            const cRaw = localStorage.getItem('rf_catalog_data_v1');
-            if (cRaw) {
-              const cList = JSON.parse(cRaw).products || [];
-              for (let j = 0; j < localStorage.length; j++) {
-                const keyName = localStorage.key(j);
-                if (keyName === 'rf_catalog_data_v1') continue;
-                const r = localStorage.getItem(keyName);
-                if (r && r.includes('"products"')) {
-                  try {
-                    const pObj = JSON.parse(r);
-                    if (pObj && Array.isArray(pObj.products)) {
-                      cList.forEach(cp => {
-                        const ix = pObj.products.findIndex(x => (x.name || x.title || '').trim() === (cp.name || '').trim());
-                        if (ix >= 0) pObj.products[ix] = Object.assign({}, pObj.products[ix], cp);
-                        else pObj.products.push(cp);
-                      });
-                      localStorage.setItem(keyName, JSON.stringify(pObj));
-                    }
-                  } catch(err) {}
-                }
-              }
-            }
             location.reload();
-          }, 600);
+          }, 500);
         }, true);
       }
     }
