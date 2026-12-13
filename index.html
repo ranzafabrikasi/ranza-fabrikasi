@@ -221,11 +221,7 @@
   .rf-mq-diff { font-size: 11.5px; font-weight: 600; color: #78716c; }
   .rf-mq-btn.active .rf-mq-diff { color: #b85d38; }
 </style>
-<style id="rf-hard-lock-css">
-  /* Urun karti ve modal icinde renk listesi / aciklama acilip kapanmasini sifir gecikmeyle engelle */
-  #active-slide-color-name { display: none !important; }
-  [data-rf-removed="1"] { display: none !important; }
-</style>
+
 </head>
 <body class="min-h-screen flex flex-col">
 
@@ -4372,28 +4368,11 @@
     setInterval(runAllMaintainers, 250);
   })();
 </script>
-<script id="rf-hard-lock-js">
-  (function() {
-    function stripForever() {
-      // 1. Tum "Renkler:" bloklarini DOM'dan tamamen sil (gizlemek yerine yok et)
-      document.querySelectorAll('div, p, span').forEach(el => {
-        if (el.closest('#admin-panel') || el.closest('#rf-admin-extra-box') || el.closest('#rf-admin-material-box')) return;
-        const txt = (el.textContent || '').trim();
-        if (txt.startsWith('Renkler:') && el.children.length > 0 && el.children.length < 60) {
-          el.remove();
-          return;
-        }
-        if (txt === 'Renkler:' && el.parentElement) {
-          el.parentElement.remove();
-          return;
-        }
-        if (txt.includes('Renk Seçeneği') && el.children.length === 0) {
-          el.remove();
-          return;
-        }
-      });
 
-      // 2. Urun kartlarindaki aciklama paragraflarini DOM'dan tamamen sil
+<script id="rf-safe-dom-cleaner">
+  (function() {
+    function cleanSafely() {
+      // 1. Kartlardaki "Renkler:" satirini ve rozetini gizle (remove yerine gizle ki JS referanslari kirilmasin)
       document.querySelectorAll('button').forEach(btn => {
         if (!btn.textContent.includes('Renkleri Gör')) return;
         let card = btn.parentElement;
@@ -4402,51 +4381,56 @@
         }
         if (!card || card.closest('#product-modal') || card.closest('#admin-panel')) return;
 
+        card.querySelectorAll('div, p, span').forEach(el => {
+          const t = (el.textContent || '').trim();
+          if (t.startsWith('Renkler:') || t === 'Renkler:' || t.includes('Renk Seçeneği')) {
+            el.style.display = 'none';
+            if (t === 'Renkler:' && el.parentElement) el.parentElement.style.display = 'none';
+          }
+        });
+
         card.querySelectorAll('p').forEach(p => {
           const t = (p.textContent || '').trim();
           if (t && !t.includes('teslimat') && !t.includes('Kurulum') && !t.includes('Ranza') && !t.includes('Dolap') && !t.includes('Masa')) {
-            p.remove();
+            p.style.display = 'none';
           }
         });
       });
 
-      // 3. Modal icindeki aciklama paragrafini, "Renk: ..." etiketini ve "1. Renk Secimi" bolumunu DOM'dan sil
+      // 2. Modal icindeki sol alt "Renk: ..." etiketini ve aciklamayi gizle
       const modal = document.getElementById('product-modal');
       if (modal) {
         const badge = document.getElementById('active-slide-color-name');
         if (badge) {
+          badge.style.display = 'none';
           if (badge.parentElement && badge.parentElement.textContent.trim().startsWith('Renk:')) {
-            badge.parentElement.remove();
-          } else {
-            badge.remove();
+            badge.parentElement.style.display = 'none';
           }
         }
-
-        modal.querySelectorAll('div, p, label, h4').forEach(el => {
-          const t = (el.textContent || '').trim();
-          if (t.startsWith('1. Renk Seçimi')) {
-            if (el.nextElementSibling) el.nextElementSibling.remove();
-            el.remove();
-            return;
-          }
-          // Modal basligi altindaki urun aciklama paragrafini kaldir
-          if (el.tagName === 'P' && !el.closest('#rf-material-quality-box') && !t.includes('teslimat') && !t.includes('Kurulum') && !t.includes('uyumlu') && !t.includes('indirim')) {
-            el.remove();
+        modal.querySelectorAll('p').forEach(p => {
+          const t = (p.textContent || '').trim();
+          if (!p.closest('#rf-material-quality-box') && !t.includes('teslimat') && !t.includes('Kurulum') && !t.includes('uyumlu') && !t.includes('indirim')) {
+            p.style.display = 'none';
           }
         });
       }
     }
 
-    // Sayfadaki her degisikligi aninda (0 ms) yakala, acilip kapanma titremesi bile olmasin
-    const obs = new MutationObserver(stripForever);
-    window.addEventListener('DOMContentLoaded', () => {
-      stripForever();
-      obs.observe(document.body, { childList: true, subtree: true });
-    });
-    if (document.body) {
-      stripForever();
-      obs.observe(document.body, { childList: true, subtree: true });
-    }
+    // 3. "Katalogu Goster" butonuna tiklandiginda modal kapanmazsa zorla kapat ve bolgeyi kaydet
+    document.addEventListener('click', (e) => {
+      const btn = e.target.closest('button');
+      if (!btn || !btn.textContent.includes('Kataloğu Göster')) return;
+      setTimeout(() => {
+        const regionModal = btn.closest('.fixed');
+        if (regionModal && !regionModal.classList.contains('hidden')) {
+          regionModal.classList.add('hidden');
+          regionModal.style.display = 'none';
+        }
+      }, 150);
+    }, true);
+
+    window.addEventListener('DOMContentLoaded', cleanSafely);
+    setInterval(cleanSafely, 200);
   })();
 </script>
 </body></html>
