@@ -5727,7 +5727,7 @@
         }
       } catch (e) {}
 
-      const htmlContent = "<!DOCTYPE html>\n" + cloneDoc.outerHTML;
+      try { const le = localStorage.getItem('rf_extra_site_data_v1'); let en = cloneDoc.querySelector('#rf-embedded-extra-data'); if (le) { if (!en) { en = cloneDoc.createElement('script'); en.id = 'rf-embedded-extra-data'; en.type = 'application/json'; cloneDoc.body.appendChild(en); } en.textContent = le; } } catch(e) {} const htmlContent = "<!DOCTYPE html>\n" + cloneDoc.outerHTML;
       const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
       const link = document.createElement('a');
       link.href = URL.createObjectURL(blob);
