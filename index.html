@@ -1,5 +1,37 @@
 ﻿<!DOCTYPE html>
 <html lang="tr"><head>
+<script id="rf-bridge-init">
+  (function() {
+    // Sayfa yuklenmeden once, bizim kaydettigimiz urunleri ana script'in kullandigi tum olasi localStorage anahtarlarina ve DOM'a esitle
+    const customRaw = localStorage.getItem('rf_catalog_data_v1');
+    if (customRaw) {
+      try {
+        const customObj = JSON.parse(customRaw);
+        const customProducts = customObj.products || [];
+        if (customProducts.length > 0) {
+          for (let i = 0; i < localStorage.length; i++) {
+            const k = localStorage.key(i);
+            if (k === 'rf_catalog_data_v1' || k === 'rf_material_qualities_v1') continue;
+            const raw = localStorage.getItem(k);
+            if (raw && raw.includes('"products"')) {
+              try {
+                const parsed = JSON.parse(raw);
+                if (parsed && Array.isArray(parsed.products)) {
+                  customProducts.forEach(cp => {
+                    const idx = parsed.products.findIndex(p => (p.name || p.title || '').trim() === (cp.name || '').trim());
+                    if (idx >= 0) parsed.products[idx] = Object.assign({}, parsed.products[idx], cp);
+                    else parsed.products.push(cp);
+                  });
+                  localStorage.setItem(k, JSON.stringify(parsed));
+                }
+              } catch(e) {}
+            }
+          }
+        }
+      } catch(e) {}
+    }
+  })();
+</script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Ranza Fabrikası | Üreticiden Doğrudan Evinize</title>
@@ -4757,6 +4789,29 @@
 
           showToast('✓ Ürün ve görseller kaydedildi! Sayfa yenileniyor...', false);
           setTimeout(() => {
+            // Sayfa yenilenmeden once tum localStorage anahtarlarini senkronize et
+            const cRaw = localStorage.getItem('rf_catalog_data_v1');
+            if (cRaw) {
+              const cList = JSON.parse(cRaw).products || [];
+              for (let j = 0; j < localStorage.length; j++) {
+                const keyName = localStorage.key(j);
+                if (keyName === 'rf_catalog_data_v1') continue;
+                const r = localStorage.getItem(keyName);
+                if (r && r.includes('"products"')) {
+                  try {
+                    const pObj = JSON.parse(r);
+                    if (pObj && Array.isArray(pObj.products)) {
+                      cList.forEach(cp => {
+                        const ix = pObj.products.findIndex(x => (x.name || x.title || '').trim() === (cp.name || '').trim());
+                        if (ix >= 0) pObj.products[ix] = Object.assign({}, pObj.products[ix], cp);
+                        else pObj.products.push(cp);
+                      });
+                      localStorage.setItem(keyName, JSON.stringify(pObj));
+                    }
+                  } catch(err) {}
+                }
+              }
+            }
             location.reload();
           }, 600);
         }, true);
