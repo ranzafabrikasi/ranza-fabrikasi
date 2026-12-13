@@ -7329,4 +7329,71 @@
   };
 })();
 </script>
+<script id="rf-keep-custom-sections-alive">
+(function(){
+  function ensureCustomSections(){
+    const homeView = document.getElementById("home-view");
+    const catView = document.getElementById("category-page-view");
+    const customSec = document.getElementById("rf-custom-sections");
+    if (!homeView || !customSec) return;
+    const inCategory = catView && !catView.classList.contains("hidden");
+    if (inCategory) return;
+    if (customSec.parentElement !== homeView) {
+      homeView.appendChild(customSec);
+    }
+    customSec.style.setProperty("display", "block", "important");
+    customSec.style.setProperty("visibility", "visible", "important");
+    customSec.style.setProperty("opacity", "1", "important");
+    const whySec = document.getElementById("neden-biz");
+    if (whySec) whySec.style.setProperty("display", "none", "important");
+  }
+  document.addEventListener("DOMContentLoaded", function(){
+    ensureCustomSections();
+    setTimeout(ensureCustomSections, 250);
+    setTimeout(ensureCustomSections, 800);
+    setTimeout(ensureCustomSections, 2000);
+  });
+  setInterval(ensureCustomSections, 350);
+})();
+</script>
+<script id="rf-force-embed-extra-clone">
+(function(){
+  const origExport = window.exportForGitHub;
+  if (typeof origExport === "function") {
+    window.exportForGitHub = function(){
+      const origCreateElement = document.createElement.bind(document);
+      let extraRaw = "";
+      try { extraRaw = localStorage.getItem("rf_extra_site_data_v1") || ""; } catch(e) {}
+
+      let liveEmb = document.getElementById("rf-embedded-extra-data");
+      if (!liveEmb) {
+        liveEmb = origCreateElement("script");
+        liveEmb.id = "rf-embedded-extra-data";
+        liveEmb.type = "application/json";
+        document.body.appendChild(liveEmb);
+      }
+      if (extraRaw) liveEmb.textContent = extraRaw;
+
+      const res = origExport.apply(this, arguments);
+
+      try {
+        const links = Array.from(document.querySelectorAll("a[download='index.html']"));
+        const lastLink = links[links.length - 1];
+        if (lastLink && lastLink.href && extraRaw) {
+          fetch(lastLink.href).then(r => r.text()).then(txt => {
+            const safeJson = extraRaw.replace(/<\/script>/gi, "<\\/script>");
+            const tag = '<script id="rf-embedded-extra-data" type="application/json">' + safeJson + '<\/script>';
+            let updated = txt.replace(/<script id="rf-embedded-extra-data"[^>]*>[\s\S]*?<\/script>/gi, "");
+            updated = updated.replace(/<\/body>/i, tag + "\n</body>");
+            const blob = new Blob([updated], { type: "text/html;charset=utf-8" });
+            lastLink.href = URL.createObjectURL(blob);
+            lastLink.click();
+          }).catch(() => {});
+        }
+      } catch(e) {}
+      return res;
+    };
+  }
+})();
+</script>
 </body></html>
