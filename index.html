@@ -143,6 +143,44 @@
     }
   }
 </style>
+<style id="rf-category-grid-fix">
+  /* Kategori ici ve tum urun izgara kapsayicilarini masaustunde 4 sutunlu kompakt yap */
+  #catalog-grid, #product-grid, #category-products-grid,
+  .grid.grid-cols-1.md\:grid-cols-2.lg\:grid-cols-3,
+  .grid.grid-cols-1.sm\:grid-cols-2.lg\:grid-cols-3 {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 12px !important;
+  }
+  @media (min-width: 768px) {
+    #catalog-grid, #product-grid, #category-products-grid,
+    .grid.grid-cols-1.md\:grid-cols-2.lg\:grid-cols-3,
+    .grid.grid-cols-1.sm\:grid-cols-2.lg\:grid-cols-3 {
+      grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+      gap: 16px !important;
+    }
+  }
+  @media (min-width: 1024px) {
+    #catalog-grid, #product-grid, #category-products-grid,
+    .grid.grid-cols-1.md\:grid-cols-2.lg\:grid-cols-3,
+    .grid.grid-cols-1.sm\:grid-cols-2.lg\:grid-cols-3 {
+      grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+      gap: 18px !important;
+    }
+  }
+
+  /* Urun karti gorsellerini kare (1:1) ve kompakt tut */
+  .rf-product-card-cleaned > div:first-child {
+    aspect-ratio: 1 / 1 !important;
+    height: auto !important;
+    max-height: none !important;
+  }
+  .rf-product-card-cleaned > div:first-child img {
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: cover !important;
+  }
+</style>
 </head>
 <body class="min-h-screen flex flex-col">
 
@@ -3739,7 +3777,7 @@
 
     // YONETIM PANELI EKLEMELERI (PC/Mobil Banner, Neden Ranza Fabrikasi, Musteri Yorumlari, Instagram Videolari)
     function injectAdminControls() {
-      const adminPanel = document.getElementById('admin-panel');
+      const saveRegionBtn = Array.from(document.querySelectorAll('button')).find(b => b.textContent.includes('Tüm İl, Bölge & İndirim Ayarlarını Kaydet')); const adminPanel = document.getElementById('admin-panel') || (saveRegionBtn ? saveRegionBtn.parentElement : null);
       if (!adminPanel || document.getElementById('rf-admin-extra-box')) return;
 
       const box = document.createElement('div');
@@ -3897,6 +3935,58 @@
       injectAdminControls();
       maintainCleanUI();
     }, 350);
+  })();
+</script>
+<script id="rf-category-card-cleaner">
+  (function() {
+    function cleanAllProductCards() {
+      // Sayfadaki tum "Renkleri Gör & Seç" butonlarini bulup bagli oldugu karti temizle
+      document.querySelectorAll('button').forEach(btn => {
+        if (!btn.textContent.includes('Renkleri Gör')) return;
+        let card = btn.parentElement;
+        while (card && card.parentElement && !card.parentElement.classList.contains('grid')) {
+          card = card.parentElement;
+        }
+        if (!card || card.closest('#product-modal') || card.closest('#admin-panel')) return;
+
+        card.classList.add('rf-product-card-cleaned');
+
+        // Ust kapsayici izgarayi da 4 sutunlu kompakt duzene zorla
+        if (card.parentElement) {
+          card.parentElement.style.gridTemplateColumns = window.innerWidth >= 1024
+            ? 'repeat(4, minmax(0, 1fr))'
+            : (window.innerWidth >= 768 ? 'repeat(3, minmax(0, 1fr))' : 'repeat(2, minmax(0, 1fr))');
+          card.parentElement.style.gap = window.innerWidth >= 1024 ? '18px' : '12px';
+        }
+
+        // 1. Karttaki aciklama paragraflarini (ffff, gggg, Modern tasarimi...) gizle
+        card.querySelectorAll('p').forEach(p => {
+          const t = p.textContent.trim();
+          if (!t.includes('teslimat') && !t.includes('Kurulum') && !t.includes('Ranza') && !t.includes('Dolap') && !t.includes('Masa')) {
+            p.style.display = 'none';
+          }
+        });
+
+        // 2. "Renkler: Saf Beyaz, Antrasit Gri, Gorsel 4..." satirini ve rozetlerini gizle
+        card.querySelectorAll('div, span, p').forEach(el => {
+          if (el.children.length > 0 && el.textContent.trim().startsWith('Renkler:')) {
+            el.style.display = 'none';
+          }
+          if (el.textContent.trim() === 'Renkler:') {
+            if (el.parentElement) el.parentElement.style.display = 'none';
+            el.style.display = 'none';
+          }
+          // Fotografin sag altindaki "27 Renk Seçeneği ->" rozetini de gizle
+          if (el.textContent.includes('Renk Seçeneği')) {
+            el.style.display = 'none';
+          }
+        });
+      });
+    }
+
+    window.addEventListener('DOMContentLoaded', cleanAllProductCards);
+    window.addEventListener('resize', cleanAllProductCards);
+    setInterval(cleanAllProductCards, 250);
   })();
 </script>
 </body></html>
