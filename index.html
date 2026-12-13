@@ -182,46 +182,6 @@
   }
 </style>
 
-<style id="rf-batch2-style">
-  /* Modal icindeki resim galerisini kesinlikle gorunur tut */
-  #product-modal img {
-    display: block !important;
-    opacity: 1 !important;
-    visibility: visible !important;
-  }
-  /* Sadece sol alttaki "Renk: ..." etiketini gizle (resim kutusuna dokunma) */
-  #active-slide-color-name { display: none !important; }
-
-  /* Kategori ici kartlarda gizlenecek sinif */
-  .rf-hide-el { display: none !important; }
-
-  /* Malzeme Kalitesi secenek kutulari */
-  #rf-material-quality-box { margin-bottom: 18px; }
-  .rf-mq-grid { display: grid; grid-template-columns: repeat(1, minmax(0, 1fr)); gap: 8px; margin-top: 8px; }
-  @media (min-width: 640px) {
-    .rf-mq-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  }
-  .rf-mq-btn {
-    text-align: left;
-    border: 1.5px solid #e7e2d8;
-    background: #ffffff;
-    border-radius: 14px;
-    padding: 11px 14px;
-    cursor: pointer;
-    transition: all 0.15s ease;
-    display: flex;
-    flex-direction: column;
-    gap: 3px;
-  }
-  .rf-mq-btn:hover { border-color: #c26d4a; }
-  .rf-mq-btn.active { border-color: #c26d4a; background: #fdf6f2; }
-  .rf-mq-title { font-size: 13.5px; font-weight: 700; color: #1c1917; }
-  .rf-mq-btn.active .rf-mq-title { color: #b85d38; }
-  .rf-mq-desc { font-size: 12px; color: #57534e; line-height: 1.35; }
-  .rf-mq-diff { font-size: 11.5px; font-weight: 600; color: #78716c; }
-  .rf-mq-btn.active .rf-mq-diff { color: #b85d38; }
-</style>
-
 <style id="rf-final-clean-css">
   #product-modal img { display: block !important; opacity: 1 !important; visibility: visible !important; }
   #active-slide-color-name { display: none !important; }
@@ -2452,17 +2412,27 @@
                   ${getProductCoverVisual(p)}
                 </div>
                 ${colorSlides.length > 1 ? `
-                  
+                  <span class="absolute bottom-3 right-3 bg-white/95 backdrop-blur border border-line text-ink text-[11px] font-bold px-2.5 py-1 rounded-full shadow-sm">
+                    ${colorSlides.length} Renk Seçeneği →
+                  </span>
                 ` : ''}
               </div>
 
               <div class="p-6">
                 <div class="text-xs font-bold text-terracotta mb-1">${p.kategori}</div>
                 <h3 class="font-extrabold text-lg text-ink group-hover:text-terracotta transition leading-snug mb-2">${p.ad}</h3>
-                
+                <p class="text-xs sm:text-sm text-muted line-clamp-2 mb-3">${p.aciklama}</p>
 
                 ${colorSlides.length > 0 ? `
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    <span class="text-[11px] text-muted font-medium">Renkler:</span>
+                    ${colorSlides.map(s => `
+                      <span class="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-linen border border-line text-ink">${s.renk}</span>
+                    `).join('')}
                   </div>
+                ` : ''}
+              </div>
+            </div>
 
             <div class="px-6 pb-6 pt-3 border-t border-line/60 flex items-center justify-between gap-3">
               <div>
@@ -2619,7 +2589,18 @@
 
           ${slides.length > 1 ? `
             <div>
-              
+              <div class="flex items-center justify-between mb-2">
+                <label class="text-xs font-bold text-ink">1. Renk Seçimi (Fotoğrafları kaydırabilir veya renge dokunabilirsiniz)</label>
+                <span id="active-slide-color-name" class="text-xs font-extrabold text-terracotta">${activeSlide.renk}</span>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                ${slides.map((s, idx) => `
+                  <button type="button" onclick="goToColorSlide(${idx})" class="color-pill-btn px-3.5 py-2 rounded-xl text-xs font-bold border transition cursor-pointer ${modalState.slideIdx === idx ? 'border-terracotta bg-terracotta text-white' : 'border-line bg-cream/40 text-ink'}">
+                    ${s.renk}
+                  </button>
+                `).join('')}
+              </div>
+            </div>
           ` : ''}
 
           <div>
@@ -2628,7 +2609,7 @@
               <span class="text-xs font-bold bg-cream px-2.5 py-1 rounded-lg text-ink">${userLocation ? userLocation.il + ' / ' + userLocation.ilce : 'İstanbul'}</span>
             </div>
             <h3 class="text-2xl font-extrabold text-ink mt-1">${p.ad}</h3>
-            
+            <p class="text-sm text-muted mt-2 leading-relaxed">${p.aciklama}</p>
           </div>
 
           ${p.olculer && p.olculer.length ? `
@@ -4022,365 +4003,6 @@
     setInterval(cleanAllProductCards, 250);
   })();
 </script>
-<script id="rf-category-label-script">
-  (function() {
-    function updateCategoryCardLabels() {
-      const catGrid = document.getElementById('category-grid');
-      if (!catGrid) return;
-
-      const cards = Array.from(catGrid.children);
-      cards.forEach((card, idx) => {
-        // Karta ait kategori adini bul (h3 basligindan veya state.categories dizisinden)
-        let catName = '';
-        const h3 = card.querySelector('h3');
-        if (h3 && h3.textContent.trim()) {
-          catName = h3.textContent.trim();
-          // Ustteki gizli/kucuk h3 basligini tek satirda kalabalik yapmamasi icin gizle
-          if (h3.parentElement && h3.parentElement.querySelector('p')) {
-            h3.style.display = 'none';
-          }
-        } else if (typeof state !== 'undefined' && Array.isArray(state.categories) && state.categories[idx]) {
-          catName = state.categories[idx].name || state.categories[idx].title || '';
-        }
-
-        if (!catName) return;
-
-        // "Modelleri ve Renkleri Gör" yazisini bulup kategori adiyla degistir
-        card.querySelectorAll('span, div, p').forEach(el => {
-          if (el.children.length === 0 && el.textContent.trim().includes('Modelleri ve Renkleri Gör')) {
-            el.textContent = catName;
-            el.style.fontWeight = '700';
-            el.style.color = '#1c1917';
-            el.style.fontSize = '14px';
-          }
-        });
-      });
-    }
-
-    window.addEventListener('DOMContentLoaded', updateCategoryCardLabels);
-    setInterval(updateCategoryCardLabels, 250);
-  })();
-</script>
-
-<script id="rf-batch2-script">
-  (function() {
-    const MQ_KEY = 'rf_material_qualities_v1';
-    let selectedMaterialIndex = 0;
-
-    function loadMaterials() {
-      const embedded = document.getElementById('rf-embedded-materials');
-      let fromHtml = null;
-      if (embedded && embedded.textContent.trim()) {
-        try { fromHtml = JSON.parse(embedded.textContent); } catch(e) {}
-      }
-      let fromLocal = null;
-      try { fromLocal = JSON.parse(localStorage.getItem(MQ_KEY)); } catch(e) {}
-      if (Array.isArray(fromLocal) && fromLocal.length) return fromLocal;
-      if (Array.isArray(fromHtml) && fromHtml.length) return fromHtml;
-      return [];
-    }
-
-    let materialOptions = loadMaterials();
-
-    function saveMaterials() {
-      try { localStorage.setItem(MQ_KEY, JSON.stringify(materialOptions)); } catch(e) {}
-      let el = document.getElementById('rf-embedded-materials');
-      if (!el) {
-        el = document.createElement('script');
-        el.id = 'rf-embedded-materials';
-        el.type = 'application/json';
-        document.body.appendChild(el);
-      }
-      el.textContent = JSON.stringify(materialOptions);
-      injectMaterialSelectorInModal();
-    }
-
-    // 1. Kategori ici kartlardan "Renkler:" satirini, rozetleri ve aciklamalari kesin kaldir
-    function purgeColorSectionsFromCards() {
-      document.querySelectorAll('button').forEach(btn => {
-        if (!btn.textContent.includes('Renkleri Gör')) return;
-        let card = btn.parentElement;
-        while (card && card.parentElement && !card.parentElement.classList.contains('grid')) {
-          card = card.parentElement;
-        }
-        if (!card || card.closest('#product-modal') || card.closest('#admin-panel')) return;
-
-        card.querySelectorAll('div, p, span').forEach(el => {
-          const txt = (el.textContent || '').trim();
-          if (txt.startsWith('Renkler:') || txt === 'Renkler:' || txt.includes('Renk Seçeneği')) {
-            el.classList.add('rf-hide-el');
-            el.style.display = 'none';
-            if (txt === 'Renkler:' && el.parentElement) {
-              el.parentElement.classList.add('rf-hide-el');
-              el.parentElement.style.display = 'none';
-            }
-          }
-        });
-
-        card.querySelectorAll('p').forEach(p => {
-          const t = (p.textContent || '').trim();
-          if (t && !t.includes('teslimat') && !t.includes('Kurulum') && !t.includes('Ranza') && !t.includes('Dolap') && !t.includes('Masa')) {
-            p.classList.add('rf-hide-el');
-            p.style.display = 'none';
-          }
-        });
-      });
-
-      // Modalda yalnizca "Renk: ..." yazan kucuk siyah rozeti gizle (resim kutusuna dokunma)
-      const activeColorSpan = document.getElementById('active-slide-color-name');
-      if (activeColorSpan) {
-        activeColorSpan.style.display = 'none';
-        if (activeColorSpan.parentElement && activeColorSpan.parentElement.children.length === 1) {
-          activeColorSpan.parentElement.style.display = 'none';
-        }
-      }
-    }
-
-    // 2. Kategori Duzenle butonunu calistir ve kisa aciklama zorunlulugunu kaldir
-    let editingCategoryIndex = -1;
-    function fixCategoryAdminForm() {
-      const saveCatBtn = Array.from(document.querySelectorAll('button')).find(b => b.textContent.trim() === 'Kategoriyi Kaydet' || b.textContent.trim() === 'Kategoriyi Güncelle');
-      if (!saveCatBtn) return;
-
-      const formBox = saveCatBtn.closest('div.rounded-2xl, div.border, form') || saveCatBtn.parentElement.parentElement;
-      if (!formBox) return;
-
-      const inputs = Array.from(formBox.querySelectorAll('input[type="text"], textarea'));
-      inputs.forEach((inp, i) => { if (i > 0) inp.removeAttribute('required'); });
-
-      formBox.querySelectorAll('label, div, span').forEach(lbl => {
-        if (lbl.children.length === 0 && lbl.textContent.includes('Kategori Kısa Açıklaması')) {
-          lbl.textContent = 'Kategori Kısa Açıklaması (Opsiyonel)';
-        }
-      });
-
-      const listContainer = formBox.parentElement;
-      if (!listContainer) return;
-
-      const editBtns = Array.from(listContainer.querySelectorAll('button')).filter(b => b.textContent.trim() === 'Düzenle');
-      editBtns.forEach((btn, idx) => {
-        if (btn.dataset.rfCatEditBound === '1') return;
-        btn.dataset.rfCatEditBound = '1';
-
-        btn.addEventListener('click', (e) => {
-          e.preventDefault();
-          e.stopPropagation();
-
-          const row = btn.closest('div.flex, div.py-3, div.py-4') || btn.parentElement.parentElement;
-          const rowTitleEl = row ? Array.from(row.querySelectorAll('div, span, p, h4')).find(el =>
-            el.children.length === 0 && el.textContent.trim().length > 1 && el.textContent.trim() !== 'Düzenle' && el.textContent.trim() !== 'Sil'
-          ) : null;
-          const targetName = rowTitleEl ? rowTitleEl.textContent.trim() : '';
-
-          let catObj = null;
-          let foundIdx = idx;
-          if (typeof state !== 'undefined' && Array.isArray(state.categories)) {
-            const byName = state.categories.findIndex(c => (c.name || c.title || '').trim() === targetName);
-            if (byName !== -1) foundIdx = byName;
-            catObj = state.categories[foundIdx];
-          }
-
-          editingCategoryIndex = foundIdx;
-          const nameInput = inputs[0];
-          const badgeInput = inputs[1];
-          const descInput = inputs[inputs.length - 1];
-
-          if (nameInput) nameInput.value = catObj ? (catObj.name || catObj.title || targetName) : targetName;
-          if (badgeInput) badgeInput.value = catObj ? (catObj.badge || catObj.rozet || '') : '';
-          if (descInput) descInput.value = catObj ? (catObj.desc || catObj.description || catObj.aciklama || '') : '';
-
-          saveCatBtn.textContent = 'Kategoriyi Güncelle';
-          formBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        }, true);
-      });
-
-      if (saveCatBtn.dataset.rfCatSaveBound !== '1') {
-        saveCatBtn.dataset.rfCatSaveBound = '1';
-        saveCatBtn.addEventListener('click', (e) => {
-          const nameInput = inputs[0];
-          const badgeInput = inputs[1];
-          const descInput = inputs[inputs.length - 1];
-          if (!nameInput || !nameInput.value.trim()) return;
-
-          if (editingCategoryIndex >= 0 && typeof state !== 'undefined' && Array.isArray(state.categories) && state.categories[editingCategoryIndex]) {
-            e.preventDefault();
-            e.stopPropagation();
-
-            const target = state.categories[editingCategoryIndex];
-            const newName = nameInput.value.trim();
-            const newBadge = badgeInput ? badgeInput.value.trim() : '';
-            const newDesc = descInput ? descInput.value.trim() : '';
-
-            if ('name' in target) target.name = newName;
-            if ('title' in target) target.title = newName;
-            if ('badge' in target) target.badge = newBadge;
-            if ('rozet' in target) target.rozet = newBadge;
-            if ('desc' in target) target.desc = newDesc;
-            if ('description' in target) target.description = newDesc;
-            if ('aciklama' in target) target.aciklama = newDesc;
-
-            if (typeof saveState === 'function') saveState();
-            if (typeof renderAdmin === 'function') renderAdmin();
-            if (typeof renderCategories === 'function') renderCategories();
-            if (typeof renderApp === 'function') renderApp();
-
-            editingCategoryIndex = -1;
-            saveCatBtn.textContent = 'Kategoriyi Kaydet';
-            nameInput.value = '';
-            if (badgeInput) badgeInput.value = '';
-            if (descInput) descInput.value = '';
-          }
-        }, true);
-      }
-    }
-
-    // 3. Ic Yatak Olcusu uzerine "Malzeme Kalitesi" secenegi yerlestir
-    function injectMaterialSelectorInModal() {
-      const modal = document.getElementById('product-modal');
-      if (!modal || modal.classList.contains('hidden')) return;
-
-      const sizeHeader = Array.from(modal.querySelectorAll('div, p, h4, label')).find(el =>
-        el.children.length === 0 && (el.textContent.trim() === 'İç Yatak Ölçüsü' || el.textContent.trim() === '2. İç Yatak Ölçüsü')
-      );
-      if (!sizeHeader) return;
-
-      let mqBox = document.getElementById('rf-material-quality-box');
-      if (!materialOptions.length) {
-        if (mqBox) mqBox.remove();
-        return;
-      }
-
-      if (!mqBox) {
-        mqBox = document.createElement('div');
-        mqBox.id = 'rf-material-quality-box';
-        sizeHeader.parentElement.insertBefore(mqBox, sizeHeader);
-      }
-
-      if (selectedMaterialIndex >= materialOptions.length) selectedMaterialIndex = 0;
-
-      const cardsHtml = materialOptions.map((opt, idx) => {
-        const activeCls = idx === selectedMaterialIndex ? ' active' : '';
-        const diffNum = Number(opt.diff) || 0;
-        const diffText = diffNum > 0 ? ('+' + diffNum.toLocaleString('tr-TR') + ' TL') : 'Fiyat Farkı Yok';
-        const descHtml = opt.desc ? '<span class="rf-mq-desc">' + opt.desc + '</span>' : '';
-        return '<button type="button" class="rf-mq-btn' + activeCls + '" data-mq-idx="' + idx + '">' +
-          '<span class="rf-mq-title">' + opt.title + '</span>' +
-          descHtml +
-          '<span class="rf-mq-diff">' + diffText + '</span>' +
-        '</button>';
-      }).join('');
-
-      mqBox.innerHTML =
-        '<div class="font-bold text-stone-900 text-sm md:text-base">Malzeme Kalitesi</div>' +
-        '<div class="rf-mq-grid">' + cardsHtml + '</div>';
-
-      mqBox.querySelectorAll('.rf-mq-btn').forEach(btn => {
-        btn.onclick = () => {
-          selectedMaterialIndex = Number(btn.dataset.mqIdx) || 0;
-          injectMaterialSelectorInModal();
-          updateModalPriceWithMaterial();
-        };
-      });
-
-      updateModalPriceWithMaterial();
-    }
-
-    function updateModalPriceWithMaterial() {
-      const modal = document.getElementById('product-modal');
-      if (!modal || !materialOptions.length) return;
-      const opt = materialOptions[selectedMaterialIndex];
-      const extra = opt ? (Number(opt.diff) || 0) : 0;
-
-      const priceEl = Array.from(modal.querySelectorAll('div, span')).find(el =>
-        el.children.length === 0 && /^\d{1,3}(\.\d{3})*\s*TL$/.test(el.textContent.trim()) && el.className.includes('font-bold')
-      );
-      if (priceEl) {
-        if (!priceEl.dataset.basePrice) {
-          priceEl.dataset.basePrice = priceEl.textContent.replace(/[^\d]/g, '');
-        }
-        const base = Number(priceEl.dataset.basePrice) || 0;
-        if (base > 0) {
-          priceEl.textContent = (base + extra).toLocaleString('tr-TR') + ' TL';
-        }
-      }
-    }
-
-    // Yonetim Paneline Malzeme Kalitesi Secenekleri kutusu ekle
-    function injectMaterialAdminBox() {
-      const saveRegionBtn = Array.from(document.querySelectorAll('button')).find(b => b.textContent.includes('Tüm İl, Bölge & İndirim Ayarlarını Kaydet'));
-      const anchor = document.getElementById('rf-admin-extra-box') || (saveRegionBtn ? saveRegionBtn.parentElement : null);
-      if (!anchor || document.getElementById('rf-admin-material-box')) return;
-
-      const box = document.createElement('div');
-      box.id = 'rf-admin-material-box';
-      box.className = 'bg-white border border-stone-200 rounded-2xl p-5 md:p-6 mt-6 space-y-4 shadow-sm';
-      box.innerHTML =
-        '<div class="border-b border-stone-200 pb-3">' +
-          '<h3 class="text-lg font-bold text-stone-900">🪵 Malzeme Kalitesi Seçenekleri (İç Yatak Ölçüsü Üstü)</h3>' +
-          '<p class="text-xs text-stone-500 mt-1">Eklediğiniz seçenekler ürün detay sayfasında İç Yatak Ölçüsü seçiminin hemen üzerinde görünür. Açıklama alanı isteğe bağlıdır.</p>' +
-        '</div>' +
-        '<div class="grid md:grid-cols-3 gap-2">' +
-          '<input type="text" id="rf-mq-title-inp" class="px-3 py-2 rounded-lg border border-stone-300 text-sm" placeholder="Seçenek Adı (Örn: 1. Sınıf Yonga Levha)">' +
-          '<input type="number" id="rf-mq-diff-inp" class="px-3 py-2 rounded-lg border border-stone-300 text-sm" placeholder="Fiyat Farkı TL (Yoksa 0 yazın)">' +
-          '<input type="text" id="rf-mq-desc-inp" class="px-3 py-2 rounded-lg border border-stone-300 text-sm" placeholder="Açıklama (Opsiyonel - Zorunlu Değil)">' +
-        '</div>' +
-        '<button type="button" id="rf-mq-add-btn" class="px-4 py-2 rounded-lg bg-stone-900 text-white text-xs font-semibold">+ Malzeme Seçeneği Ekle</button>' +
-        '<div id="rf-mq-admin-list" class="space-y-2 pt-2"></div>';
-
-      anchor.insertAdjacentElement('afterend', box);
-
-      function renderMqAdminList() {
-        const listEl = document.getElementById('rf-mq-admin-list');
-        if (!listEl) return;
-        if (!materialOptions.length) {
-          listEl.innerHTML = '<p class="text-xs text-stone-500">Henüz malzeme kalitesi seçeneği eklenmedi.</p>';
-          return;
-        }
-        listEl.innerHTML = materialOptions.map((m, idx) =>
-          '<div class="flex items-center justify-between bg-stone-50 p-3 rounded-xl border border-stone-200 text-xs">' +
-            '<div>' +
-              '<span class="font-bold text-stone-900">' + m.title + '</span>' +
-              ' <span class="text-amber-700 font-semibold">(' + ((Number(m.diff) || 0) > 0 ? '+' + m.diff + ' TL' : 'Fiyat Farkı Yok') + ')</span>' +
-              (m.desc ? '<div class="text-stone-500 mt-0.5">' + m.desc + '</div>' : '') +
-            '</div>' +
-            '<button type="button" onclick="window._rfDelMq(' + idx + ')" class="text-red-600 font-bold px-2 py-1">Sil</button>' +
-          '</div>'
-        ).join('');
-      }
-
-      window._rfDelMq = (i) => {
-        materialOptions.splice(i, 1);
-        saveMaterials();
-        renderMqAdminList();
-      };
-
-      document.getElementById('rf-mq-add-btn').addEventListener('click', () => {
-        const title = document.getElementById('rf-mq-title-inp').value.trim();
-        const diff = Number(document.getElementById('rf-mq-diff-inp').value) || 0;
-        const desc = document.getElementById('rf-mq-desc-inp').value.trim();
-        if (!title) { alert('Lütfen malzeme seçeneği adını yazın.'); return; }
-        materialOptions.push({ title, diff, desc });
-        saveMaterials();
-        renderMqAdminList();
-        document.getElementById('rf-mq-title-inp').value = '';
-        document.getElementById('rf-mq-diff-inp').value = '';
-        document.getElementById('rf-mq-desc-inp').value = '';
-      });
-
-      renderMqAdminList();
-    }
-
-    function runAllMaintainers() {
-      purgeColorSectionsFromCards();
-      fixCategoryAdminForm();
-      injectMaterialSelectorInModal();
-      injectMaterialAdminBox();
-    }
-
-    window.addEventListener('DOMContentLoaded', runAllMaintainers);
-    setInterval(runAllMaintainers, 250);
-  })();
-</script>
 
 
 <script id="rf-final-clean-js">
@@ -4410,12 +4032,11 @@
       injectMaterialInModal();
     }
 
-    function maintainUI() {
-      // Kategori kartlarinda "Modelleri ve Renkleri Gör" yerine kategori adini yaz
+    function maintainCleanUI() {
+      // 1. Kategori kartlarinda "Modelleri ve Renkleri Gör" yerine kategori adini yaz
       const catGrid = document.getElementById('category-grid');
       if (catGrid) {
         Array.from(catGrid.children).forEach((card, idx) => {
-          card.style.cursor = 'pointer';
           let catName = '';
           const h3 = card.querySelector('h3');
           if (h3 && h3.textContent.trim()) {
@@ -4436,7 +4057,7 @@
         });
       }
 
-      // Kategori ici urun kartlarinda "Renkler:", rozet ve aciklamalari gizle
+      // 2. Kategori ici urun kartlarinda "Renkler:", rozet ve aciklamalari gizle
       document.querySelectorAll('button').forEach(btn => {
         if (!btn.textContent.includes('Renkleri Gör')) return;
         let card = btn.parentElement;
@@ -4458,7 +4079,7 @@
         });
       });
 
-      // Modal icinde "Renk: ..." etiketini ve aciklamayi gizle
+      // 3. Modal icinde "Renk: ..." etiketini ve aciklamayi gizle
       const modal = document.getElementById('product-modal');
       if (modal && !modal.classList.contains('hidden')) {
         const badge = document.getElementById('active-slide-color-name');
@@ -4475,7 +4096,7 @@
       }
     }
 
-    // Kategori Duzenle butonu ve opsiyonel kisa aciklama
+    // 4. Kategori Duzenle butonu ve opsiyonel kisa aciklama
     let editingCatIdx = -1;
     function fixCategoryAdmin() {
       const saveBtn = Array.from(document.querySelectorAll('button')).find(b => b.textContent.trim() === 'Kategoriyi Kaydet' || b.textContent.trim() === 'Kategoriyi Güncelle');
@@ -4545,6 +4166,7 @@
       }
     }
 
+    // 5. Malzeme Kalitesi Secenegi (Ic Yatak Olcusu Ustu)
     function injectMaterialInModal() {
       const modal = document.getElementById('product-modal');
       if (!modal || modal.classList.contains('hidden')) return;
@@ -4611,7 +4233,7 @@
     }
 
     function tick() {
-      maintainUI();
+      maintainCleanUI();
       fixCategoryAdmin();
       injectMaterialInModal();
       injectMaterialAdminBox();
