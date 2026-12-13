@@ -181,14 +181,21 @@
     object-fit: cover !important;
   }
 </style>
-<style id="rf-batch2-style">
-  /* Kategori ici urun kartlarinda renkler bolumunu ve rozetini kesin gizle */
-  .rf-hide-el { display: none !important; }
-  #product-modal #active-slide-color-name,
-  #product-modal [id*="color-badge"],
-  #product-modal [id*="active-color"] { display: none !important; }
 
-  /* Malzeme Kalitesi secenek kartlari */
+<style id="rf-batch2-style">
+  /* Modal icindeki resim galerisini kesinlikle gorunur tut */
+  #product-modal img {
+    display: block !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+  }
+  /* Sadece sol alttaki "Renk: ..." etiketini gizle (resim kutusuna dokunma) */
+  #active-slide-color-name { display: none !important; }
+
+  /* Kategori ici kartlarda gizlenecek sinif */
+  .rf-hide-el { display: none !important; }
+
+  /* Malzeme Kalitesi secenek kutulari */
   #rf-material-quality-box { margin-bottom: 18px; }
   .rf-mq-grid { display: grid; grid-template-columns: repeat(1, minmax(0, 1fr)); gap: 8px; margin-top: 8px; }
   @media (min-width: 640px) {
@@ -207,10 +214,7 @@
     gap: 3px;
   }
   .rf-mq-btn:hover { border-color: #c26d4a; }
-  .rf-mq-btn.active {
-    border-color: #c26d4a;
-    background: #fdf6f2;
-  }
+  .rf-mq-btn.active { border-color: #c26d4a; background: #fdf6f2; }
   .rf-mq-title { font-size: 13.5px; font-weight: 700; color: #1c1917; }
   .rf-mq-btn.active .rf-mq-title { color: #b85d38; }
   .rf-mq-desc { font-size: 12px; color: #57534e; line-height: 1.35; }
@@ -4064,6 +4068,7 @@
     setInterval(updateCategoryCardLabels, 250);
   })();
 </script>
+
 <script id="rf-batch2-script">
   (function() {
     const MQ_KEY = 'rf_material_qualities_v1';
@@ -4077,8 +4082,9 @@
       }
       let fromLocal = null;
       try { fromLocal = JSON.parse(localStorage.getItem(MQ_KEY)); } catch(e) {}
-      const list = Array.isArray(fromLocal) && fromLocal.length ? fromLocal : (Array.isArray(fromHtml) ? fromHtml : []);
-      return list;
+      if (Array.isArray(fromLocal) && fromLocal.length) return fromLocal;
+      if (Array.isArray(fromHtml) && fromHtml.length) return fromHtml;
+      return [];
     }
 
     let materialOptions = loadMaterials();
@@ -4096,7 +4102,7 @@
       injectMaterialSelectorInModal();
     }
 
-    // MADDE 1: Kategori icindeki urun kartlarindan "Renkler:" satirini, rozetleri ve aciklamalari kesin kaldir
+    // 1. Kategori ici kartlardan "Renkler:" satirini, rozetleri ve aciklamalari kesin kaldir
     function purgeColorSectionsFromCards() {
       document.querySelectorAll('button').forEach(btn => {
         if (!btn.textContent.includes('Renkleri Gör')) return;
@@ -4106,24 +4112,18 @@
         }
         if (!card || card.closest('#product-modal') || card.closest('#admin-panel')) return;
 
-        // Karttaki tum alt elemanlari tara ve "Renkler:" ile baslayan satiri komple gizle
         card.querySelectorAll('div, p, span').forEach(el => {
           const txt = (el.textContent || '').trim();
-          if (txt.startsWith('Renkler:')) {
+          if (txt.startsWith('Renkler:') || txt === 'Renkler:' || txt.includes('Renk Seçeneği')) {
             el.classList.add('rf-hide-el');
             el.style.display = 'none';
-          }
-          if (txt === 'Renkler:' && el.parentElement) {
-            el.parentElement.classList.add('rf-hide-el');
-            el.parentElement.style.display = 'none';
-          }
-          if (txt.includes('Renk Seçeneği')) {
-            el.classList.add('rf-hide-el');
-            el.style.display = 'none';
+            if (txt === 'Renkler:' && el.parentElement) {
+              el.parentElement.classList.add('rf-hide-el');
+              el.parentElement.style.display = 'none';
+            }
           }
         });
 
-        // Aciklama paragraflarini (ffff, gggg, Modern tasarimi...) gizle
         card.querySelectorAll('p').forEach(p => {
           const t = (p.textContent || '').trim();
           if (t && !t.includes('teslimat') && !t.includes('Kurulum') && !t.includes('Ranza') && !t.includes('Dolap') && !t.includes('Masa')) {
@@ -4133,44 +4133,34 @@
         });
       });
 
-      // Modal icindeki sol alt "Renk: ..." etiketini gizle
-      const modal = document.getElementById('product-modal');
-      if (modal) {
-        modal.querySelectorAll('div, span').forEach(el => {
-          if (el.children.length === 0 && (el.textContent || '').trim().startsWith('Renk:')) {
-            el.style.display = 'none';
-            if (el.parentElement && el.parentElement.textContent.trim().startsWith('Renk:')) {
-              el.parentElement.style.display = 'none';
-            }
-          }
-        });
+      // Modalda yalnizca "Renk: ..." yazan kucuk siyah rozeti gizle (resim kutusuna dokunma)
+      const activeColorSpan = document.getElementById('active-slide-color-name');
+      if (activeColorSpan) {
+        activeColorSpan.style.display = 'none';
+        if (activeColorSpan.parentElement && activeColorSpan.parentElement.children.length === 1) {
+          activeColorSpan.parentElement.style.display = 'none';
+        }
       }
     }
 
-    // MADDE 2 & 3: Kategori Kisa Aciklamasi zorunlulugunu kaldir + Kategori "Duzenle" butonunu onar
+    // 2. Kategori Duzenle butonunu calistir ve kisa aciklama zorunlulugunu kaldir
     let editingCategoryIndex = -1;
-
     function fixCategoryAdminForm() {
-      const saveCatBtn = Array.from(document.querySelectorAll('button')).find(b => b.textContent.trim() === 'Kategoriyi Kaydet');
+      const saveCatBtn = Array.from(document.querySelectorAll('button')).find(b => b.textContent.trim() === 'Kategoriyi Kaydet' || b.textContent.trim() === 'Kategoriyi Güncelle');
       if (!saveCatBtn) return;
 
       const formBox = saveCatBtn.closest('div.rounded-2xl, div.border, form') || saveCatBtn.parentElement.parentElement;
       if (!formBox) return;
 
-      // Formdaki tum inputlari required ozelliginden arindir (Sadece Kategori Adi zorunlu kalsin)
       const inputs = Array.from(formBox.querySelectorAll('input[type="text"], textarea'));
-      inputs.forEach((inp, i) => {
-        if (i > 0) inp.removeAttribute('required');
-      });
+      inputs.forEach((inp, i) => { if (i > 0) inp.removeAttribute('required'); });
 
-      // Form yanindaki "Kategori Kisa Aciklamasi *" etiketini guncelle
       formBox.querySelectorAll('label, div, span').forEach(lbl => {
         if (lbl.children.length === 0 && lbl.textContent.includes('Kategori Kısa Açıklaması')) {
           lbl.textContent = 'Kategori Kısa Açıklaması (Opsiyonel)';
         }
       });
 
-      // Liste satirlarindaki "Duzenle" butonlarini yakala
       const listContainer = formBox.parentElement;
       if (!listContainer) return;
 
@@ -4183,12 +4173,12 @@
           e.preventDefault();
           e.stopPropagation();
 
-          // Satirdaki kategori adini bul
           const row = btn.closest('div.flex, div.py-3, div.py-4') || btn.parentElement.parentElement;
-          const rowTitleEl = row ? Array.from(row.querySelectorAll('div, span, p, h4')).find(el => el.children.length === 0 && el.textContent.trim().length > 1 && el.textContent.trim() !== 'Düzenle' && el.textContent.trim() !== 'Sil') : null;
+          const rowTitleEl = row ? Array.from(row.querySelectorAll('div, span, p, h4')).find(el =>
+            el.children.length === 0 && el.textContent.trim().length > 1 && el.textContent.trim() !== 'Düzenle' && el.textContent.trim() !== 'Sil'
+          ) : null;
           const targetName = rowTitleEl ? rowTitleEl.textContent.trim() : '';
 
-          // state.categories icinden ilgili kategoriyi bul
           let catObj = null;
           let foundIdx = idx;
           if (typeof state !== 'undefined' && Array.isArray(state.categories)) {
@@ -4198,47 +4188,27 @@
           }
 
           editingCategoryIndex = foundIdx;
-
-          // Form alanlarini doldur
           const nameInput = inputs[0];
           const badgeInput = inputs[1];
           const descInput = inputs[inputs.length - 1];
 
-          if (nameInput) {
-            nameInput.value = catObj ? (catObj.name || catObj.title || targetName) : targetName;
-            nameInput.dispatchEvent(new Event('input', { bubbles: true }));
-          }
-          if (badgeInput && catObj) {
-            badgeInput.value = catObj.badge || catObj.rozet || '';
-            badgeInput.dispatchEvent(new Event('input', { bubbles: true }));
-          }
-          if (descInput && catObj) {
-            descInput.value = catObj.desc || catObj.description || catObj.aciklama || '';
-            descInput.dispatchEvent(new Event('input', { bubbles: true }));
-          }
-
-          // Kapak gorseli varsa onizleme/text kutusuna yaz
-          const imgTextInput = Array.from(formBox.querySelectorAll('input')).find(inp => inp.value && inp.value.startsWith('data:image') || (inp.placeholder && inp.placeholder.includes('data:image')));
-          if (imgTextInput && catObj && (catObj.image || catObj.img || catObj.cover)) {
-            imgTextInput.value = catObj.image || catObj.img || catObj.cover;
-          }
+          if (nameInput) nameInput.value = catObj ? (catObj.name || catObj.title || targetName) : targetName;
+          if (badgeInput) badgeInput.value = catObj ? (catObj.badge || catObj.rozet || '') : '';
+          if (descInput) descInput.value = catObj ? (catObj.desc || catObj.description || catObj.aciklama || '') : '';
 
           saveCatBtn.textContent = 'Kategoriyi Güncelle';
           formBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
         }, true);
       });
 
-      // "Kategoriyi Kaydet / Guncelle" butonuna basilinca bos aciklamaya izin ver ve duzenleme modundaysa mevcut kaydi guncelle
       if (saveCatBtn.dataset.rfCatSaveBound !== '1') {
         saveCatBtn.dataset.rfCatSaveBound = '1';
         saveCatBtn.addEventListener('click', (e) => {
           const nameInput = inputs[0];
           const badgeInput = inputs[1];
           const descInput = inputs[inputs.length - 1];
-
           if (!nameInput || !nameInput.value.trim()) return;
 
-          // Eger duzenleme modundaysak mevcut state.categories kaydini dogrudan guncelle
           if (editingCategoryIndex >= 0 && typeof state !== 'undefined' && Array.isArray(state.categories) && state.categories[editingCategoryIndex]) {
             e.preventDefault();
             e.stopPropagation();
@@ -4256,15 +4226,6 @@
             if ('description' in target) target.description = newDesc;
             if ('aciklama' in target) target.aciklama = newDesc;
 
-            // Yeni kapak fotografi secildiyse onu da uygula
-            const imgInput = Array.from(formBox.querySelectorAll('input')).find(inp => inp !== nameInput && inp !== badgeInput && inp !== descInput && inp.type !== 'file');
-            if (imgInput && imgInput.value.trim()) {
-              const val = imgInput.value.trim();
-              if ('image' in target) target.image = val;
-              if ('img' in target) target.img = val;
-              if ('cover' in target) target.cover = val;
-            }
-
             if (typeof saveState === 'function') saveState();
             if (typeof renderAdmin === 'function') renderAdmin();
             if (typeof renderCategories === 'function') renderCategories();
@@ -4280,12 +4241,11 @@
       }
     }
 
-    // MADDE 4: Ic Yatak Olcusunun uzerine "Malzeme Kalitesi" secenegi ekle
+    // 3. Ic Yatak Olcusu uzerine "Malzeme Kalitesi" secenegi yerlestir
     function injectMaterialSelectorInModal() {
       const modal = document.getElementById('product-modal');
       if (!modal || modal.classList.contains('hidden')) return;
 
-      // "Ic Yatak Olcusu" basligini bul
       const sizeHeader = Array.from(modal.querySelectorAll('div, p, h4, label')).find(el =>
         el.children.length === 0 && (el.textContent.trim() === 'İç Yatak Ölçüsü' || el.textContent.trim() === '2. İç Yatak Ölçüsü')
       );
@@ -4338,7 +4298,6 @@
       const opt = materialOptions[selectedMaterialIndex];
       const extra = opt ? (Number(opt.diff) || 0) : 0;
 
-      // Modal altindaki toplam fiyat etiketini bul ve varsa malzeme farkini yansit
       const priceEl = Array.from(modal.querySelectorAll('div, span')).find(el =>
         el.children.length === 0 && /^\d{1,3}(\.\d{3})*\s*TL$/.test(el.textContent.trim()) && el.className.includes('font-bold')
       );
@@ -4353,38 +4312,7 @@
       }
     }
 
-    // Sepete ekle butonuna tiklandiginda secilen Malzeme Kalitesini sepet ogesine ekle
-    document.addEventListener('click', (e) => {
-      const btn = e.target.closest('#product-modal button');
-      if (!btn || !btn.textContent.includes('Sepete')) return;
-      if (!materialOptions.length) return;
-
-      const chosen = materialOptions[selectedMaterialIndex];
-      if (!chosen) return;
-
-      setTimeout(() => {
-        if (typeof state !== 'undefined' && Array.isArray(state.cart) && state.cart.length > 0) {
-          const lastItem = state.cart[state.cart.length - 1];
-          if (lastItem && !lastItem._rfMaterialApplied) {
-            lastItem._rfMaterialApplied = true;
-            lastItem.materialQuality = chosen.title;
-            const extra = Number(chosen.diff) || 0;
-            if (extra > 0 && typeof lastItem.price === 'number') {
-              lastItem.price += extra;
-            }
-            if (lastItem.size && !lastItem.size.includes(chosen.title)) {
-              lastItem.size = lastItem.size + ' | Malzeme: ' + chosen.title;
-            } else if (lastItem.olcu && !lastItem.olcu.includes(chosen.title)) {
-              lastItem.olcu = lastItem.olcu + ' | Malzeme: ' + chosen.title;
-            }
-            if (typeof saveState === 'function') saveState();
-            if (typeof renderCart === 'function') renderCart();
-          }
-        }
-      }, 30);
-    }, true);
-
-    // YONETIM PANELI: Malzeme Kalitesi Secenekleri Yonetim Kutusu
+    // Yonetim Paneline Malzeme Kalitesi Secenekleri kutusu ekle
     function injectMaterialAdminBox() {
       const saveRegionBtn = Array.from(document.querySelectorAll('button')).find(b => b.textContent.includes('Tüm İl, Bölge & İndirim Ayarlarını Kaydet'));
       const anchor = document.getElementById('rf-admin-extra-box') || (saveRegionBtn ? saveRegionBtn.parentElement : null);
@@ -4396,7 +4324,7 @@
       box.innerHTML =
         '<div class="border-b border-stone-200 pb-3">' +
           '<h3 class="text-lg font-bold text-stone-900">🪵 Malzeme Kalitesi Seçenekleri (İç Yatak Ölçüsü Üstü)</h3>' +
-          '<p class="text-xs text-stone-500 mt-1">Buraya eklediğiniz seçenekler ürün detay sayfasında İç Yatak Ölçüsü seçiminin hemen üzerinde görünür. Açıklama alanı isteğe bağlıdır.</p>' +
+          '<p class="text-xs text-stone-500 mt-1">Eklediğiniz seçenekler ürün detay sayfasında İç Yatak Ölçüsü seçiminin hemen üzerinde görünür. Açıklama alanı isteğe bağlıdır.</p>' +
         '</div>' +
         '<div class="grid md:grid-cols-3 gap-2">' +
           '<input type="text" id="rf-mq-title-inp" class="px-3 py-2 rounded-lg border border-stone-300 text-sm" placeholder="Seçenek Adı (Örn: 1. Sınıf Yonga Levha)">' +
