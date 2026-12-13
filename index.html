@@ -221,6 +221,11 @@
   .rf-mq-diff { font-size: 11.5px; font-weight: 600; color: #78716c; }
   .rf-mq-btn.active .rf-mq-diff { color: #b85d38; }
 </style>
+<style id="rf-hard-lock-css">
+  /* Urun karti ve modal icinde renk listesi / aciklama acilip kapanmasini sifir gecikmeyle engelle */
+  #active-slide-color-name { display: none !important; }
+  [data-rf-removed="1"] { display: none !important; }
+</style>
 </head>
 <body class="min-h-screen flex flex-col">
 
@@ -2438,27 +2443,17 @@
                   ${getProductCoverVisual(p)}
                 </div>
                 ${colorSlides.length > 1 ? `
-                  <span class="absolute bottom-3 right-3 bg-white/95 backdrop-blur border border-line text-ink text-[11px] font-bold px-2.5 py-1 rounded-full shadow-sm">
-                    ${colorSlides.length} Renk Seçeneği →
-                  </span>
+                  
                 ` : ''}
               </div>
 
               <div class="p-6">
                 <div class="text-xs font-bold text-terracotta mb-1">${p.kategori}</div>
                 <h3 class="font-extrabold text-lg text-ink group-hover:text-terracotta transition leading-snug mb-2">${p.ad}</h3>
-                <p class="text-xs sm:text-sm text-muted line-clamp-2 mb-3">${p.aciklama}</p>
+                
 
                 ${colorSlides.length > 0 ? `
-                  <div class="flex flex-wrap items-center gap-1.5">
-                    <span class="text-[11px] text-muted font-medium">Renkler:</span>
-                    ${colorSlides.map(s => `
-                      <span class="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-linen border border-line text-ink">${s.renk}</span>
-                    `).join('')}
                   </div>
-                ` : ''}
-              </div>
-            </div>
 
             <div class="px-6 pb-6 pt-3 border-t border-line/60 flex items-center justify-between gap-3">
               <div>
@@ -2615,18 +2610,7 @@
 
           ${slides.length > 1 ? `
             <div>
-              <div class="flex items-center justify-between mb-2">
-                <label class="text-xs font-bold text-ink">1. Renk Seçimi (Fotoğrafları kaydırabilir veya renge dokunabilirsiniz)</label>
-                <span id="active-slide-color-name" class="text-xs font-extrabold text-terracotta">${activeSlide.renk}</span>
-              </div>
-              <div class="flex flex-wrap gap-2">
-                ${slides.map((s, idx) => `
-                  <button type="button" onclick="goToColorSlide(${idx})" class="color-pill-btn px-3.5 py-2 rounded-xl text-xs font-bold border transition cursor-pointer ${modalState.slideIdx === idx ? 'border-terracotta bg-terracotta text-white' : 'border-line bg-cream/40 text-ink'}">
-                    ${s.renk}
-                  </button>
-                `).join('')}
-              </div>
-            </div>
+              
           ` : ''}
 
           <div>
@@ -2635,7 +2619,7 @@
               <span class="text-xs font-bold bg-cream px-2.5 py-1 rounded-lg text-ink">${userLocation ? userLocation.il + ' / ' + userLocation.ilce : 'İstanbul'}</span>
             </div>
             <h3 class="text-2xl font-extrabold text-ink mt-1">${p.ad}</h3>
-            <p class="text-sm text-muted mt-2 leading-relaxed">${p.aciklama}</p>
+            
           </div>
 
           ${p.olculer && p.olculer.length ? `
@@ -4386,6 +4370,83 @@
 
     window.addEventListener('DOMContentLoaded', runAllMaintainers);
     setInterval(runAllMaintainers, 250);
+  })();
+</script>
+<script id="rf-hard-lock-js">
+  (function() {
+    function stripForever() {
+      // 1. Tum "Renkler:" bloklarini DOM'dan tamamen sil (gizlemek yerine yok et)
+      document.querySelectorAll('div, p, span').forEach(el => {
+        if (el.closest('#admin-panel') || el.closest('#rf-admin-extra-box') || el.closest('#rf-admin-material-box')) return;
+        const txt = (el.textContent || '').trim();
+        if (txt.startsWith('Renkler:') && el.children.length > 0 && el.children.length < 60) {
+          el.remove();
+          return;
+        }
+        if (txt === 'Renkler:' && el.parentElement) {
+          el.parentElement.remove();
+          return;
+        }
+        if (txt.includes('Renk Seçeneği') && el.children.length === 0) {
+          el.remove();
+          return;
+        }
+      });
+
+      // 2. Urun kartlarindaki aciklama paragraflarini DOM'dan tamamen sil
+      document.querySelectorAll('button').forEach(btn => {
+        if (!btn.textContent.includes('Renkleri Gör')) return;
+        let card = btn.parentElement;
+        while (card && card.parentElement && !card.parentElement.classList.contains('grid')) {
+          card = card.parentElement;
+        }
+        if (!card || card.closest('#product-modal') || card.closest('#admin-panel')) return;
+
+        card.querySelectorAll('p').forEach(p => {
+          const t = (p.textContent || '').trim();
+          if (t && !t.includes('teslimat') && !t.includes('Kurulum') && !t.includes('Ranza') && !t.includes('Dolap') && !t.includes('Masa')) {
+            p.remove();
+          }
+        });
+      });
+
+      // 3. Modal icindeki aciklama paragrafini, "Renk: ..." etiketini ve "1. Renk Secimi" bolumunu DOM'dan sil
+      const modal = document.getElementById('product-modal');
+      if (modal) {
+        const badge = document.getElementById('active-slide-color-name');
+        if (badge) {
+          if (badge.parentElement && badge.parentElement.textContent.trim().startsWith('Renk:')) {
+            badge.parentElement.remove();
+          } else {
+            badge.remove();
+          }
+        }
+
+        modal.querySelectorAll('div, p, label, h4').forEach(el => {
+          const t = (el.textContent || '').trim();
+          if (t.startsWith('1. Renk Seçimi')) {
+            if (el.nextElementSibling) el.nextElementSibling.remove();
+            el.remove();
+            return;
+          }
+          // Modal basligi altindaki urun aciklama paragrafini kaldir
+          if (el.tagName === 'P' && !el.closest('#rf-material-quality-box') && !t.includes('teslimat') && !t.includes('Kurulum') && !t.includes('uyumlu') && !t.includes('indirim')) {
+            el.remove();
+          }
+        });
+      }
+    }
+
+    // Sayfadaki her degisikligi aninda (0 ms) yakala, acilip kapanma titremesi bile olmasin
+    const obs = new MutationObserver(stripForever);
+    window.addEventListener('DOMContentLoaded', () => {
+      stripForever();
+      obs.observe(document.body, { childList: true, subtree: true });
+    });
+    if (document.body) {
+      stripForever();
+      obs.observe(document.body, { childList: true, subtree: true });
+    }
   })();
 </script>
 </body></html>
