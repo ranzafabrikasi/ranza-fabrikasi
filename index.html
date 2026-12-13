@@ -4307,4 +4307,175 @@
     }
   })();
 </script>
+<script id="rf-cat-edit-fix">
+  (function() {
+    let activeEditRow = null;
+    let activeOriginalName = '';
+
+    function bindCategoryEditDirectly() {
+      const saveBtn = Array.from(document.querySelectorAll('button')).find(b =>
+        b.textContent.trim() === 'Kategoriyi Kaydet' || b.textContent.trim() === 'Kategoriyi Güncelle'
+      );
+      if (!saveBtn) return;
+
+      const formBox = saveBtn.closest('div.rounded-2xl, div.border, form') || saveBtn.parentElement.parentElement;
+      if (!formBox) return;
+
+      // Formdaki 4 inputu sirasiyla tespit et: [0]=Ad, [1]=Rozet, [2]=Foto URL/Data, [3]=Aciklama
+      const textInputs = Array.from(formBox.querySelectorAll('input[type="text"], input:not([type]), textarea'))
+        .filter(el => el.type !== 'file');
+      const nameInput = textInputs[0];
+      const badgeInput = textInputs[1];
+      const imgInput = textInputs[2];
+      const descInput = textInputs[3] || textInputs[textInputs.length - 1];
+
+      // Kisa aciklama zorunlulugunu kaldir
+      if (descInput && descInput !== nameInput) descInput.removeAttribute('required');
+      formBox.querySelectorAll('label, div, span').forEach(lbl => {
+        if (lbl.children.length === 0 && lbl.textContent.includes('Kategori Kısa Açıklaması')) {
+          lbl.textContent = 'Kategori Kısa Açıklaması (Opsiyonel)';
+        }
+      });
+
+      const sectionContainer = formBox.parentElement;
+      if (!sectionContainer) return;
+
+      // Satirlardaki "Duzenle" butonlarini yakala
+      Array.from(sectionContainer.querySelectorAll('button')).forEach(btn => {
+        if (btn.textContent.trim() !== 'Düzenle' || btn.dataset.rfDirectEdit === '1') return;
+        btn.dataset.rfDirectEdit = '1';
+
+        btn.addEventListener('click', (e) => {
+          e.preventDefault();
+          e.stopImmediatePropagation();
+
+          // Butonun bulundugu kategori satirini bul
+          let row = btn.parentElement;
+          while (row && row.parentElement !== sectionContainer && !row.querySelector('img')) {
+            row = row.parentElement;
+          }
+          if (!row) row = btn.parentElement.parentElement;
+
+          // Satirdaki kategori adini, aciklamasini ve resmini oku
+          const textNodes = Array.from(row.querySelectorAll('div, span, p, h3, h4'))
+            .filter(el => el.children.length === 0 && el.textContent.trim().length > 0 && el.textContent.trim() !== 'Düzenle' && el.textContent.trim() !== 'Sil');
+
+          const catTitle = textNodes[0] ? textNodes[0].textContent.trim() : '';
+          const catSub = textNodes[1] ? textNodes[1].textContent.trim() : '';
+          const rowImg = row.querySelector('img');
+          const imgSrc = rowImg ? (rowImg.getAttribute('src') || '') : '';
+
+          activeEditRow = row;
+          activeOriginalName = catTitle;
+
+          // Form kutularini doldur
+          if (nameInput) {
+            nameInput.value = catTitle;
+            nameInput.dispatchEvent(new Event('input', { bubbles: true }));
+          }
+          if (badgeInput) {
+            badgeInput.value = '';
+            badgeInput.dispatchEvent(new Event('input', { bubbles: true }));
+          }
+          if (imgInput && imgSrc) {
+            imgInput.value = imgSrc;
+            imgInput.dispatchEvent(new Event('input', { bubbles: true }));
+          }
+          if (descInput && descInput !== nameInput) {
+            descInput.value = catSub;
+            descInput.dispatchEvent(new Event('input', { bubbles: true }));
+          }
+
+          saveBtn.textContent = 'Kategoriyi Güncelle';
+          formBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }, true);
+      });
+
+      // "Kategoriyi Guncelle" butonuna basildiginda yeni eklemek yerine mevcut kaydi guncelle
+      if (saveBtn.dataset.rfDirectSave !== '1') {
+        saveBtn.dataset.rfDirectSave = '1';
+        saveBtn.addEventListener('click', (e) => {
+          if (!activeEditRow) return; // Duzenleme modunda degilse normal yeni ekleme calissin
+
+          e.preventDefault();
+          e.stopImmediatePropagation();
+
+          const newTitle = nameInput ? nameInput.value.trim() : '';
+          if (!newTitle) {
+            alert('Lütfen kategori adını yazın.');
+            return;
+          }
+          const newBadge = badgeInput ? badgeInput.value.trim() : '';
+          const newImg = imgInput ? imgInput.value.trim() : '';
+          const newDesc = (descInput && descInput !== nameInput) ? descInput.value.trim() : '';
+
+          // 1. Satirdaki gorunumu aninda guncelle
+          const textNodes = Array.from(activeEditRow.querySelectorAll('div, span, p, h3, h4'))
+            .filter(el => el.children.length === 0 && el.textContent.trim().length > 0 && el.textContent.trim() !== 'Düzenle' && el.textContent.trim() !== 'Sil');
+          if (textNodes[0]) textNodes[0].textContent = newTitle;
+          if (textNodes[1]) textNodes[1].textContent = newDesc;
+          const rowImg = activeEditRow.querySelector('img');
+          if (rowImg && newImg) rowImg.src = newImg;
+
+          // 2. LocalStorage icindeki kayitli state verisini bulup guncelle (kalici olmasi icin)
+          for (let i = 0; i < localStorage.length; i++) {
+            const k = localStorage.key(i);
+            const raw = localStorage.getItem(k);
+            if (raw && raw.includes(activeOriginalName)) {
+              try {
+                const parsed = JSON.parse(raw);
+                const list = Array.isArray(parsed) ? parsed : (parsed && Array.isArray(parsed.categories) ? parsed.categories : null);
+                if (list) {
+                  const target = list.find(c => (c.name || c.title || '').trim() === activeOriginalName);
+                  if (target) {
+                    if ('name' in target) target.name = newTitle;
+                    if ('title' in target) target.title = newTitle;
+                    if (newBadge) {
+                      if ('badge' in target) target.badge = newBadge;
+                      if ('rozet' in target) target.rozet = newBadge;
+                    }
+                    if ('desc' in target) target.desc = newDesc;
+                    if ('description' in target) target.description = newDesc;
+                    if ('aciklama' in target) target.aciklama = newDesc;
+                    if (newImg) {
+                      if ('image' in target) target.image = newImg;
+                      if ('img' in target) target.img = newImg;
+                      if ('cover' in target) target.cover = newImg;
+                    }
+                    // Urunlerin kategori adini da eslestir
+                    if (parsed && Array.isArray(parsed.products)) {
+                      parsed.products.forEach(p => {
+                        if ((p.category || '').trim() === activeOriginalName) p.category = newTitle;
+                      });
+                    }
+                    localStorage.setItem(k, JSON.stringify(parsed));
+                  }
+                }
+              } catch(err) {}
+            }
+          }
+
+          // 3. Ana sayfadaki kategori kartini da guncelle
+          const catGrid = document.getElementById('category-grid');
+          if (catGrid) {
+            catGrid.querySelectorAll('h3, span, div, p').forEach(el => {
+              if (el.children.length === 0 && el.textContent.trim() === activeOriginalName) {
+                el.textContent = newTitle;
+              }
+            });
+          }
+
+          // Formu sifirla
+          activeEditRow = null;
+          activeOriginalName = '';
+          saveBtn.textContent = 'Kategoriyi Kaydet';
+          textInputs.forEach(inp => { inp.value = ''; });
+        }, true);
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', bindCategoryEditDirectly);
+    setInterval(bindCategoryEditDirectly, 250);
+  })();
+</script>
 </body></html>
