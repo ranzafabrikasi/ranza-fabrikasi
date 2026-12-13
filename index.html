@@ -956,36 +956,11 @@
             </select>
           </div>
 
-          <div class="sm:col-span-2 lg:col-span-3 bg-white border border-line rounded-2xl p-4 space-y-2.5">
-            <div>
-              <h4 class="font-bold text-xs sm:text-sm text-ink">4 Bölge Ürün Fiyatları (TL) *</h4>
-              <p class="text-[11px] text-muted">Her bölge için bu ürünün liste fiyatını doğrudan el ile girin (malzeme seçeneği eklerseniz aşağıdan malzeme bazlı 4 bölge fiyatı da girebilirsiniz).</p>
-            </div>
-            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-              <div>
-                <label class="block text-[11px] font-bold text-ink mb-1">1. İstanbul / Ana Bölge *</label>
-                <input id="prod-price" required="" type="number" placeholder="Örn: 15000" class="w-full border border-line rounded-xl px-3 py-2 bg-linen/40 font-bold text-sm">
-              </div>
-              <div>
-                <label class="block text-[11px] font-bold text-terracotta mb-1">2. Yakın Bölge (TL) *</label>
-                <input id="prod-price-yakin" type="number" placeholder="Örn: 16500" class="w-full border border-line rounded-xl px-3 py-2 bg-linen/40 font-bold text-sm">
-              </div>
-              <div>
-                <label class="block text-[11px] font-bold text-ink mb-1">3. Şehir Dışı (TL) *</label>
-                <input id="prod-price-sehirdisi" type="number" placeholder="Örn: 17500" class="w-full border border-line rounded-xl px-3 py-2 bg-linen/40 font-bold text-sm">
-              </div>
-              <div>
-                <label class="block text-[11px] font-bold text-ink mb-1">4. Uzak Bölge (TL) *</label>
-                <input id="prod-price-uzak" type="number" placeholder="Örn: 18500" class="w-full border border-line rounded-xl px-3 py-2 bg-linen/40 font-bold text-sm">
-              </div>
-            </div>
-          </div>
-
-          <div id="prod-materials-section" class="sm:col-span-2 lg:col-span-3 bg-white border border-terracotta/30 rounded-2xl p-4 space-y-3">
+          <div id="prod-materials-section" class="sm:col-span-2 lg:col-span-3 bg-white border border-terracotta/40 rounded-2xl p-4 space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <h4 class="font-bold text-xs sm:text-sm text-ink">🪵 Malzeme Kalitesi Seçenekleri (Opsiyonel — Her Malzeme İçin 4 Bölge Fiyatı)</h4>
-                <p class="text-[11px] text-muted">Suntalam, Yarı MDF, Tam MDF gibi seçenekleri el ile yazıp her biri için 4 bölgenin fiyatını ayrı ayrı girebilirsiniz.</p>
+                <h4 class="font-bold text-xs sm:text-sm text-ink">🪵 Malzeme Kalitesi Seçenekleri &amp; 4 Bölge Fiyatları (Zorunlu) *</h4>
+                <p class="text-[11px] text-muted">Her ürün için en az 1 malzeme kalitesi (örn: 1. Sınıf Suntalam, Tam MDF) yazıp 4 bölgenin fiyatını el ile girin. Tek malzeme girerseniz müşteri seçim yapmadan doğrudan o fiyatı görür; 2 veya daha fazla eklerseniz müşteri seçim yapabilir.</p>
               </div>
               <button type="button" onclick="addProductMaterialRow()" class="bg-ink hover:bg-black text-white font-bold text-xs px-3.5 py-2 rounded-xl cursor-pointer">
                 + Malzeme Seçeneği Ekle
@@ -993,6 +968,7 @@
             </div>
             <div id="prod-material-rows" class="space-y-2.5"></div>
           </div>
+
           <div id="prod-custom-discount-wrap" class="hidden">
             <label class="block text-xs font-bold text-terracotta mb-1">Bu Ürüne Özel İndirim (TL)</label>
             <input id="prod-custom-discount" type="number" placeholder="Örn: 400" class="w-full border border-line rounded-xl px-3 py-2 bg-white">
@@ -2678,9 +2654,7 @@
               ${slides.map((s) => `
                 <div class="w-full h-full shrink-0 snap-center relative flex items-center justify-center">
                   ${renderVisualFromUrlOrSvg(s.gorsel, false, s.renk, `${p.ad} - ${s.renk}`)}
-                  <span class="absolute bottom-3 left-3 bg-ink/85 text-white text-xs font-bold px-3 py-1 rounded-full">
-                    Renk: ${s.renk}
-                  </span>
+
                 </div>
               `).join('')}
             </div>
@@ -2723,7 +2697,7 @@
             <p class="text-sm text-muted mt-2 leading-relaxed">${p.aciklama}</p>
           </div>
 
-          ${mats.length > 0 ? `
+          ${mats.length > 1 ? `
             <div id="rf-product-material-box">
               <label class="block text-xs font-bold text-ink mb-2">Malzeme Kalitesi Seçimi</label>
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -3133,38 +3107,39 @@
       const container = document.getElementById('prod-material-rows');
       if (!container) return;
       const bf = data.bolgeFiyatlari || {};
+      const isFirst = container.children.length === 0;
       const row = document.createElement('div');
       row.className = 'prod-mat-row bg-linen/70 border border-line rounded-xl p-3 space-y-2';
       row.innerHTML = `
         <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 items-center">
           <div class="sm:col-span-5">
-            <label class="block text-[10px] font-bold text-muted mb-0.5">Malzeme Kalitesi Adı *</label>
-            <input type="text" class="pm-name w-full border border-line rounded-lg px-2.5 py-1.5 text-xs font-bold bg-white" placeholder="Örn: 1. Sınıf Suntalam / Tam MDF" value="${(data.ad || '').replace(/"/g, '&quot;')}">
+            <label class="block text-[10px] font-bold text-ink mb-0.5">Malzeme Kalitesi Adı *</label>
+            <input type="text" required class="pm-name w-full border border-line rounded-lg px-2.5 py-1.5 text-xs font-bold bg-white" placeholder="Örn: 1. Sınıf Suntalam / Tam MDF" value="${(data.ad || '').replace(/"/g, '&quot;')}">
           </div>
           <div class="sm:col-span-5">
-            <label class="block text-[10px] font-bold text-muted mb-0.5">Kısa Not (Opsiyonel)</label>
+            <label class="block text-[10px] font-bold text-muted mb-0.5">Kısa Açıklama (Opsiyonel)</label>
             <input type="text" class="pm-desc w-full border border-line rounded-lg px-2.5 py-1.5 text-xs bg-white" placeholder="Örn: Ön kapaklar MDF, gövde suntalam" value="${(data.aciklama || '').replace(/"/g, '&quot;')}">
           </div>
           <div class="sm:col-span-2 text-right pt-3">
-            <button type="button" onclick="this.closest('.prod-mat-row').remove()" class="text-xs font-bold text-red-600 hover:underline px-2 py-1 cursor-pointer">Kaldır</button>
+            ${isFirst ? '<span class="text-[10px] font-bold text-terracotta px-2 py-1">1. Seçenek</span>' : '<button type="button" onclick="this.closest(\'.prod-mat-row\').remove()" class="text-xs font-bold text-red-600 hover:underline px-2 py-1 cursor-pointer">Kaldır</button>'}
           </div>
         </div>
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
           <div>
-            <label class="block text-[10px] font-bold text-ink mb-0.5">İstanbul / Ana Bölge (TL)</label>
-            <input type="number" class="pm-ana w-full border border-line rounded-lg px-2 py-1.5 text-xs font-bold bg-white" placeholder="TL" value="${bf.ana || ''}">
+            <label class="block text-[10px] font-bold text-ink mb-0.5">1. İstanbul / Ana Bölge (TL) *</label>
+            <input type="number" required class="pm-ana w-full border border-line rounded-lg px-2 py-1.5 text-xs font-bold bg-white" placeholder="Örn: 15000" value="${bf.ana || ''}">
           </div>
           <div>
-            <label class="block text-[10px] font-bold text-terracotta mb-0.5">Yakın Bölge (TL)</label>
-            <input type="number" class="pm-yakin w-full border border-line rounded-lg px-2 py-1.5 text-xs font-bold bg-white" placeholder="TL" value="${bf.yakin || ''}">
+            <label class="block text-[10px] font-bold text-terracotta mb-0.5">2. Yakın Bölge (TL) *</label>
+            <input type="number" required class="pm-yakin w-full border border-line rounded-lg px-2 py-1.5 text-xs font-bold bg-white" placeholder="Örn: 16500" value="${bf.yakin || ''}">
           </div>
           <div>
-            <label class="block text-[10px] font-bold text-ink mb-0.5">Şehir Dışı (TL)</label>
-            <input type="number" class="pm-sehirdisi w-full border border-line rounded-lg px-2 py-1.5 text-xs font-bold bg-white" placeholder="TL" value="${bf.sehirDisi || ''}">
+            <label class="block text-[10px] font-bold text-ink mb-0.5">3. Şehir Dışı (TL) *</label>
+            <input type="number" required class="pm-sehirdisi w-full border border-line rounded-lg px-2 py-1.5 text-xs font-bold bg-white" placeholder="Örn: 17500" value="${bf.sehirDisi || ''}">
           </div>
           <div>
-            <label class="block text-[10px] font-bold text-ink mb-0.5">Uzak Bölge (TL)</label>
-            <input type="number" class="pm-uzak w-full border border-line rounded-lg px-2 py-1.5 text-xs font-bold bg-white" placeholder="TL" value="${bf.uzak || ''}">
+            <label class="block text-[10px] font-bold text-ink mb-0.5">4. Uzak Bölge (TL) *</label>
+            <input type="number" required class="pm-uzak w-full border border-line rounded-lg px-2 py-1.5 text-xs font-bold bg-white" placeholder="Örn: 18500" value="${bf.uzak || ''}">
           </div>
         </div>
       `;
@@ -3194,11 +3169,11 @@
     function resetProductForm() {
       document.getElementById('admin-product-form').reset();
       document.getElementById('prod-id').value = '';
-      document.getElementById('prod-price-yakin').value = '';
-      document.getElementById('prod-price-sehirdisi').value = '';
-      document.getElementById('prod-price-uzak').value = '';
       const matContainer = document.getElementById('prod-material-rows');
-      if (matContainer) matContainer.innerHTML = '';
+      if (matContainer) {
+        matContainer.innerHTML = '';
+        addProductMaterialRow({ ad: '1. Sınıf Suntalam' });
+      }
       document.getElementById('prod-discount-type').value = 'standart';
       onProdDiscountTypeChange();
       onAdminProdTypeChange();
@@ -3214,6 +3189,14 @@
       const prodType = document.getElementById('prod-type').value;
       const specsRaw = document.getElementById('prod-specs').value.trim();
       const discType = document.getElementById('prod-discount-type').value;
+      const mats = collectProductMaterialsFromForm();
+
+      if (mats.length === 0) {
+        alert('Lütfen en az 1 malzeme kalitesi adı ve fiyatlarını giriniz.');
+        return;
+      }
+
+      const firstMatBf = mats[0].bolgeFiyatlari || { ana: 0, yakin: 0, sehirDisi: 0, uzak: 0 };
 
       const colorRows = document.querySelectorAll('#color-photo-rows > div');
       const renkGorselleri = [];
@@ -3231,28 +3214,30 @@
         renkGorselleri.push({ renk: prodType === 'yatak' ? 'Standart Beyaz' : 'Saf Beyaz', gorsel: '' });
       }
 
-      const selectedCategory = document.getElementById('prod-cat').value || (categories[0] && categories[0].ad) || 'Dolaplı & Yavrulu Ranzalar';
+      const selectedCategory = document.getElementById('prod-cat').value || (categories[0] && categories[0].ad) || '3 Kişilik Yavrulu Ranza';
 
       const newProd = {
         id: String(id),
         tip: prodType,
         ad: document.getElementById('prod-name').value.trim(),
         kategori: prodType === 'yatak' ? 'Yataklar' : selectedCategory,
-        fiyat: Number(document.getElementById('prod-price').value),
+        fiyat: Number(firstMatBf.ana || 0),
+        bolgeFiyatlari: { ...firstMatBf },
+        malzemeler: mats,
         indirimTipi: discType,
         ozelIndirimTutari: discType === 'ozel' ? (Number(document.getElementById('prod-custom-discount').value) || 0) : 0,
         etiket: document.getElementById('prod-tag').value.trim(),
         gorsel: renkGorselleri[0].gorsel || '',
         renkGorselleri: renkGorselleri,
         renkler: renkGorselleri.map(r => r.renk),
-        aciklama: document.getElementById('prod-desc').value.trim(),
+        aciklama: document.getElementById('prod-desc').value.trim() || '-',
         ozellikler: specsRaw ? specsRaw.split('\n').map(s => s.trim()).filter(Boolean) : [],
         olculer: prodType === 'yatak'
           ? [{ ad: "Standart", fark: 0 }]
           : [
               { ad: "90x190 cm İç Yatak", fark: 0 },
-              { ad: "90x200 cm İç Yatak", fark: 750 },
-              { ad: "100x200 cm İç Yatak", fark: 1500 }
+              { ad: "90x200 cm İç Yatak", fark: 0 },
+              { ad: "100x200 cm İç Yatak", fark: 0 }
             ]
       };
 
@@ -3270,7 +3255,7 @@
         if (currentCategoryName) renderCategoryProducts(currentCategoryName);
         applySettings();
         updateCartUI();
-        alert('Ürün ve sepet indirim kuralı başarıyla kaydedildi!');
+        alert('Ürün, malzeme kaliteleri ve 4 bölge fiyatları kaydedildi!');
       }
     }
 
@@ -3283,23 +3268,34 @@
       document.getElementById('prod-name').value = p.ad;
       populateProductCategoryDropdown();
       if (p.tip !== 'yatak') document.getElementById('prod-cat').value = p.kategori;
-      const bf = p.bolgeFiyatlari || {};
-      document.getElementById('prod-price').value = bf.ana || p.fiyat || '';
-      document.getElementById('prod-price-yakin').value = bf.yakin || '';
-      document.getElementById('prod-price-sehirdisi').value = bf.sehirDisi || '';
-      document.getElementById('prod-price-uzak').value = bf.uzak || '';
+
       const matContainer = document.getElementById('prod-material-rows');
       if (matContainer) {
         matContainer.innerHTML = '';
-        if (Array.isArray(p.malzemeler)) {
+        if (Array.isArray(p.malzemeler) && p.malzemeler.length > 0) {
           p.malzemeler.forEach(m => addProductMaterialRow(m));
+        } else {
+          const bf = p.bolgeFiyatlari || {};
+          const r = settings.bolgeKurallari || {};
+          const baseAna = Number(bf.ana || p.fiyat || 0);
+          addProductMaterialRow({
+            ad: '1. Sınıf Suntalam',
+            aciklama: '',
+            bolgeFiyatlari: {
+              ana: baseAna,
+              yakin: Number(bf.yakin || (baseAna ? baseAna + Number(p.tip === 'yatak' ? (r.yakinBolgeYatakFark || 0) : (r.yakinBolgeFark || 0)) : 0)),
+              sehirDisi: Number(bf.sehirDisi || (baseAna ? baseAna + Number(p.tip === 'yatak' ? (r.sehirDisiYatakFark || 0) : (r.sehirDisiFark || 0)) : 0)),
+              uzak: Number(bf.uzak || (baseAna ? baseAna + Number(p.tip === 'yatak' ? (r.uzakBolgeYatakFark || 0) : (r.uzakBolgeFark || 0)) : 0))
+            }
+          });
         }
       }
+
       document.getElementById('prod-discount-type').value = p.indirimTipi || 'standart';
       document.getElementById('prod-custom-discount').value = p.ozelIndirimTutari || 0;
       onProdDiscountTypeChange();
       document.getElementById('prod-tag').value = p.etiket || '';
-      document.getElementById('prod-desc').value = p.aciklama;
+      document.getElementById('prod-desc').value = p.aciklama === '-' ? '' : (p.aciklama || '');
       document.getElementById('prod-specs').value = (p.ozellikler || []).join('\n');
 
       const container = document.getElementById('color-photo-rows');
@@ -4674,4 +4670,4 @@
 
 
 
-<script id="rf-master-prod-fix">(function(){let ghList=[],selCover="",selGal=[],editProdId="",editTitle="",mode="cover",busy=!1,lastModalTitle="",activeSlide=0;function toast(m,e){let t=document.getElementById("rf-save-toast");t||(t=document.createElement("div"),t.id="rf-save-toast",t.style.cssText="position:fixed;bottom:24px;right:24px;z-index:999999;color:#fff;padding:12px 20px;border-radius:12px;font-weight:700;font-size:14px;box-shadow:0 10px 25px rgba(0,0,0,.25);transition:opacity .3s;",document.body.appendChild(t)),t.style.background=e?"#dc2626":"#16a34a",t.textContent=m,t.style.opacity="1",setTimeout(()=>t.style.opacity="0",3e3)}async function loadGh(){try{const r=await fetch("https://api.github.com/repos/ranzafabrikasi/ranza-fabrikasi/contents/gorseller?t="+Date.now());if(!r.ok)return;const a=await r.json();Array.isArray(a)&&(ghList=a.filter(x=>"file"===x.type&&/\.(webp|jpg|jpeg|png)$/i.test(x.name)).map(x=>({name:x.name,rel:"gorseller/"+x.name,url:"gorseller/"+x.name})),drawGrid())}catch(e){}}function getProds(){try{const r=localStorage.getItem("rf_products");if(r){const a=JSON.parse(r);if(Array.isArray(a)&&a.length)return a}}catch(e){}return"undefined"!=typeof VARSAYILAN_URUNLER?JSON.parse(JSON.stringify(VARSAYILAN_URUNLER)):[]}function saveProdsSafe(l){const cl=l.map(p=>{const o=Object.assign({},p);return"string"==typeof o.gorsel&&o.gorsel.startsWith("data:image")&&o.gorsel.length>1e5&&(o.gorsel=""),Array.isArray(o.renkGorselleri)&&(o.renkGorselleri=o.renkGorselleri.filter(g=>g&&"string"==typeof g.gorsel&&(!g.gorsel.startsWith("data:image")||g.gorsel.length<=1e5))),o});try{return localStorage.setItem("rf_products",JSON.stringify(cl)),!0}catch(e){return!1}}function syncModal(){const pm=document.getElementById("product-modal");if(!pm||"none"===getComputedStyle(pm).display){lastModalTitle="";return}const h=pm.querySelector("h2,h3"),t=h?h.textContent.trim():"";if(!t)return;const pr=getProds().find(x=>(x.ad||x.name||"").trim()===t);if(!pr)return;const im=[];pr.gorsel&&im.push(pr.gorsel),Array.isArray(pr.renkGorselleri)&&pr.renkGorselleri.forEach(g=>{g&&g.gorsel&&!im.includes(g.gorsel)&&im.push(g.gorsel)});const mi=pm.querySelector("img");if(!mi)return;lastModalTitle!==t&&(lastModalTitle=t,activeSlide=0),im.length>0&&im[activeSlide]&&!mi.src.endsWith(im[activeSlide])&&(mi.src=im[activeSlide]);let b=document.getElementById("rf-modal-gal-bar");if(im.length<=1)return void(b&&b.remove());const iw=mi.parentElement;b||(b=document.createElement("div"),b.id="rf-modal-gal-bar",b.style.cssText="display:flex;gap:8px;overflow-x:auto;padding:10px 4px 2px;justify-content:center;flex-wrap:wrap;",iw.parentElement.insertBefore(b,iw.nextSibling));const sg=t+"|"+activeSlide+"|"+im.join(",");b.dataset.sig!==sg&&(b.dataset.sig=sg,b.innerHTML=im.map((u,i)=>'<button type="button" onclick="window._rfSl('+i+')" style="width:54px;height:68px;border-radius:10px;overflow:hidden;border:'+(i===activeSlide?"2.5px solid #d97706":"1px solid #d6d3d1")+';padding:0;cursor:pointer;background:#fff"><img src="'+u+'" style="width:100%;height:100%;object-fit:cover"></button>').join(""))}window._rfSl=i=>{activeSlide=i,lastModalTitle="",syncModal()};function openM(m){mode=m;let el=document.getElementById("rf-gm");el||(el=document.createElement("div"),el.id="rf-gm",el.style.cssText="display:none;position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.75);align-items:center;justify-content:center;padding:16px",el.innerHTML='<div style="background:#fff;width:100%;max-width:1100px;height:86vh;border-radius:18px;display:flex;flex-direction:column;overflow:hidden"><div style="padding:14px 18px;border-bottom:1px solid #e7e5e4;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;background:#fafaf9"><b id="rf-mt" style="font-size:16px">📁 Galeri</b><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" onclick="window._rfOM('cover')" style="padding:7px 12px;border-radius:8px;background:#d97706;color:#fff;font-size:12px;font-weight:700;border:none;cursor:pointer">1. Kapak Seç</button><button type="button" onclick="window._rfOM('gal')" style="padding:7px 12px;border-radius:8px;background:#1c1917;color:#fff;font-size:12px;font-weight:700;border:none;cursor:pointer">2. Galeri Ekle</button><input id="rf-si" placeholder="Ara..." oninput="window._rfDG()" style="padding:7px 10px;border:1px solid #ccc;border-radius:8px;font-size:12px"><button type="button" onclick="document.getElementById('rf-gm').style.display='none'" style="padding:7px 14px;border-radius:8px;background:#16a34a;color:#fff;font-size:12px;font-weight:700;border:none;cursor:pointer">✓ Tamam</button></div></div><div id="rf-gr" style="flex:1;overflow-y:auto;padding:16px;display:grid;grid-template-columns:repeat(auto-fill,minmax(175px,1fr));grid-auto-rows:225px;gap:14px;background:#f5f5f4;align-content:start"></div></div>',document.body.appendChild(el)),document.getElementById("rf-mt").textContent="cover"===m?"🖼️ Kapak Fotoğrafı Seç (1 Resim)":"🎞️ Galeriden Foto Ekle (Çoklu Seçim)",el.style.display="flex",ghList.length?drawGrid():loadGh()}window._rfOM=openM;function drawGrid(){const g=document.getElementById("rf-gr");if(!g)return;const q=(document.getElementById("rf-si")?.value||"").trim().toLowerCase(),fl=q?ghList.filter(x=>x.name.toLowerCase().includes(q)):ghList;g.innerHTML=fl.length?fl.map(x=>{const c=selCover===x.rel,s=selGal.includes(x.rel);return'<button type="button" onclick="window._rfPG(''+x.rel+'')" style="position:relative;display:flex;flex-direction:column;height:225px;min-height:225px;border-radius:12px;overflow:hidden;border:'+(c?"3px solid #d97706":s?"3px solid #16a34a":"1px solid #d6d3d1")+';background:#fff;padding:0;cursor:pointer;text-align:left"><img src="'+x.url+'" loading="lazy" style="width:100%;height:190px;min-height:190px;object-fit:cover;display:block">'+(c?'<span style="position:absolute;top:5px;left:5px;background:#d97706;color:#fff;font-size:10px;font-weight:800;padding:2px 6px;border-radius:5px">KAPAK</span>':s?'<span style="position:absolute;top:5px;left:5px;background:#16a34a;color:#fff;font-size:10px;font-weight:800;padding:2px 6px;border-radius:5px">✓</span>':"")+'<div style="padding:5px 7px;font-size:11px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+x.name+"</div></button>"}).join(""):"<div style="grid-column:1/-1;padding:24px;text-align:center">Görsel bulunamadı</div>"}window._rfDG=drawGrid;window._rfPG=r=>{"cover"===mode?(selCover=r,selGal.includes(r)||selGal.unshift(r),openM("gal"),toast("✓ Kapak seçildi",!1)):(selGal.includes(r)?selGal=selGal.filter(x=>x!==r):selGal.push(r),!selCover&&selGal.length&&(selCover=selGal[0])),drawPrev(),drawGrid()};function drawPrev(){const c=document.getElementById("rf-cp"),g=document.getElementById("rf-gp");c&&g&&(c.innerHTML=selCover?'<img src="'+selCover+'" style="width:50px;height:66px;object-fit:cover;border-radius:8px;border:2px solid #d97706">':"Seçilmedi",g.innerHTML=selGal.length?selGal.map(u=>'<img src="'+u+'" style="width:50px;height:66px;object-fit:cover;border-radius:8px;border:1px solid #ccc">').join(""):"Boş")}function setup(){const sb=Array.from(document.querySelectorAll("button")).find(b=>"Ürünü Kaydet"===b.textContent.trim()||"Ürünü Güncelle"===b.textContent.trim());if(!sb)return;const fm=sb.closest("form,div.rounded-2xl,div.border")||sb.parentElement.parentElement;if(!fm)return;fm.querySelectorAll("textarea[required]").forEach(t=>t.removeAttribute("required"));const dz=Array.from(fm.querySelectorAll("div")).find(d=>d.textContent.includes("Fotoğrafları Buraya Sürükleyip Bırakın")||d.textContent.includes("Renk Seçenekleri"));if(dz&&!document.getElementById("rf-box")){const ob=dz.closest("div.rounded-xl,div.border")||dz;ob.style.display="none";const p=document.createElement("div");p.id="rf-box",p.style.cssText="grid-column:1/-1;width:100%;margin:8px 0;padding:12px;border-radius:14px;background:#fafaf9;border:1px solid #e7e5e4",p.innerHTML='<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px"><button type="button" onclick="window._rfOM('cover')" style="padding:8px 14px;border-radius:9px;background:#d97706;color:#fff;font-size:12px;font-weight:700;border:none;cursor:pointer">🖼️ Kapak Fotosu Seç</button><button type="button" onclick="window._rfOM('gal')" style="padding:8px 14px;border-radius:9px;background:#1c1917;color:#fff;font-size:12px;font-weight:700;border:none;cursor:pointer">🎞️ Galeriden Foto Ekle</button></div><div style="display:flex;gap:12px;align-items:center"><div><div style="font-size:10px;font-weight:700">Kapak</div><div id="rf-cp" style="font-size:11px;color:#78716c">Seçilmedi</div></div><div><div style="font-size:10px;font-weight:700">Galeri</div><div id="rf-gp" style="display:flex;gap:6px;flex-wrap:wrap;font-size:11px;color:#78716c">Boş</div></div></div>',ob.parentElement.insertBefore(p,ob),loadGh()}const sc=fm.parentElement;sc&&Array.from(sc.querySelectorAll("button")).forEach(b=>{"Düzenle"===b.textContent.trim()&&!b.dataset.rfB&&(b.dataset.rfB="1",b.addEventListener("click",()=>{const oc=b.getAttribute("onclick")||"",m=oc.match(/editAdminProduct\('([^']+)'\)/);editProdId=m?m[1]:"";let r=b.parentElement;for(;r&&r.parentElement!==sc&&!r.querySelector("img");)r=r.parentElement;const t=r?Array.from(r.querySelectorAll("div,span,p,h4")).find(e=>0===e.children.length&&e.textContent.trim().length>1&&"Düzenle"!==e.textContent.trim()&&"Sil"!==e.textContent.trim()):null;editTitle=t?t.textContent.trim():"",setTimeout(()=>{const f=getProds().find(x=>(editProdId&&String(x.id)===String(editProdId))||(x.ad||x.name||"").trim()===editTitle);f&&(selCover=f.gorsel||"",selGal=Array.isArray(f.renkGorselleri)?f.renkGorselleri.map(g=>g.gorsel).filter(Boolean):selCover?[selCover]:[],drawPrev())},80)},!0))}),!sb.dataset.rfS&&(sb.dataset.rfS="1",sb.addEventListener("click",e=>{e.preventDefault(),e.stopImmediatePropagation();const adEl=document.getElementById("prod-name"),ad=adEl?adEl.value.trim():"";if(!ad)return void toast("Model Adı girin!",!0);const pidVal=(document.getElementById("prod-id")?.value||"").trim()||editProdId;const ls=getProds();let ex=pidVal?ls.find(x=>String(x.id)===String(pidVal)):ls.find(x=>(x.ad||x.name||"").trim()===(editTitle||ad));const cv=selCover||selGal[0]||(ex?ex.gorsel:""),gl=selGal.length?selGal.slice():cv?[cv]:[],ob=ex||{id:"rf-"+Date.now()};const pAna=Number(document.getElementById("prod-price")?.value||0);const pYakin=Number(document.getElementById("prod-price-yakin")?.value||0);const pSehirDisi=Number(document.getElementById("prod-price-sehirdisi")?.value||0);const pUzak=Number(document.getElementById("prod-price-uzak")?.value||0);const mats="function"==typeof collectProductMaterialsFromForm?collectProductMaterialsFromForm():[];const dType=document.getElementById("prod-discount-type")?.value||"standart";ob.ad=ad,ob.tip=document.getElementById("prod-type")?.value||"ranza",ob.tur=ob.tip,ob.kategori="yatak"===ob.tip?"Yataklar":(document.getElementById("prod-cat")?.value||ob.kategori||"3 Kişilik Yavrulu Ranza"),ob.fiyat=pAna||(mats[0]?mats[0].bolgeFiyatlari.ana:0),ob.bolgeFiyatlari={ana:pAna,yakin:pYakin,sehirDisi:pSehirDisi,uzak:pUzak},ob.malzemeler=mats,ob.etiket=document.getElementById("prod-tag")?.value.trim()||"",ob.aciklama=document.getElementById("prod-desc")?.value.trim()||"-",ob.ozellikler=(document.getElementById("prod-specs")?.value||"").split("\n").map(s=>s.trim()).filter(Boolean),ob.indirimTipi=dType,ob.ozelIndirimTutari="ozel"===dType?(Number(document.getElementById("prod-custom-discount")?.value)||0):0,ob.olculer=ob.olculer||("yatak"===ob.tip?[{ad:"Standart",fark:0}]:[{ad:"90x190 cm İç Yatak",fark:0},{ad:"90x200 cm İç Yatak",fark:0},{ad:"100x200 cm İç Yatak",fark:0}]),cv&&(ob.gorsel=cv,ob.renkler=gl.map((_,i)=>"Görsel "+(i+1)),ob.renkGorselleri=gl.map((u,i)=>({renk:"Görsel "+(i+1),gorsel:u}))),ex||ls.push(ob),saveProdsSafe(ls)?(toast("✓ Kaydedildi!",!1),setTimeout(()=>location.reload(),400)):toast("Hafıza hatası!",!0)},!0))}setInterval(()=>{if(!busy){busy=!0;try{setup(),syncModal()}finally{busy=!1}}},400)})();</script></body></html>
+<script id="rf-master-prod-fix">(function(){let ghList=[],selCover="",selGal=[],editProdId="",editTitle="",mode="cover",busy=!1,lastModalTitle="",activeSlide=0;function toast(m,e){let t=document.getElementById("rf-save-toast");t||(t=document.createElement("div"),t.id="rf-save-toast",t.style.cssText="position:fixed;bottom:24px;right:24px;z-index:999999;color:#fff;padding:12px 20px;border-radius:12px;font-weight:700;font-size:14px;box-shadow:0 10px 25px rgba(0,0,0,.25);transition:opacity .3s;",document.body.appendChild(t)),t.style.background=e?"#dc2626":"#16a34a",t.textContent=m,t.style.opacity="1",setTimeout(()=>t.style.opacity="0",3e3)}async function loadGh(){try{const r=await fetch("https://api.github.com/repos/ranzafabrikasi/ranza-fabrikasi/contents/gorseller?t="+Date.now());if(!r.ok)return;const a=await r.json();Array.isArray(a)&&(ghList=a.filter(x=>"file"===x.type&&/\.(webp|jpg|jpeg|png)$/i.test(x.name)).map(x=>({name:x.name,rel:"gorseller/"+x.name,url:"gorseller/"+x.name})),drawGrid())}catch(e){}}function getProds(){if("undefined"!=typeof products&&Array.isArray(products)&&products.length)return products;try{const r=localStorage.getItem("rf_products");if(r){const a=JSON.parse(r);if(Array.isArray(a)&&a.length)return a}}catch(e){}return"undefined"!=typeof VARSAYILAN_URUNLER?JSON.parse(JSON.stringify(VARSAYILAN_URUNLER)):[]}function saveProdsSafe(l){const cl=l.map(p=>{const o=Object.assign({},p);return"string"==typeof o.gorsel&&o.gorsel.startsWith("data:image")&&o.gorsel.length>1e5&&(o.gorsel=""),Array.isArray(o.renkGorselleri)&&(o.renkGorselleri=o.renkGorselleri.filter(g=>g&&"string"==typeof g.gorsel&&(!g.gorsel.startsWith("data:image")||g.gorsel.length<=1e5))),o});try{if("undefined"!=typeof products)products=cl;return localStorage.setItem("rf_products",JSON.stringify(cl)),!0}catch(e){return!1}}function syncModal(){const pm=document.getElementById("product-modal");if(!pm||"none"===getComputedStyle(pm).display){lastModalTitle="";return}const h=pm.querySelector("h2,h3"),t=h?h.textContent.trim():"";if(!t)return;const pr=getProds().find(x=>(x.ad||x.name||"").trim()===t);if(!pr)return;const im=[];pr.gorsel&&im.push(pr.gorsel),Array.isArray(pr.renkGorselleri)&&pr.renkGorselleri.forEach(g=>{g&&g.gorsel&&!im.includes(g.gorsel)&&im.push(g.gorsel)});const mi=pm.querySelector("img");if(!mi)return;lastModalTitle!==t&&(lastModalTitle=t,activeSlide=0),im.length>0&&im[activeSlide]&&!mi.src.endsWith(im[activeSlide])&&(mi.src=im[activeSlide]);let b=document.getElementById("rf-modal-gal-bar");if(im.length<=1)return void(b&&b.remove());const iw=mi.parentElement;b||(b=document.createElement("div"),b.id="rf-modal-gal-bar",b.style.cssText="display:flex;gap:8px;overflow-x:auto;padding:10px 4px 2px;justify-content:center;flex-wrap:wrap;",iw.parentElement.insertBefore(b,iw.nextSibling));const sg=t+"|"+activeSlide+"|"+im.join(",");b.dataset.sig!==sg&&(b.dataset.sig=sg,b.innerHTML=im.map((u,i)=>'<button type="button" onclick="window._rfSl('+i+')" style="width:54px;height:68px;border-radius:10px;overflow:hidden;border:'+(i===activeSlide?"2.5px solid #d97706":"1px solid #d6d3d1")+';padding:0;cursor:pointer;background:#fff"><img src="'+u+'" style="width:100%;height:100%;object-fit:cover"></button>').join(""))}window._rfSl=i=>{activeSlide=i,lastModalTitle="",syncModal()};function openM(m){mode=m;let el=document.getElementById("rf-gm");el||(el=document.createElement("div"),el.id="rf-gm",el.style.cssText="display:none;position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.75);align-items:center;justify-content:center;padding:16px",el.innerHTML='<div style="background:#fff;width:100%;max-width:1100px;height:86vh;border-radius:18px;display:flex;flex-direction:column;overflow:hidden"><div style="padding:14px 18px;border-bottom:1px solid #e7e5e4;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;background:#fafaf9"><b id="rf-mt" style="font-size:16px">📁 Galeri</b><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" onclick="window._rfOM('cover')" style="padding:7px 12px;border-radius:8px;background:#d97706;color:#fff;font-size:12px;font-weight:700;border:none;cursor:pointer">1. Kapak Seç</button><button type="button" onclick="window._rfOM('gal')" style="padding:7px 12px;border-radius:8px;background:#1c1917;color:#fff;font-size:12px;font-weight:700;border:none;cursor:pointer">2. Galeri Ekle</button><input id="rf-si" placeholder="Ara..." oninput="window._rfDG()" style="padding:7px 10px;border:1px solid #ccc;border-radius:8px;font-size:12px"><button type="button" onclick="document.getElementById('rf-gm').style.display='none'" style="padding:7px 14px;border-radius:8px;background:#16a34a;color:#fff;font-size:12px;font-weight:700;border:none;cursor:pointer">✓ Tamam</button></div></div><div id="rf-gr" style="flex:1;overflow-y:auto;padding:16px;display:grid;grid-template-columns:repeat(auto-fill,minmax(175px,1fr));grid-auto-rows:225px;gap:14px;background:#f5f5f4;align-content:start"></div></div>',document.body.appendChild(el)),document.getElementById("rf-mt").textContent="cover"===m?"🖼️ Kapak Fotoğrafı Seç (1 Resim)":"🎞️ Galeriden Foto Ekle (Çoklu Seçim)",el.style.display="flex",ghList.length?drawGrid():loadGh()}window._rfOM=openM;function drawGrid(){const g=document.getElementById("rf-gr");if(!g)return;const q=(document.getElementById("rf-si")?.value||"").trim().toLowerCase(),fl=q?ghList.filter(x=>x.name.toLowerCase().includes(q)):ghList;g.innerHTML=fl.length?fl.map(x=>{const c=selCover===x.rel,s=selGal.includes(x.rel);return'<button type="button" onclick="window._rfPG(''+x.rel+'')" style="position:relative;display:flex;flex-direction:column;height:225px;min-height:225px;border-radius:12px;overflow:hidden;border:'+(c?"3px solid #d97706":s?"3px solid #16a34a":"1px solid #d6d3d1")+';background:#fff;padding:0;cursor:pointer;text-align:left"><img src="'+x.url+'" loading="lazy" style="width:100%;height:190px;min-height:190px;object-fit:cover;display:block">'+(c?'<span style="position:absolute;top:5px;left:5px;background:#d97706;color:#fff;font-size:10px;font-weight:800;padding:2px 6px;border-radius:5px">KAPAK</span>':s?'<span style="position:absolute;top:5px;left:5px;background:#16a34a;color:#fff;font-size:10px;font-weight:800;padding:2px 6px;border-radius:5px">✓</span>':"")+'<div style="padding:5px 7px;font-size:11px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+x.name+"</div></button>"}).join(""):"<div style="grid-column:1/-1;padding:24px;text-align:center">Görsel bulunamadı</div>"}window._rfDG=drawGrid;window._rfPG=r=>{"cover"===mode?(selCover=r,selGal.includes(r)||selGal.unshift(r),openM("gal"),toast("✓ Kapak seçildi",!1)):(selGal.includes(r)?selGal=selGal.filter(x=>x!==r):selGal.push(r),!selCover&&selGal.length&&(selCover=selGal[0])),drawPrev(),drawGrid()};function drawPrev(){const c=document.getElementById("rf-cp"),g=document.getElementById("rf-gp");c&&g&&(c.innerHTML=selCover?'<img src="'+selCover+'" style="width:50px;height:66px;object-fit:cover;border-radius:8px;border:2px solid #d97706">':"Seçilmedi",g.innerHTML=selGal.length?selGal.map(u=>'<img src="'+u+'" style="width:50px;height:66px;object-fit:cover;border-radius:8px;border:1px solid #ccc">').join(""):"Boş")}function setup(){const sb=Array.from(document.querySelectorAll("button")).find(b=>"Ürünü Kaydet"===b.textContent.trim()||"Ürünü Güncelle"===b.textContent.trim());if(!sb)return;const fm=sb.closest("form,div.rounded-2xl,div.border")||sb.parentElement.parentElement;if(!fm)return;fm.querySelectorAll("textarea[required]").forEach(t=>t.removeAttribute("required"));const dz=Array.from(fm.querySelectorAll("div")).find(d=>d.textContent.includes("Fotoğrafları Buraya Sürükleyip Bırakın")||d.textContent.includes("Renk Seçenekleri"));if(dz&&!document.getElementById("rf-box")){const ob=dz.closest("div.rounded-xl,div.border")||dz;ob.style.display="none";const p=document.createElement("div");p.id="rf-box",p.style.cssText="grid-column:1/-1;width:100%;margin:8px 0;padding:12px;border-radius:14px;background:#fafaf9;border:1px solid #e7e5e4",p.innerHTML='<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px"><button type="button" onclick="window._rfOM('cover')" style="padding:8px 14px;border-radius:9px;background:#d97706;color:#fff;font-size:12px;font-weight:700;border:none;cursor:pointer">🖼️ Kapak Fotosu Seç</button><button type="button" onclick="window._rfOM('gal')" style="padding:8px 14px;border-radius:9px;background:#1c1917;color:#fff;font-size:12px;font-weight:700;border:none;cursor:pointer">🎞️ Galeriden Foto Ekle</button></div><div style="display:flex;gap:12px;align-items:center"><div><div style="font-size:10px;font-weight:700">Kapak</div><div id="rf-cp" style="font-size:11px;color:#78716c">Seçilmedi</div></div><div><div style="font-size:10px;font-weight:700">Galeri</div><div id="rf-gp" style="display:flex;gap:6px;flex-wrap:wrap;font-size:11px;color:#78716c">Boş</div></div></div>',ob.parentElement.insertBefore(p,ob),loadGh()}const sc=fm.parentElement;sc&&Array.from(sc.querySelectorAll("button")).forEach(b=>{"Düzenle"===b.textContent.trim()&&!b.dataset.rfB&&(b.dataset.rfB="1",b.addEventListener("click",()=>{const oc=b.getAttribute("onclick")||"",m=oc.match(/editAdminProduct\('([^']+)'\)/);editProdId=m?m[1]:"";let r=b.parentElement;for(;r&&r.parentElement!==sc&&!r.querySelector("img");)r=r.parentElement;const t=r?Array.from(r.querySelectorAll("div,span,p,h4")).find(e=>0===e.children.length&&e.textContent.trim().length>1&&"Düzenle"!==e.textContent.trim()&&"Sil"!==e.textContent.trim()):null;editTitle=t?t.textContent.trim():"",setTimeout(()=>{const f=getProds().find(x=>(editProdId&&String(x.id)===String(editProdId))||(x.ad||x.name||"").trim()===editTitle);f&&(selCover=f.gorsel||"",selGal=Array.isArray(f.renkGorselleri)?f.renkGorselleri.map(g=>g.gorsel).filter(Boolean):selCover?[selCover]:[],drawPrev())},80)},!0))}),!sb.dataset.rfS&&(sb.dataset.rfS="1",sb.addEventListener("click",e=>{e.preventDefault(),e.stopImmediatePropagation();const adEl=document.getElementById("prod-name"),ad=adEl?adEl.value.trim():"";if(!ad)return void toast("Model Adı girin!",!0);const mats="function"==typeof collectProductMaterialsFromForm?collectProductMaterialsFromForm():[];if(!mats.length)return void toast("En az 1 Malzeme Kalitesi ve fiyatlarını girin!",!0);const pidVal=(document.getElementById("prod-id")?.value||"").trim()||editProdId;const ls=getProds();let ex=pidVal?ls.find(x=>String(x.id)===String(pidVal)):ls.find(x=>(x.ad||x.name||"").trim()===(editTitle||ad));const cv=selCover||selGal[0]||(ex?ex.gorsel:""),gl=selGal.length?selGal.slice():cv?[cv]:[],ob=ex||{id:"rf-"+Date.now()};const firstBf=mats[0].bolgeFiyatlari||{ana:0,yakin:0,sehirDisi:0,uzak:0};const dType=document.getElementById("prod-discount-type")?.value||"standart";ob.ad=ad,ob.tip=document.getElementById("prod-type")?.value||"ranza",ob.tur=ob.tip,ob.kategori="yatak"===ob.tip?"Yataklar":(document.getElementById("prod-cat")?.value||ob.kategori||"3 Kişilik Yavrulu Ranza"),ob.fiyat=Number(firstBf.ana||0),ob.bolgeFiyatlari=Object.assign({},firstBf),ob.malzemeler=mats,ob.etiket=document.getElementById("prod-tag")?.value.trim()||"",ob.aciklama=document.getElementById("prod-desc")?.value.trim()||"-",ob.ozellikler=(document.getElementById("prod-specs")?.value||"").split("\n").map(s=>s.trim()).filter(Boolean),ob.indirimTipi=dType,ob.ozelIndirimTutari="ozel"===dType?(Number(document.getElementById("prod-custom-discount")?.value)||0):0,ob.olculer=ob.olculer||("yatak"===ob.tip?[{ad:"Standart",fark:0}]:[{ad:"90x190 cm İç Yatak",fark:0},{ad:"90x200 cm İç Yatak",fark:0},{ad:"100x200 cm İç Yatak",fark:0}]),cv&&(ob.gorsel=cv,ob.renkler=gl.map((_,i)=>"Görsel "+(i+1)),ob.renkGorselleri=gl.map((u,i)=>({renk:"Görsel "+(i+1),gorsel:u}))),ex||ls.push(ob),saveProdsSafe(ls)?(toast("✓ Malzemeler ve fiyatlar kaydedildi!",!1),setTimeout(()=>location.reload(),450)):toast("Hafıza hatası!",!0)},!0))}setInterval(()=>{if(!busy){busy=!0;try{setup(),syncModal()}finally{busy=!1}}},400)})();</script></body></html>
