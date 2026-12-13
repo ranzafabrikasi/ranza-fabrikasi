@@ -2165,6 +2165,7 @@
       let fullSubtotal = 0;
       let eligibleSubtotal = 0;
       let customProductDiscountTotal = 0;
+      const esik20kItems = [];
 
       cartItems.forEach(item => {
         const unitPrice = getCartItemUnitPrice(item, regionInfo);
@@ -2180,13 +2181,20 @@
         } else if (discType === 'ozel') {
           customProductDiscountTotal += customAmt * item.adet;
         } else if (discType === 'esik20k') {
-          if (unitPrice < 20000) {
-            customProductDiscountTotal += 500 * item.adet;
-          } else {
-            eligibleSubtotal += lineTotal;
-          }
+          esik20kItems.push({ item, lineTotal });
         } else {
           eligibleSubtotal += lineTotal;
+        }
+      });
+
+      // Yatak veya baska urun eklenerek indirimsiz sepet toplami 20.000 TL ve uzerine ciktiysa
+      // esik20k urunleri de standart bolge indirim kademelerine (1400 / 1800 / 2000 TL) dahil olur;
+      // sepet toplami 20.000 TL altindaysa sadece 500 TL indirim uygulanir.
+      esik20kItems.forEach(entry => {
+        if (fullSubtotal >= 20000) {
+          eligibleSubtotal += entry.lineTotal;
+        } else {
+          customProductDiscountTotal += 500 * entry.item.adet;
         }
       });
 
