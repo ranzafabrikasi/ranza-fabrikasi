@@ -195,6 +195,10 @@
   .rf-mq-desc { font-size: 12px; color: #57534e; line-height: 1.35; }
   .rf-mq-diff { font-size: 11.5px; font-weight: 600; color: #78716c; }
 </style>
+<style id="rf-clean-cards-css">
+  .rf-card-hidden { display: none !important; }
+  #active-slide-color-name { display: none !important; }
+</style>
 </head>
 <body class="min-h-screen flex flex-col">
 
@@ -4240,6 +4244,67 @@
     }
     window.addEventListener('DOMContentLoaded', tick);
     setInterval(tick, 250);
+  })();
+</script>
+<script id="rf-clean-cards-js">
+  (function() {
+    function hideDescAndColors() {
+      // 1. Kategori ici urun kartlarindaki aciklama, "Renkler:" ve "X Renk Secenegi" alanlarini gizle
+      document.querySelectorAll('button').forEach(btn => {
+        if (!btn.textContent.includes('Renkleri Gör')) return;
+        let card = btn.parentElement;
+        while (card && card.parentElement && !card.parentElement.classList.contains('grid')) {
+          card = card.parentElement;
+        }
+        if (!card || card.closest('#product-modal') || card.closest('#admin-panel')) return;
+
+        card.querySelectorAll('div, p, span').forEach(el => {
+          const t = (el.textContent || '').trim();
+          if (t.startsWith('Renkler:') || t === 'Renkler:' || t.includes('Renk Seçeneği')) {
+            el.classList.add('rf-card-hidden');
+            if (t === 'Renkler:' && el.parentElement) {
+              el.parentElement.classList.add('rf-card-hidden');
+            }
+          }
+        });
+
+        card.querySelectorAll('p').forEach(p => {
+          const t = (p.textContent || '').trim();
+          if (t && !t.includes('teslimat') && !t.includes('Kurulum') && !t.includes('Ranza') && !t.includes('Dolap') && !t.includes('Masa')) {
+            p.classList.add('rf-card-hidden');
+          }
+        });
+      });
+
+      // 2. Urun detay penceresindeki (modal) aciklama ve "Renk: ..." rozetini gizle
+      const modal = document.getElementById('product-modal');
+      if (modal) {
+        const badge = document.getElementById('active-slide-color-name');
+        if (badge) {
+          badge.classList.add('rf-card-hidden');
+          if (badge.parentElement && badge.parentElement.textContent.trim().startsWith('Renk:')) {
+            badge.parentElement.classList.add('rf-card-hidden');
+          }
+        }
+        modal.querySelectorAll('p').forEach(p => {
+          const t = (p.textContent || '').trim();
+          if (!p.closest('#rf-material-quality-box') && !t.includes('teslimat') && !t.includes('Kurulum') && !t.includes('uyumlu') && !t.includes('indirim')) {
+            p.classList.add('rf-card-hidden');
+          }
+        });
+      }
+    }
+
+    const obs = new MutationObserver(hideDescAndColors);
+    if (document.body) {
+      hideDescAndColors();
+      obs.observe(document.body, { childList: true, subtree: true });
+    } else {
+      window.addEventListener('DOMContentLoaded', () => {
+        hideDescAndColors();
+        obs.observe(document.body, { childList: true, subtree: true });
+      });
+    }
   })();
 </script>
 </body></html>
